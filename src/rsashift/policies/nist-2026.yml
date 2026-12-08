@@ -110,7 +110,10 @@ entries:
     remediation: Use SHA-256 or SHA-3. For non-security checksums, document the intent or use a non-cryptographic checksum.
     standards: ["RFC 6151, Section 2", "RFC 6150, Section 1", "NIST SP 800-131A Rev. 2, Section 9"]
     cwe: [CWE-328]
-    when: {field: primitive, op: in, value: [MD5, MD4]}
+    when:
+      all:
+        - {field: primitive, op: in, value: [MD5, MD4]}
+        - {any: [{not: {field: params.used_for_security, op: exists}}, {field: params.used_for_security, op: "==", value: true}]} # usedforsecurity=False declares a non-security use
   - id: WK-006
     class: weakness
     severity: critical
@@ -226,7 +229,10 @@ entries:
     remediation: Prefer SHA-256 or SHA-3 for new code; review whether this use relies on collision resistance.
     standards: ["NIST SP 800-131A Rev. 2, Section 9"]
     cwe: [CWE-328]
-    when: {field: primitive, op: "==", value: SHA-1}
+    when:
+      all:
+        - {field: primitive, op: "==", value: SHA-1}
+        - {any: [{not: {field: params.used_for_security, op: exists}}, {field: params.used_for_security, op: "==", value: true}]}
 
   # ------------------------------------------------------------------ key management
   # Evaluated once the key-material and certificate analyzers (step 16) emit

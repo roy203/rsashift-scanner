@@ -12,13 +12,17 @@ scanned code.
   2026.12.2 the JavaScript/TypeScript rules and 2026.12.3 the npm library
   catalogue entries and 2026.12.4 the verified catalogue facts (cryptography
   47.0.0, pycryptodome 4.1.0 and paramiko 5.1.0 are PQ-capable; python-rsa is
-  archived; passlib releases resumed). The ruleset stayed at 2026.12.0 through earlier rule
+  archived; passlib releases resumed), and 2026.12.5 records Python's
+  `hashlib` `usedforsecurity` argument. The ruleset stayed at 2026.12.0 through earlier rule
   changes; from 2026.12.1 every rule or catalogue change bumps it.
 - Benchmark extended to three languages: `tier1-java`/`tier2-java` (26 cases)
   and `tier1-js`/`tier2-js` (25 cases) alongside the Python tiers. Each
   language tier labels some misuse the analyzer cannot see (inter-procedural
   values, conditional algorithms, separately configured parameters) so that
   published recall includes those misses.
+- WK-005 (MD5/MD4) and MU-005 (SHA-1) no longer apply when the code declares
+  a non-security use with `usedforsecurity=False` (Python `hashlib`). The
+  asset stays in the inventory with `used_for_security: false`.
 - Configuration findings from directives only (OpenSSL, nginx, Apache,
   OpenSSH, `java.security`, Terraform, Kubernetes) always carry the
   limitation "configuration intent; runtime behaviour not assessed".

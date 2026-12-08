@@ -12,6 +12,9 @@ rules:
     functions:
     - hash
     library: python-stdlib
+  params:
+  - name: used_for_security
+    keyword: usedforsecurity
   cwe:
   - CWE-328
   references:
@@ -34,6 +37,9 @@ rules:
     functions:
     - hash
     library: python-stdlib
+  params:
+  - name: used_for_security
+    keyword: usedforsecurity
   cwe:
   - CWE-328
   references:
@@ -66,6 +72,9 @@ rules:
     functions:
     - hash
     library: python-stdlib
+  params:
+  - name: used_for_security
+    keyword: usedforsecurity
   cwe:
   - CWE-328
   tests:
