@@ -96,7 +96,7 @@ def schema_export(
         output.write_text(text, encoding="utf-8")
 
 
-FORMATS = ("text", "json", "sarif", "markdown-summary")
+FORMATS = ("text", "json", "sarif", "markdown-summary", "cbom", "openvex")
 LOG_LEVELS = ("debug", "info", "warning", "error")
 LOG_FORMATS = ("json", "console")
 
@@ -112,7 +112,9 @@ def scan_cmd(
     output_format: Annotated[
         str,
         typer.Option(
-            "--format", "-f", help="Output format: text, json, sarif or markdown-summary."
+            "--format",
+            "-f",
+            help="Output format: text, json, sarif, markdown-summary, cbom or openvex.",
         ),
     ] = "text",
     output: Annotated[
@@ -244,7 +246,9 @@ def rescore_cmd(
     output_format: Annotated[
         str,
         typer.Option(
-            "--format", "-f", help="Output format: text, json, sarif or markdown-summary."
+            "--format",
+            "-f",
+            help="Output format: text, json, sarif, markdown-summary, cbom or openvex.",
         ),
     ] = "text",
     output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to FILE.")] = None,

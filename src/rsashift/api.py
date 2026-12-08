@@ -22,7 +22,7 @@ from rsashift.render.text import render as _render_text
 from rsashift.render.text import render_summary as _render_summary
 from rsashift.serialize import canonical_json
 
-Format = Literal["text", "json", "sarif", "markdown-summary"]
+Format = Literal["text", "json", "sarif", "markdown-summary", "cbom", "openvex"]
 
 
 def scan(
@@ -72,7 +72,8 @@ def scan(
 def render(
     report: Report, format: Format = "text", *, color: bool = False, quiet: bool = False
 ) -> str:
-    """Render a report as text, canonical JSON, SARIF 2.1.0 or a bounded Markdown summary."""
+    """Render a report as text, canonical JSON, SARIF 2.1.0, a bounded Markdown summary,
+    CycloneDX 1.6 CBOM or OpenVEX."""
     if format == "json":
         return canonical_json(report)
     if format == "sarif":
@@ -81,9 +82,19 @@ def render(
         from rsashift.render.markdown import render_markdown_summary
 
         return render_markdown_summary(report)
+    if format == "cbom":
+        from rsashift.render.cbom import render_cbom
+
+        return render_cbom(report)
+    if format == "openvex":
+        from rsashift.render.openvex import render_openvex
+
+        return render_openvex(report)
     if format == "text":
         return _render_summary(report) + "\n" if quiet else _render_text(report, color=color)
-    raise ValueError(f"unknown format {format!r}; expected text, json, sarif or markdown-summary")
+    raise ValueError(
+        f"unknown format {format!r}; expected text, json, sarif, markdown-summary, cbom or openvex"
+    )
 
 
 def diff(old: Report, new: Report, policy: str | None = None) -> DiffResult:

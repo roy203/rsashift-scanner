@@ -52,6 +52,7 @@ dev = [
   "mypy>=1.11",
   "jsonschema>=4.22",
   "types-PyYAML",
+  "cyclonedx-python-lib[json-validation]>=8",
 ]
 
 [tool.hatch.build.targets.wheel]

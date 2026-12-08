@@ -19,7 +19,7 @@ behaviour](security-model.md#network-behaviour) for the exact requests.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `-f, --format` | `text` | `text`, `json`, `sarif` or `markdown-summary` (bounded PR-comment summary, no snippets; see [GitHub Action](github-action.md)) |
+| `-f, --format` | `text` | `text`, `json`, `sarif`, `markdown-summary` (bounded PR-comment summary, no snippets; see [GitHub Action](github-action.md)), `cbom` or `openvex` (see [Exports](#exports)) |
 | `-o, --output FILE` | stdout | Write the report to a file |
 | `--policy` | `nist-2026` | Policy profile name or path to a policy YAML file |
 | `--ruleset DIR` | built-in | Alternative ruleset directory |
@@ -67,6 +67,30 @@ process with its own limits; a failing or invalid job never stops the others.
 Outputs go to `DIR/<id>/` (reports plus `scan.log`) and `DIR/summary.ndjson`
 has one line per job in input order. Exit code: 0 all ok, 2 any failed or
 invalid job, 4 any partial or cancelled job.
+
+## Exports
+
+`--format cbom` writes a CycloneDX 1.6 CBOM. Every inventory asset becomes
+one component:
+
+- algorithms, protocols, certificates and key material become
+  `cryptographic-asset` components, with `cryptoProperties` and
+  `evidence.occurrences` (path, line, column and evidence kind);
+- crypto libraries declared in manifests become `library` components.
+
+RSAShift primitives map onto the CycloneDX enums. A value with no
+equivalent maps to `other` or `unknown`. Other RSAShift data, such as
+confidence, quantum exposure and parameters, is kept under `rsashift:*`
+properties. The serial number is derived from `report_hash`, so the same
+report always gives the same BOM.
+
+`--format openvex` writes an OpenVEX v0.2.0 document. It holds one
+`not_affected` statement for each finding suppressed by an accepted,
+unexpired exception in `.rsashift.yml`. The exception's justification
+becomes the statement's `impact_statement`. Expired exceptions and inline
+ignores are not exported. The document id and timestamp come from the report.
+
+Both formats also work with `rsashift rescore REPORT.json -f cbom|openvex`.
 
 ## Exit codes
 
