@@ -1,0 +1,2 @@
+# Tier 1 (Java) reuses the Java rule fixtures and their rsashift-expect markers.
+rule_fixtures: ../../../tests/fixtures/rules/java

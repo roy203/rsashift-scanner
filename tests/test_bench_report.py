@@ -13,7 +13,7 @@ BENCH = Path(__file__).parent.parent / "bench"
 def test_report_has_per_family_metrics_and_limitations() -> None:
     md = (BENCH / "REPORT.md").read_text(encoding="utf-8")
     assert "| Family | TP | FP | FN | Precision | Recall |" in md
-    for tier in ("tier1", "tier2", "tier4"):
+    for tier in ("tier1", "tier1-java", "tier2", "tier2-java", "tier4"):
         assert f"## {tier} (" in md
     assert "## tier3" in md and "Pending" in md
     assert "## Limitations" in md and "must not be" in md

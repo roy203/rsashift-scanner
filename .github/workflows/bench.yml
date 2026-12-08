@@ -27,7 +27,7 @@ jobs:
           python-version: "3.13"
       - run: uv sync --locked
       # Tier 3 needs pinned repositories and human labels; it is never fetched in CI.
-      - run: uv run python -m bench run --tier tier1 --tier tier2 --tier tier4 --out bench-out
+      - run: uv run python -m bench run --tier tier1 --tier tier1-java --tier tier2 --tier tier2-java --tier tier4 --out bench-out
       - name: Fail if the committed report is stale
         run: |
           python3 - <<'PY'

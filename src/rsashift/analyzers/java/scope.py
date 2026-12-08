@@ -9,8 +9,10 @@ Values: literals (``LITERAL``); ``final`` fields and locals assigned exactly
 once in their method, ``+`` concatenations of those, ``Outer.FIELD`` and
 ``this.FIELD`` references (``CONSTANT``). ``new XParameterSpec(a, ...)``
 evaluates to its first argument, so key sizes and curve names pass through
-standard parameter-spec objects. Byte arrays built from literals evaluate to
-an opaque marker that only ever feeds ``presence`` parameters.
+standard parameter-spec objects (``SPEC_VALUE_ARG``). Byte arrays built from
+literals evaluate to an opaque marker that only ever feeds ``presence``
+parameters; a zero-filled ``new byte[n]`` counts as fixed only if the
+variable is never passed to a method (``nextBytes(iv)`` fills it).
 """
 
 from __future__ import annotations
@@ -32,6 +34,22 @@ _RANK = {_U: 0, _C: 1, _L: 2}
 _MAX_DEPTH = 32
 _METHOD_TYPES = {"method_declaration", "constructor_declaration", "lambda_expression"}
 LITERAL_BYTES = "<literal-bytes>"
+#: An array created without an initializer: fixed (all zeros) only while
+#: nothing in the file passes the variable to a method that could fill it.
+ZERO_BYTES = "<zero-bytes>"
+#: Standard parameter-spec classes -> index of the argument that carries the
+#: value (IV, nonce, key size or curve name). Other specs are unresolved.
+SPEC_VALUE_ARG = {
+    "IvParameterSpec": 0,
+    "GCMParameterSpec": 1,
+    "ChaCha20ParameterSpec": 0,
+    "RC2ParameterSpec": 1,
+    "RC5ParameterSpec": 3,
+    "RSAKeyGenParameterSpec": 0,
+    "ECGenParameterSpec": 0,
+    "NamedParameterSpec": 0,
+    "DSAGenParameterSpec": 0,
+}
 
 
 def worst(*statuses: ParamResolution) -> ParamResolution:
@@ -77,6 +95,8 @@ class JavaScope:
         self.on_demand: list[str] = ["java.lang"]
         self.fields: dict[str, list[ts.Node | None]] = {}
         self.final_fields: set[str] = set()
+        #: Names passed directly as a method argument somewhere in the file.
+        self.escaped: set[str] = set()
         self._locals: dict[int, _Locals] = {}
         self._build()
 
@@ -86,6 +106,12 @@ class JavaScope:
             t = node.type
             if t == "import_declaration":
                 self._import(node)
+            elif (
+                t == "argument_list"
+                and node.parent is not None
+                and node.parent.type == "method_invocation"
+            ):
+                self.escaped.update(text(a) for a in node.named_children if a.type == "identifier")
             elif t == "field_declaration":
                 final = any(
                     c.type == "modifiers" and "final" in text(c).split() for c in node.children
@@ -214,15 +240,16 @@ class JavaScope:
                 return self._field(fld, depth, seen)
             return UNRESOLVED
         if t == "object_creation_expression":
-            typ = dotted(node.child_by_field_name("type")) or ""
+            typ = (dotted(node.child_by_field_name("type")) or "").rsplit(".", 1)[-1]
             args = node.child_by_field_name("arguments")
-            if typ.endswith("ParameterSpec") and args is not None and args.named_children:
-                return self.value(args.named_children[0], depth + 1, seen)
+            pos = SPEC_VALUE_ARG.get(typ)
+            if pos is not None and args is not None and pos < len(args.named_children):
+                return self.value(args.named_children[pos], depth + 1, seen)
             return UNRESOLVED
         if t in {"array_creation_expression", "array_initializer"}:
             init = node if t == "array_initializer" else node.child_by_field_name("value")
-            if init is None:  # new byte[16]: all zeros, still a fixed value
-                return LITERAL_BYTES, _L
+            if init is None:  # new byte[16]: all zeros unless something fills it
+                return ZERO_BYTES, _L
             vals = [self.value(c, depth + 1, seen) for c in init.named_children]
             return (LITERAL_BYTES, _L) if all(s is not _U for _, s in vals) else UNRESOLVED
         if t == "method_invocation":
@@ -243,6 +270,8 @@ class JavaScope:
             if len(vals) != 1 or vals[0] is None:
                 return UNRESOLVED
             v, s = self.value(vals[0], depth + 1, seen | {name})
+            if v == ZERO_BYTES and name in self.escaped:
+                return UNRESOLVED
             return (v, _C) if s is not _U else UNRESOLVED
         return self._field(name, depth, seen)
 
@@ -253,6 +282,8 @@ class JavaScope:
         if name not in self.final_fields:
             return UNRESOLVED
         v, s = self.value(vals[0], depth + 1, seen | {name})
+        if v == ZERO_BYTES and name in self.escaped:
+            return UNRESOLVED
         return (v, _C) if s is not _U else UNRESOLVED
 
 

@@ -11,6 +11,7 @@ precision, recall and calibration.
 from __future__ import annotations
 
 import json
+import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
 from pathlib import Path
@@ -78,9 +79,15 @@ class RuleCase:
     expected: tuple[Expected, ...]
 
 
+_POS = re.compile(r"(_pos\.\w+|Positive\.\w+)$")
+_NEG = re.compile(r"(_neg\.\w+|Negative\.\w+)$")
+
+
 def tier1_rule_cases(fixtures: Path) -> list[RuleCase]:
+    """Rule fixtures: ``x_pos.py``/``x_neg.py`` or ``XPositive.java``/``XNegative.java``."""
+    files = sorted(f for f in fixtures.iterdir() if f.is_file())
     cases = []
-    for f in sorted(fixtures.glob("*_pos.py")) + sorted(fixtures.glob("*_neg.py")):
+    for f in [f for f in files if _POS.search(f.name)] + [f for f in files if _NEG.search(f.name)]:
         marks = expected_markers(f.read_text(encoding="utf-8"))
         cases.append(RuleCase(f, tuple(Expected(r, f.name, ln) for ln, r in sorted(marks))))
     return cases
@@ -242,6 +249,12 @@ LIMITATIONS = (
     "calibration on real code.",
     "Matching uses exact policy id, path and line (tolerance shown above); "
     "findings marked ambiguous in a case are excluded from all metrics.",
+    "Java tiers (tier1-java, tier2-java) cover JCA, JSSE and BouncyCastle "
+    "patterns only. Three tier2-java cases are labelled with misuse the analyzer "
+    "cannot see: a key size passed between methods, an algorithm chosen on one "
+    "branch, and PBKDF2 iterations set on a separate PBEKeySpec. Their misses "
+    "are counted in recall. One false positive found while writing the cases (a "
+    "GCM IV filled by SecureRandom) was fixed before this report.",
 )
 
 

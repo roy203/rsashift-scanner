@@ -159,3 +159,34 @@ def test_coverage_counts_java_as_supported(tmp_path: Path) -> None:
     r = _scan(tmp_path, "void f() {}")
     assert r.body.coverage.by_class["source:java"].files == 1
     assert "unsupported" not in r.body.coverage.by_class
+
+
+def test_gcm_spec_uses_iv_argument_and_filled_arrays_are_not_static() -> None:
+    dets = _detect(
+        "void f(Key k) throws Exception {\n"
+        "  byte[] iv = new byte[12];\n"
+        "  new SecureRandom().nextBytes(iv);\n"
+        '  Cipher c = Cipher.getInstance("AES/GCM/NoPadding");\n'
+        "  c.init(Cipher.ENCRYPT_MODE, k, new javax.crypto.spec.GCMParameterSpec(128, iv)); }"
+    )
+    gcm = next(d for d in dets if d.primitive.value == "AES")
+    assert "static_iv" not in gcm.params
+
+
+def test_zero_iv_field_never_filled_is_static() -> None:
+    dets = _detect(
+        "private static final byte[] IV = new byte[16];\n"
+        "void f(Key k) throws Exception {\n"
+        '  Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");\n'
+        "  c.init(Cipher.ENCRYPT_MODE, k, new javax.crypto.spec.IvParameterSpec(IV)); }"
+    )
+    assert dets[0].params["static_iv"] == "static"
+
+
+def test_unknown_parameter_spec_is_unresolved() -> None:
+    dets = _detect(
+        "void f(Key k) throws Exception {\n"
+        '  Cipher c = Cipher.getInstance("AES/CBC/PKCS5Padding");\n'
+        "  c.init(Cipher.ENCRYPT_MODE, k, new com.acme.CustomParameterSpec(7)); }"
+    )
+    assert "static_iv" not in dets[0].params
