@@ -34,7 +34,19 @@ these requests:
 
 Every URL is checked before connecting. It must use `https`, have no embedded
 credentials, and name one of the two hosts above. Anything else fails with exit
-code 2. The archive is streamed through the hardened extractor into a private
+code 2.
+
+The TLS settings are fixed in `rsashift.providers.https` and do not depend on
+the Python or OpenSSL defaults:
+- TLS 1.2 or later; certificates verified and the host name checked.
+- OpenSSL security level 2 (at least 112-bit: RSA/DH at least 2048 bits, EC
+  at least 224 bits).
+- Forward secrecy: ECDHE with AEAD ciphers for TLS 1.2, and the always
+  ephemeral TLS 1.3 key exchange.
+
+There is no option to weaken them; `tests/test_tls_client.py` checks them.
+
+The archive is streamed through the hardened extractor into a private
 temporary directory. RSAShift deletes that directory when the scan ends, and
 never executes anything from the archive.
 
