@@ -51,6 +51,10 @@ _WRAPPERS = {
 GLOBALS = frozenset({"crypto", "Math", "Buffer", "tls", "process"})
 _GLOBAL_PREFIXES = ("window.", "globalThis.", "self.", "global.")
 LITERAL_BYTES = "<literal-bytes>"
+#: Calls that only read an IV/nonce buffer; passing a buffer to them is not a write.
+_IV_READERS = frozenset({"createCipheriv", "createDecipheriv", "encrypt", "decrypt"})
+#: Buffer methods that write into the receiver.
+_BUFFER_WRITERS = ("fill", "set", "write")
 ZERO_BYTES = "<zero-bytes>"
 
 
@@ -102,6 +106,7 @@ class Decl:
     value: ts.Node | None = None
     member: str | None = None  # destructured property name
     qualname: str | None = None  # for imports
+    index: int | None = None  # positional index for a plain parameter
 
 
 def _scope_of(node: ts.Node) -> int:
@@ -127,8 +132,16 @@ class JsScope:
     def __init__(self, root: ts.Node) -> None:
         self.decls: dict[tuple[int, str], list[Decl]] = {}
         self.assigned: set[str] = set()
-        #: Names passed directly as a call argument somewhere in the module.
+        #: Names passed to a call that may write them, or written through.
         self.escaped: set[str] = set()
+        #: function node id -> its binding name (declarations and const arrows).
+        self.fn_names: dict[int, str] = {}
+        #: name -> argument lists of direct calls ``name(...)``.
+        self.calls: dict[str, list[list[ts.Node]]] = {}
+        #: names used other than as a direct callee or at their declaration.
+        self.other_uses: set[str] = set()
+        #: names bound in more than one place, or exported.
+        self.unsafe_fns: set[str] = set()
         for node in iter_nodes(root):
             t = node.type
             if t == "import_statement":
@@ -141,14 +154,88 @@ class JsScope:
                 left = node.child_by_field_name("left")
                 if left is not None and left.type == "identifier":
                     self.assigned.add(text(left))
+                elif left is not None and left.type in {
+                    "subscript_expression",
+                    "member_expression",
+                }:
+                    obj = left.child_by_field_name("object")
+                    if obj is not None and obj.type == "identifier":
+                        self.escaped.add(text(obj))
             elif t == "update_expression":
                 arg = node.child_by_field_name("argument")
                 if arg is not None and arg.type == "identifier":
                     self.assigned.add(text(arg))
             elif t == "arguments":
-                self.escaped.update(text(a) for a in node.named_children if a.type == "identifier")
+                self._arguments(node)
+            elif t == "identifier":
+                self._use(node)
 
     # ------------------------------------------------------------------ build
+    def _arguments(self, node: ts.Node) -> None:
+        call = node.parent
+        callee = call.child_by_field_name("function") if call is not None else None
+        last = text(callee).rsplit(".", 1)[-1] if callee is not None else ""
+        if call is not None and call.type == "call_expression" and last in _IV_READERS:
+            return  # cipher constructors read the IV; they do not fill it
+        self.escaped.update(text(a) for a in node.named_children if a.type == "identifier")
+
+    def _use(self, node: ts.Node) -> None:
+        name = text(node)
+        parent = node.parent
+        if parent is None:
+            return
+        pt = parent.type
+        if pt == "call_expression" and parent.child_by_field_name("function") == node:
+            args = parent.child_by_field_name("arguments")
+            argv = [a for a in args.named_children if a.type != "comment"] if args else []
+            self.calls.setdefault(name, []).append(argv)
+            return
+        if pt == "member_expression" and parent.child_by_field_name("object") == node:
+            prop = parent.child_by_field_name("property")
+            grand = parent.parent
+            if (
+                prop is not None
+                and text(prop).startswith(_BUFFER_WRITERS)
+                and grand is not None
+                and grand.type == "call_expression"
+            ):
+                self.escaped.add(name)
+        if pt in {"function_declaration", "generator_function_declaration"} and (
+            parent.child_by_field_name("name") == node
+        ):
+            return
+        if pt == "variable_declarator" and parent.child_by_field_name("name") == node:
+            return
+        self.other_uses.add(name)
+
+    def _fn_binding(self, fn: ts.Node) -> None:
+        name: ts.Node | None = None
+        if fn.type in {"function_declaration", "generator_function_declaration"}:
+            name = fn.child_by_field_name("name")
+        elif fn.type in {"arrow_function", "function_expression", "function"}:
+            parent = fn.parent
+            if parent is not None and parent.type == "variable_declarator":
+                cand = parent.child_by_field_name("name")
+                decl = parent.parent
+                if (
+                    cand is not None
+                    and cand.type == "identifier"
+                    and decl is not None
+                    and (decl.type == "lexical_declaration" and text(decl).startswith("const"))
+                ):
+                    name = cand
+        if name is None:
+            return
+        n = text(name)
+        if n in self.fn_names.values():
+            self.unsafe_fns.add(n)
+        self.fn_names[fn.id] = n
+        cur = fn.parent
+        while cur is not None:
+            if cur.type == "export_statement":
+                self.unsafe_fns.add(n)
+            cur = cur.parent
+
     def _add(self, scope: int, name: str, decl: Decl) -> None:
         self.decls.setdefault((scope, name), []).append(decl)
 
@@ -200,9 +287,20 @@ class JsScope:
                         self._add(scope, text(val), Decl(scope, kind, value, member=text(key)))
 
     def _params(self, fn: ts.Node) -> None:
+        self._fn_binding(fn)
         params = fn.child_by_field_name("parameters") or fn.child_by_field_name("parameter")
         if params is None:
             return
+        if params.type == "formal_parameters":
+            plain: dict[int, int] = {}
+            for i, c in enumerate(x for x in params.named_children if x.type != "comment"):
+                target = c
+                if c.type in {"required_parameter", "optional_parameter"}:
+                    target = c.child_by_field_name("pattern") or c
+                if target.type == "identifier" and c.type != "optional_parameter":
+                    plain[target.id] = i
+        else:
+            plain = {params.id: 0} if params.type == "identifier" else {}
         idents = (
             [params]
             if params.type == "identifier"
@@ -213,7 +311,7 @@ class JsScope:
             ]
         )
         for ident in idents:
-            self._add(fn.id, text(ident), Decl(fn.id, "param"))
+            self._add(fn.id, text(ident), Decl(fn.id, "param", index=plain.get(ident.id)))
 
     # ------------------------------------------------------------------ lookup
     def lookup(self, name: str, at: ts.Node) -> list[Decl] | None:
@@ -309,6 +407,60 @@ class JsScope:
             return None
         return d
 
+    def _param_value(self, name: str, at: ts.Node, depth: int, seen: frozenset[str]) -> Result:
+        """A parameter's value when every direct call in this file passes the same constant.
+
+        Only for functions bound once, never exported and never used other than
+        by direct calls, so no caller can exist outside the calls seen here.
+        """
+        decls = self.lookup(name, at)
+        if not decls or len(decls) != 1 or decls[0].kind != "param" or decls[0].index is None:
+            return UNRESOLVED
+        d = decls[0]
+        index = d.index
+        assert index is not None
+        fn = self.fn_names.get(d.scope)
+        if fn is None or fn in self.unsafe_fns or fn in self.other_uses or name in self.assigned:
+            return UNRESOLVED
+        key = f"{fn}#{index}"
+        calls = self.calls.get(fn)
+        if not calls or key in seen:
+            return UNRESOLVED
+        found: set[str | int] = set()
+        for argv in calls:
+            if index >= len(argv):
+                return UNRESOLVED
+            v, s = self.value(argv[index], depth + 1, seen | {key})
+            if s is _U or v is None or v in (ZERO_BYTES, LITERAL_BYTES):
+                return UNRESOLVED
+            found.add(v)
+        if len(found) != 1:
+            return UNRESOLVED
+        return found.pop(), _C
+
+    def alternatives(self, node: ts.Node | None, depth: int = 0) -> list[Result] | None:
+        """Each constant branch of a conditional expression (directly or via a const)."""
+        node = unwrap(node)
+        if node is None or depth > _MAX_DEPTH:
+            return None
+        if node.type == "identifier":
+            d = self._constant_decl(text(node), node)
+            if d is None or d.value is None or d.member is not None:
+                return None
+            return self.alternatives(d.value, depth + 1)
+        if node.type != "ternary_expression":
+            return None
+        out: list[Result] = []
+        for field in ("consequence", "alternative"):
+            branch = node.child_by_field_name(field)
+            nested = self.alternatives(branch, depth + 1)
+            if nested is not None:
+                out.extend(nested)
+                continue
+            v, st = self.value(branch, depth + 1)
+            out.append((v, _C) if st is not _U else UNRESOLVED)
+        return out
+
     def value(
         self, node: ts.Node | None, depth: int = 0, seen: frozenset[str] = frozenset()
     ) -> Result:
@@ -358,7 +510,9 @@ class JsScope:
             if name in seen:
                 return UNRESOLVED
             d = self._constant_decl(name, node)
-            if d is None or d.value is None:
+            if d is None:
+                return self._param_value(name, node, depth, seen)
+            if d.value is None:
                 return UNRESOLVED
             if d.member is not None:
                 props = self.props(d.value, depth + 1)

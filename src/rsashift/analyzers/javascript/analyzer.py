@@ -40,6 +40,7 @@ from rsashift.rules import ParamSpec, Rule
 from rsashift.suppressions import inline_from_tree
 
 _U = ParamResolution.UNRESOLVED
+_C = ParamResolution.CONSTANT
 _NUMERIC = {"key_size", "iterations"}
 _EVIDENCE_FOR = {
     ParamResolution.LITERAL: EvidenceKind.RESOLVED_CALL_LITERAL,
@@ -125,12 +126,10 @@ class JsAnalyzer:
                 [a for a in args.named_children if a.type != "comment"] if args is not None else []
             )
             for rule in index[api]:
-                p = self._selector(rule, node, api, argv, scope)
-                if p is None:
-                    continue
-                for ps in rule.params:
-                    self._apply(p, ps, argv, scope)
-                yield p
+                for p in self._selectors(rule, node, api, argv, scope):
+                    for ps in rule.params:
+                        self._apply(p, ps, argv, scope)
+                    yield p
 
     def _slot(
         self, argv: list[ts.Node], position: int | None, keyword: str | None, scope: JsScope
@@ -160,15 +159,32 @@ class JsAnalyzer:
             return None  # a callback in an optional slot
         return scope.value(arg)
 
-    def _selector(
+    def _selectors(
         self, rule: Rule, node: ts.Node, api: str, argv: list[ts.Node], scope: JsScope
-    ) -> _Pending | None:
-        p = _Pending(rule, node, api)
+    ) -> list[_Pending]:
+        """One pending detection, or one per constant branch of a conditional selector."""
         spec = rule.match.arg_values
         if spec is None:
-            return p
+            return [_Pending(rule, node, api)]
         found = self._slot(argv, spec.position, spec.keyword, scope)
         value, status = found if found is not None else UNRESOLVED
+        if status is _U and spec.keyword is None and (spec.position or 0) < len(argv):
+            alts = scope.alternatives(argv[spec.position or 0])
+            if alts and all(s is not _U and isinstance(v, str) for v, s in alts):
+                out: list[_Pending] = []
+                for v in dict.fromkeys(str(v).lower() for v, _ in alts):
+                    p = self._selector(rule, node, api, (v, _C))
+                    if p is not None:
+                        out.append(p)
+                return out
+        p = self._selector(rule, node, api, (value, status))
+        return [p] if p is not None else []
+
+    def _selector(self, rule: Rule, node: ts.Node, api: str, found: Result) -> _Pending | None:
+        p = _Pending(rule, node, api)
+        spec = rule.match.arg_values
+        assert spec is not None
+        value, status = found
         if status is _U or not isinstance(value, str):
             p.resolution["selector"] = _U
             return p

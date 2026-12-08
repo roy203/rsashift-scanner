@@ -32,7 +32,11 @@
   in coverage.
 - **Resolution depth.** Constants, aliases, f-strings with constant parts,
   `**kwargs` dictionaries and one-hop wrappers are resolved. Deeper data flow
-  across functions and modules is not.
+  across functions and modules is not. In JavaScript/TypeScript a function
+  parameter is resolved only when the function is not exported or passed
+  around and every call in the same file passes the same constant, and each
+  constant branch of a conditional (`a ? 'x' : 'y'`) is reported as a
+  possible algorithm.
 - **Dependencies.** Manifests list declared dependencies; lock files also
   list the transitive packages they pin. Nothing is resolved beyond what the
   files state, npm workspaces are not followed, and the library catalogue

@@ -193,3 +193,106 @@ def test_coverage_and_minified_exclusion(tmp_path: Path) -> None:
     assert cov.by_class["source:typescript"].files == 1
     assert any(s.reason == "minified" and s.files == 1 for s in cov.skipped)
     assert "source:javascript" not in cov.by_class  # the bundle was not analysed
+
+
+# --------------------------------------------------------------------------- recall gaps (QA)
+H = "const crypto = require('crypto');\n"
+
+
+def _by_rule(dets: list[RawDetection], rid: str) -> list[RawDetection]:
+    return [d for d in dets if d.rule_id == rid]
+
+
+def test_zero_iv_passed_to_cipher_is_static() -> None:
+    src = H + "const IV = Buffer.alloc(16);\ncrypto.createCipheriv('aes-256-cbc', k, IV);\n"
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-CIPHER")
+    assert d.params.get("static_iv") == "static"
+
+
+@pytest.mark.parametrize(
+    "fill",
+    [
+        "crypto.randomFillSync(IV);",
+        "IV.fill(7);",
+        "IV.set(other);",
+        "src.copy(IV);",
+        "IV[0] = 1;",
+    ],
+)
+def test_zero_iv_written_elsewhere_is_not_static(fill: str) -> None:
+    src = (
+        H + f"const IV = Buffer.alloc(16);\n{fill}\ncrypto.createCipheriv('aes-256-cbc', k, IV);\n"
+    )
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-CIPHER")
+    assert "static_iv" not in d.params
+
+
+def test_conditional_algorithm_reports_each_constant_branch() -> None:
+    src = H + (
+        "function enc(legacy, k, iv) {\n"
+        "  const alg = legacy ? 'aes-128-ecb' : 'aes-128-gcm';\n"
+        "  return crypto.createCipheriv(alg, k, iv);\n"
+        "}\n"
+    )
+    dets = _by_rule(_detect(src), "RS-JS-NODE-CIPHER")
+    assert sorted(str(d.params.get("mode")) for d in dets) == ["ECB", "GCM"]
+    assert all(d.location.line == 4 for d in dets)
+    assert all(d.evidence.resolution["selector"].value == "constant" for d in dets)
+
+
+def test_conditional_with_unknown_branch_stays_unresolved() -> None:
+    src = H + "crypto.createCipheriv(x ? 'aes-128-ecb' : userAlg, k, iv);\n"
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-CIPHER")
+    assert "mode" not in d.params
+    assert d.evidence.kind.value == "resolved-call+unresolved-args"
+
+
+def test_parameter_resolved_when_every_call_site_agrees() -> None:
+    src = H + (
+        "function make(bits) {\n"
+        "  return crypto.generateKeyPairSync('rsa', { modulusLength: bits });\n"
+        "}\n"
+        "const a = make(1024);\nconst b = make(1024);\n"
+    )
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-KEYPAIR")
+    assert d.params.get("key_size") == 1024
+    assert d.evidence.kind.value == "resolved-call+constant-args"
+
+
+@pytest.mark.parametrize(
+    "callers",
+    [
+        "make(1024);\nmake(4096);\n",  # disagreeing call sites
+        "make(1024);\nmodule.exports = make;\n",  # escapes: unknown callers
+        "make(1024);\nsetTimeout(make, 1);\n",  # passed as a value
+        "",  # never called
+        "make(n);\n",  # unresolved argument
+    ],
+)
+def test_parameter_not_resolved_when_callers_unknown(callers: str) -> None:
+    src = H + (
+        "function make(bits) {\n"
+        "  return crypto.generateKeyPairSync('rsa', { modulusLength: bits });\n"
+        "}\n" + callers
+    )
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-KEYPAIR")
+    assert "key_size" not in d.params
+
+
+def test_exported_function_parameter_not_resolved() -> None:
+    src = H + (
+        "export function make(bits) {\n"
+        "  return crypto.generateKeyPairSync('rsa', { modulusLength: bits });\n"
+        "}\nmake(1024);\n"
+    )
+    (d,) = _by_rule(_detect(src, "a.mjs"), "RS-JS-NODE-KEYPAIR")
+    assert "key_size" not in d.params
+
+
+def test_arrow_function_parameter_resolved() -> None:
+    src = H + (
+        "const make = (bits) => crypto.generateKeyPairSync('rsa', { modulusLength: bits });\n"
+        "make(512);\n"
+    )
+    (d,) = _by_rule(_detect(src), "RS-JS-NODE-KEYPAIR")
+    assert d.params.get("key_size") == 512
