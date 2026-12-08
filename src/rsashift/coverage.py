@@ -10,6 +10,9 @@ from rsashift.models import ClassCount, Coverage, Limits, SkipCount
 
 # Classes whose bytes count toward the coverage denominator: anything that could
 # carry cryptographic evidence, whether or not this version can analyse it.
+#: Skips caused by a global limit (Limits.max_depth) rather than file content;
+#: content below the cap was never seen, so the scan is partial.
+PARTIAL_SKIP_REASONS = frozenset({"depth-limit"})
 _RELEVANT_PREFIXES = ("source:", "manifest:", "config:")
 _RELEVANT_EXACT = {"cert-or-key", "unsupported"}
 
@@ -40,6 +43,8 @@ class CoverageLedger:
         s = self._skips[reason]
         s[0] += 1
         s[1] += size
+        if reason in PARTIAL_SKIP_REASONS:
+            self.mark_partial(reason)
 
     def record_analyzed(self, path: str, size: int) -> None:
         self._analyzed[path] = size
