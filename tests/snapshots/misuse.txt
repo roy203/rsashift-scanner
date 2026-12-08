@@ -1,0 +1,45 @@
+RSAShift report
+engine 0.1.0.dev0 · ruleset 2026.12.0 · policy nist-2026 0.1.0 · schema 1.0.0
+target: <fixtures>/misuse @ worktree:da9c320c47a3cd79
+generated: 2026-12-08T00:00:00Z
+
+Grade F  (composite 43/100)
+  capped at F by WK-006: Single DES cipher
+  capped at D by MU-001: ECB block cipher mode
+  capped at D by MU-002: Hard-coded IV or nonce
+  capped at D by WK-001: RSA key between 1024 and 2047 bits
+  confidence: very-high
+
+Categories
+category              weight  score  status        
+pq-readiness            0.35     40  applicable    
+classical-security      0.25      0  applicable    
+crypto-agility          0.20    100  applicable    
+dependency-readiness    0.10      -  not applicable
+key-management          0.10      -  not applicable
+
+Findings (11, 0 suppressed)
+  Weaknesses
+    [critical] WK-006 Single DES cipher — app.py:25  confidence very-high
+    [high] WK-001 RSA key between 1024 and 2047 bits — app.py:13  confidence very-high
+    [high] WK-009 TLS 1.0, TLS 1.1 or SSL protocol version — app.py:17  confidence medium
+    [medium] WK-005 MD5 or MD4 hash function — app.py:21  confidence medium
+  Potential misuse
+    [high] MU-001 ECB block cipher mode — app.py:29  confidence very-high
+    [high] MU-001 ECB block cipher mode — app.py:25  confidence very-high
+    [high] MU-002 Hard-coded IV or nonce — app.py:33  confidence very-high
+    [medium] MU-003 Non-cryptographic random number generator — app.py:37  confidence medium
+    [medium] MU-004 PBKDF2 iteration count below current guidance — app.py:41  confidence very-high
+  Post-quantum migration (future risk)
+    [medium] PQ-004 Quantum-vulnerable public-key algorithm, use not determined — app.py:13  confidence very-high
+    [medium] PQ-004 Quantum-vulnerable public-key algorithm, use not determined — app.py:45  confidence very-high
+
+Inventory
+  10 assets, 2 quantum-vulnerable
+
+Coverage
+  files analysed 1/1, bytes 827, supported share 100%
+
+Limitations
+  - Static source assessment only. Not a security certification.
+  - Runtime behaviour, deployed configuration and dependency internals are not assessed.
