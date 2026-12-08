@@ -99,12 +99,21 @@ class LimitGuard:
         self._bytes = 0
         self._files = 0
         self._stopped = False
+        self._timed_out = False
 
     def time_ok(self) -> bool:
+        """True while the wall-clock budget lasts.
+
+        Independent of intake: hitting a file-count or byte limit stops new
+        files from being admitted, but files already admitted are analysed.
+        """
+        if self._timed_out:
+            return False
         if self._clock() - self._start > self.limits.wall_clock_seconds:
+            self._timed_out = True
             self._stop("wall-clock-limit")
             return False
-        return not self._stopped
+        return True
 
     def admit(self, size: int) -> bool:
         if self._stopped or not self.time_ok():

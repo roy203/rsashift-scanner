@@ -15,6 +15,7 @@ from rsashift.engine import ScanConfig, scan
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
+from rsashift.gate import evaluate_gates, parse_fail_on
 from rsashift.log import configure as configure_logging
 from rsashift.models import Limits
 from rsashift.policy import load_policy, policy_json_schema
@@ -139,6 +140,13 @@ def scan_cmd(
     log_format: Annotated[
         str, typer.Option("--log-format", help="Log format: json or console.")
     ] = "console",
+    fail_on: Annotated[
+        list[str] | None,
+        typer.Option(
+            "--fail-on",
+            help="Exit 1 when severity=LEVEL, grade=LETTER or score=N is not met (repeatable).",
+        ),
+    ] = None,
 ) -> None:
     """Scan a repository and report its cryptographic inventory and resilience."""
     if output_format not in FORMATS:
@@ -147,6 +155,10 @@ def scan_cmd(
         raise _usage(f"unsupported --log-level '{log_level}' (available: {', '.join(LOG_LEVELS)})")
     if log_format not in LOG_FORMATS:
         raise _usage(f"unsupported --log-format '{log_format}' (available: json, console)")
+    try:
+        gates = parse_fail_on(fail_on or [])
+    except RSAShiftError as exc:
+        raise _usage(str(exc)) from exc
     configure_logging("error" if quiet else log_level, log_format)  # type: ignore[arg-type]
     limits = Limits()
     updates: dict[str, object] = {}
@@ -182,6 +194,11 @@ def scan_cmd(
         typer.echo(text, nl=False)
     else:
         output.write_text(text, encoding="utf-8")
+    result = evaluate_gates(report, gates)
+    for msg in result.messages:
+        typer.echo(msg, err=True)
+    if result.exit_code:
+        raise typer.Exit(result.exit_code)
 
 
 @app.command("version")
