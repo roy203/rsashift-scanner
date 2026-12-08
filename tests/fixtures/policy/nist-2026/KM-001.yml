@@ -3,6 +3,7 @@ positive:
   asset_type: related-crypto-material
   params:
     material: private-key
+    encrypted: false
 negative:
 - primitive: unknown
   asset_type: related-crypto-material

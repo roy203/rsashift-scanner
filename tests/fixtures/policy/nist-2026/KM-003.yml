@@ -1,0 +1,14 @@
+positive:
+- primitive: unknown
+  asset_type: related-crypto-material
+  params:
+    material: private-key
+    key_type: RSA
+    encrypted: true
+negative:
+- primitive: unknown
+  asset_type: related-crypto-material
+  params:
+    material: private-key
+    key_type: RSA
+    encrypted: false

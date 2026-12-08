@@ -242,14 +242,31 @@ entries:
     standards: ["NIST SP 800-57 Part 1 Rev. 5, Section 6.2.2", "CWE-321"]
     cwe: [CWE-321, CWE-798]
     caps: F
-    limitations: ["Requires the key-material analyzer (planned)."]
+    limitations: ["Detected from the PEM label only; the key body is never read."]
     when:
       all:
         - {field: asset_type, op: "==", value: related-crypto-material}
         - {field: params.material, op: "==", value: private-key}
+        - {field: params.encrypted, op: "!=", value: true}
+  - id: KM-003
+    class: weakness
+    severity: high
+    category: key-management
+    title: Encrypted private key committed to the repository
+    message: A passphrase-protected private key is stored in the repository.
+    rationale: The key is exposed to offline passphrase guessing by anyone with repository access.
+    remediation: Rotate the key and load it from a secret store at runtime.
+    standards: ["NIST SP 800-57 Part 1 Rev. 5, Section 6.2.2", "CWE-321"]
+    cwe: [CWE-321]
+    limitations: ["Detected from the PEM label only; passphrase strength is not assessed."]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: related-crypto-material}
+        - {field: params.material, op: "==", value: private-key}
+        - {field: params.encrypted, op: "==", value: true}
   - id: KM-002
     class: weakness
-    severity: medium
+    severity: low
     category: key-management
     title: Expired certificate committed to the repository
     message: A committed certificate has expired.
@@ -257,7 +274,7 @@ entries:
     remediation: Replace the certificate and automate renewal.
     standards: ["RFC 5280, Section 4.1.2.5"]
     cwe: [CWE-298]
-    limitations: ["Requires the certificate analyzer (planned)."]
+    limitations: ["Certificate metadata only; deployment and chain validation are not assessed."]
     when:
       all:
         - {field: asset_type, op: "==", value: certificate}
@@ -340,7 +357,7 @@ entries:
     remediation: Plan re-issuance with ML-DSA or composite certificates once your PKI supports them.
     standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
-    limitations: ["Requires the certificate analyzer (planned)."]
+    limitations: ["Certificate metadata only; deployment and chain validation are not assessed."]
     when:
       all:
         - {field: asset_type, op: "==", value: certificate}
@@ -397,7 +414,7 @@ entries:
     rationale: A declared dependency earns dependency-readiness credit only; it does not count as migration (design 6.7).
     remediation: Adopt the library's post-quantum APIs where key establishment or signatures are performed.
     standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
-    limitations: ["Requires the dependency analyzer (planned)."]
+    limitations: ["Declared dependencies only; transitive dependencies are not resolved."]
     when:
       all:
         - {field: asset_type, op: "==", value: library}

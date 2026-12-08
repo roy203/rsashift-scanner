@@ -14,6 +14,7 @@ from pydantic import BaseModel, ConfigDict, Field
 from rsashift import __version__
 from rsashift.analyzers.pool import AnalyzerPool, CancellationToken
 from rsashift.analyzers.registry import load_analyzer, resolve_analyzers, supported_kinds
+from rsashift.analyzers.x509 import mark_expired
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.dependencies import tag_dependency_only
 from rsashift.discovery import DiscoveryOptions, discover
@@ -167,6 +168,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         )
         detections = _analyze(snapshot, units, specs, ruleset, config, guard, ledger, cancel, log)
         detections = tag_dependency_only(detections)
+        detections = mark_expired(detections, _now(config))
         inventory = normalize(detections)
         revision = snapshot.revision or f"worktree:{input_hash[:16]}"
     finally:
