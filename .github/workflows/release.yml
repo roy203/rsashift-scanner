@@ -1,0 +1,107 @@
+name: Release
+
+# Publishes to PyPI with trusted publishing (OIDC), PEP 740 attestations and a
+# CycloneDX SBOM. Runs only for version tags. Publishing waits for approval in
+# the protected `pypi` environment. See docs/release-checklist.md: no release
+# is made until the BLOCKED founder gates are cleared.
+
+on:
+  push:
+    tags: ["v*"]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+  cancel-in-progress: false
+
+env:
+  SOURCE_DATE_EPOCH: "1700000000" # reproducible wheels: publish re-verifies hashes
+
+jobs:
+  build:
+    name: build and verify
+    runs-on: ubuntu-latest
+    outputs:
+      wheel_sha256: ${{ steps.hash.outputs.wheel_sha256 }}
+      sdist_sha256: ${{ steps.hash.outputs.sdist_sha256 }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run pytest
+      - name: Tag matches package version
+        run: |
+          VERSION="$(uv run python -c 'import rsashift; print(rsashift.__version__)')"
+          test "v${VERSION}" = "${GITHUB_REF_NAME}"
+      - run: uv build --out-dir dist
+      - id: hash
+        run: |
+          echo "wheel_sha256=$(sha256sum dist/*.whl | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+          echo "sdist_sha256=$(sha256sum dist/*.tar.gz | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+      - name: Clean-venv smoke test
+        run: |
+          uv venv clean-venv
+          VIRTUAL_ENV=clean-venv uv pip install --only-binary :all: dist/*.whl
+          clean-venv/bin/rsashift scan tests/fixtures/mixed --format json --output /tmp/report.json --jobs 1
+          test -s /tmp/report.json
+
+  publish:
+    name: publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi # protected: required reviewers, tag-only deployment
+      url: https://pypi.org/project/rsashift/
+    permissions:
+      contents: read
+      id-token: write # OIDC for trusted publishing and attestation signing only
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv build --out-dir dist
+      - name: Rebuilt distributions match the verified build
+        env:
+          WHEEL_SHA256: ${{ needs.build.outputs.wheel_sha256 }}
+          SDIST_SHA256: ${{ needs.build.outputs.sdist_sha256 }}
+        run: |
+          test "$(sha256sum dist/*.whl | cut -d' ' -f1)" = "$WHEEL_SHA256"
+          test "$(sha256sum dist/*.tar.gz | cut -d' ' -f1)" = "$SDIST_SHA256"
+      - name: Sign PEP 740 attestations (Sigstore, ambient OIDC)
+        run: uvx --from "pypi-attestations>=0.0.20,<1" pypi-attestations sign dist/*
+      - name: Publish with trusted publishing
+        run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
+
+  sbom:
+    name: attach SBOM to the GitHub release
+    needs: publish
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write # create the GitHub release and upload the SBOM
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv build --out-dir dist
+      - name: CycloneDX SBOM of the installed scanner
+        run: |
+          uv venv sbom-venv
+          VIRTUAL_ENV=sbom-venv uv pip install --only-binary :all: dist/*.whl
+          uvx --from "cyclonedx-bom>=4,<8" cyclonedx-py environment sbom-venv \
+            --output-format JSON --output-file rsashift.cdx.json
+      - name: Create release with SBOM
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "$GITHUB_REF_NAME" rsashift.cdx.json --verify-tag --notes-file CHANGELOG.md
