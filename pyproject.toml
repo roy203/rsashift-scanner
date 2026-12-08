@@ -84,5 +84,5 @@ ignore_missing_imports = true
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-q"
+addopts = "-q -m 'not perf and not network'"
 markers = ["perf: performance budget tests", "network: requires network (never in default runs)"]

@@ -52,3 +52,47 @@ jobs:
       # Every OS must reproduce the committed golden report hashes, so all
       # three agree with each other; parallel workers must not change them.
       - run: uv run python -m bench.determinism --jobs 4
+
+  perf:
+    name: performance budget (NFR-07)
+    runs-on: ubuntu-latest  # GitHub-hosted standard runner: 2+ vCPU
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      - run: uv run pytest -m perf
+      - run: uv run python -m bench.perf
+
+  wheel:
+    name: clean install (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.11"
+      - run: uv build --out-dir dist
+      # Fresh venv, wheels only: proves no compiler is needed for rsashift or its dependencies.
+      - run: uv venv --python 3.11 clean-venv
+      - name: Install wheel without building anything
+        shell: bash
+        run: |
+          VIRTUAL_ENV=clean-venv uv pip install --only-binary :all: dist/*.whl
+      - name: Smoke scan
+        shell: bash
+        run: |
+          if [ -x clean-venv/bin/rsashift ]; then BIN=clean-venv/bin/rsashift; else BIN=clean-venv/Scripts/rsashift.exe; fi
+          "$BIN" version --json
+          "$BIN" scan tests/fixtures/mixed --format json --output report.json --jobs 1
+          test -s report.json

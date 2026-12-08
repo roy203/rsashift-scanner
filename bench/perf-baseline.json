@@ -1,0 +1,12 @@
+{
+  "darwin-arm64-py3.15-j2": {
+    "files": 196,
+    "findings": 7,
+    "jobs": 2,
+    "lines": 50109,
+    "partial": false,
+    "peak_rss_mib": 97.2,
+    "platform": "darwin-arm64-py3.15-j2",
+    "seconds": 2.98
+  }
+}
