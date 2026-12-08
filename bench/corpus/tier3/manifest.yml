@@ -1,7 +1,8 @@
 # Tier 3: pinned public repositories for local benchmarking only.
-# Never mass assessment. Each repository is fetched as a single pinned tarball
-# (`python -m bench fetch-tier3`, later via the tarball provider), and stays
-# out of this tree. GPL-family repositories are referenced, never vendored.
+# Never mass assessment. Each repository is scanned at its pinned commit with
+# `rsashift scan gh:owner/repo@<commit>` (the tarball provider; no code is
+# executed) and stays out of this tree. GPL-family repositories are
+# referenced, never vendored. Procedure: bench/TIER3.md.
 #
 # labelling: PENDING until two people label findings independently and
 # disagreements are adjudicated (see deferred question DQ-012).
@@ -12,21 +13,21 @@ repositories:
   - name: pyjwt
     url: https://github.com/jpadilla/pyjwt
     ref_hint: "2.10.1"
-    commit: null
-    pin: PENDING
+    commit: 3ebbb22f30f2b1b41727b269a08b427e9a85d6bb
+    pin: VERIFIED 2026-12-08 (tag resolved with git ls-remote, commit confirmed via the GitHub API)
     licence: MIT
     why: JWT signing algorithms (RS256, ES256, HS256) and key handling.
   - name: requests
     url: https://github.com/psf/requests
     ref_hint: v2.32.3
-    commit: null
-    pin: PENDING
+    commit: 0e322af87745eff34caffe4df68456ebc20d9068
+    pin: VERIFIED 2026-12-08 (tag resolved with git ls-remote, commit confirmed via the GitHub API)
     licence: Apache-2.0
     why: TLS context and certificate verification configuration.
   - name: paramiko
     url: https://github.com/paramiko/paramiko
     ref_hint: "3.5.1"
-    commit: null
-    pin: PENDING
+    commit: ed8b09751ff20340332d4b1bb2b10e32aedc57ff
+    pin: VERIFIED 2026-12-08 (tag resolved with git ls-remote, commit confirmed via the GitHub API)
     licence: LGPL-2.1-or-later
     why: SSH key exchange, host keys and RSA/ECDSA/Ed25519 usage.

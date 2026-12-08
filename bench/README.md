@@ -31,3 +31,9 @@ Precision, recall and F1 per tier and per policy family (`WK`, `MU`, `PQ`,
 ...); location-exact share of true positives; mean supported-file share; and
 calibration of confidence tiers via ECE (one bin per tier) and Brier score
 against the declared probabilities in `bench/metrics.py`.
+
+## Tier 3
+
+Real repositories, pinned by commit and labelled by two independent humans.
+See [TIER3.md](TIER3.md) for sampling, annotation, agreement and metrics, and
+`python -m bench tier3 status|evaluate`. No Tier 3 results exist yet.
