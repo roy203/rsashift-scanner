@@ -121,3 +121,15 @@ def test_used_npm_library_not_dependency_only() -> None:
     libs = _libs(rep)
     assert not any(o.context_tags for o in libs["npm-node-forge"].occurrences)  # type: ignore[attr-defined]
     assert libs["npm-noble-post-quantum"].params["pq_support"] is True  # type: ignore[attr-defined]
+
+
+def test_key_line_index_is_linear_on_long_whitespace() -> None:
+    """QA review: a lazy key group plus greedy whitespace was quadratic."""
+    import time
+
+    head = '{"lockfileVersion": 3, "packages": {"node_modules/a": {"version": "1.0.0"}},\n"x": [\n'
+    text = head + "1" + " " * 80_000 + ",2]}\n"
+    start = time.perf_counter()
+    deps = parse_manifest("package-lock.json", text.encode(), "p")
+    assert time.perf_counter() - start < 1.0
+    assert [d.name for d in deps] == ["a"]

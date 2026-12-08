@@ -62,8 +62,13 @@ def _parse(source: str | bytes | Path | Mapping[str, Any]) -> dict[str, Any]:
         data = json.loads(source)
     except (json.JSONDecodeError, UnicodeDecodeError) as exc:
         raise ReportLoadError(f"not a JSON report: {exc}") from exc
+    except RecursionError:
+        raise ReportLoadError("not a JSON report: nesting too deep") from None
     if not isinstance(data, dict):
         raise ReportLoadError("not a JSON report: top level is not an object")
+    for part in ("metadata", "body"):
+        if part in data and not isinstance(data[part], dict):
+            raise ReportLoadError(f"not a JSON report: {part} is not an object")
     return data
 
 
@@ -134,13 +139,18 @@ def load_report(
         data["schema_version"] = SCHEMA_VERSION
         minor = CURRENT_MINOR
         notes.append(f"migrated from schema {sv} to {SCHEMA_VERSION}; report_hash recomputed")
+    rehash = migrated
     try:
         if minor > CURRENT_MINOR:
             ignored = _prune_unknown(data)
-            if ignored:
-                notes.append(
-                    f"schema {sv} is newer than {SCHEMA_VERSION}; ignored: {', '.join(ignored)}"
-                )
+            # Read as the current schema: the stored hash covered fields that
+            # were just dropped, so it is recomputed and the change noted.
+            data["schema_version"] = SCHEMA_VERSION
+            rehash = True
+            notes.append(
+                f"schema {sv} is newer than {SCHEMA_VERSION}; ignored: "
+                f"{', '.join(ignored) or 'nothing'}; report_hash recomputed"
+            )
         report = Report.model_validate(data)
     except ValidationError as exc:
         raise ReportLoadError(
@@ -149,4 +159,4 @@ def load_report(
     if notes:
         meta = report.metadata.model_copy(update={"notes": (*report.metadata.notes, *notes)})
         report = report.model_copy(update={"metadata": meta})
-    return finalize(report) if migrated else report
+    return finalize(report) if rehash else report

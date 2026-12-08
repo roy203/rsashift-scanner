@@ -231,3 +231,15 @@ def test_parsers_never_raise_on_garbage() -> None:
     for fn in (config.parse_ssh, config.parse_java_security, config.parse_apache,
                config.parse_terraform, config.parse_kubernetes):  # fmt: skip
         fn(junk, "x")
+
+
+def test_kubernetes_parser_linear_on_long_whitespace() -> None:
+    import time
+
+    from rsashift.analyzers.config import parse_kubernetes
+
+    start = time.perf_counter()
+    parse_kubernetes("a: x" + " " * 40_000 + "y\nssl-protocols: TLSv1 # old\n", "k.yaml")
+    assert time.perf_counter() - start < 1.0
+    dets, _ = parse_kubernetes('ssl-protocols: "TLSv1 TLSv1.2" # legacy\n', "k.yaml")
+    assert dets[0].params["legacy"] == "TLSv1"

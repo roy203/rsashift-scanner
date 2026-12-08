@@ -232,7 +232,11 @@ _NPM_SECTIONS: tuple[tuple[str, Scope], ...] = (
 )
 
 
-_KEY_LINE = re.compile(r"""^\s*(?P<q>["']?)(?P<k>[^"'\s][^"']*?)(?P=q)\s*:""")
+# Quoted keys, or bare words separated by blanks; no lazy group can overlap the
+# trailing whitespace, so matching stays linear on long lines.
+_KEY_LINE = re.compile(
+    r"""^[ \t]*(?:(?:"(?P<dq>[^"]*)"|'(?P<sq>[^']*)')[ \t]*|(?P<bare>[^"'\s:][^"':\n]*)):"""
+)
 
 
 def _key_lines(text: str) -> dict[str, int]:
@@ -241,7 +245,7 @@ def _key_lines(text: str) -> dict[str, int]:
     for i, line in enumerate(text.splitlines(), 1):
         m = _KEY_LINE.match(line)
         if m:
-            out.setdefault(m.group("k"), i)
+            out.setdefault(m.group("dq") or m.group("sq") or (m.group("bare") or "").rstrip(), i)
     return out
 
 

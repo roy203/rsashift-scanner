@@ -21,7 +21,7 @@ True
 
 | Name | Purpose |
 |---|---|
-| `scan(target, *, policy, ruleset, limits, analyzers, jobs, snippets, no_ignore_defaults, cancel, now)` | Scan a local directory and return a `Report` |
+| `scan(target, *, policy, ruleset, limits, analyzers, jobs, snippets, no_ignore_defaults, cancel, now, cache, respect_opt_out)` | Scan a local directory or GitHub target and return a `Report`; `cache` reuses results for unchanged files, `respect_opt_out` honours a target's scan opt-out |
 | `render(report, format="text", *, color, quiet)` | Render as `text`, `json` (canonical) or `sarif` |
 | `load_policy(name_or_path)` | Load and validate a policy profile |
 | `score(assets, findings, coverage, policy, today)` | Low-level CRS scorer used by `scan` |
@@ -33,3 +33,7 @@ True
 Errors: `PolicyError` and `UsageError` for invalid configuration,
 `TargetError` for an unreadable target. A scan that hits a limit returns a
 report with `body.coverage.partial` set instead of raising.
+
+The per-worker memory limit (`Limits`) is enforced with `RLIMIT_AS` on Linux
+only; on macOS and Windows it is advisory and only the time and size limits
+apply.

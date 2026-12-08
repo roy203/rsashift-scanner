@@ -314,11 +314,25 @@ class Policy(_M):
         unknown = set(self.categories) - set(CATEGORY_IDS)
         if unknown:
             raise ValueError(f"unknown categories {sorted(unknown)}")
+        missing = set(CATEGORY_IDS) - set(self.categories)
+        if missing:
+            raise ValueError(f"categories must declare every category; missing {sorted(missing)}")
+        if any(w <= 0 for w in self.categories.values()):
+            raise ValueError("category weights must be positive")
         if not math.isclose(sum(self.categories.values()), 1.0, abs_tol=1e-6):
             raise ValueError("category weights must sum to 1.0")
         if set(self.grade_bands) != {"A", "B", "C", "D"}:
             raise ValueError("grade_bands must define A, B, C and D")
+        bands = [self.grade_bands[g] for g in ("A", "B", "C", "D")]
+        if (
+            not all(0 < b <= 100 for b in bands)
+            or bands != sorted(bands, reverse=True)
+            or (len(set(bands)) != 4)
+        ):
+            raise ValueError("grade_bands must satisfy 100 >= A > B > C > D > 0")
         allowed_ctx = {PRODUCTION, *(t.value for t in ContextTag)}
+        if any(not 0 <= w <= 1 for w in self.context_weights.values()):
+            raise ValueError("context_weights must be between 0 and 1")
         if set(self.context_weights) - allowed_ctx:
             raise ValueError(
                 f"unknown context_weights {sorted(set(self.context_weights) - allowed_ctx)}"

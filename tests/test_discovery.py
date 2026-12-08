@@ -69,3 +69,41 @@ def test_tags_on_units(tmp_path: pathlib.Path) -> None:
     units, _ = _run(tmp_path)
     assert units[0].tags == ("test",)
     assert units[0].language == "python"
+
+
+# --------------------------------------------------------------------------- QA review fixes
+def test_gitignore_not_applied_to_committed_snapshots(tmp_path: pathlib.Path) -> None:
+    """A tarball holds only committed files; its .gitignore must not hide code."""
+    _write(tmp_path, ".gitignore", b"crypto.py\n")
+    _write(tmp_path, "crypto.py", b"import hashlib\nhashlib.md5()\n")
+    limits = Limits()
+    snap = LocalDirProvider().open(str(tmp_path), limits)
+    snap.all_committed = True  # type: ignore[attr-defined]
+    led = CoverageLedger()
+    units = discover(snap, LimitGuard(limits, led), led)
+    assert [u.path for u in units] == ["crypto.py"]
+
+
+def test_nested_gitignores_scale_linearly(tmp_path: pathlib.Path) -> None:
+    import time
+
+    for i in range(5000):
+        _write(tmp_path, f"d{i}/.gitignore", b"skip.py\n")
+        _write(tmp_path, f"d{i}/keep.py", b"x")
+    start = time.perf_counter()
+    units, _ = _run(tmp_path)
+    assert len(units) == 5000
+    assert time.perf_counter() - start < 3.0
+
+
+def test_discovery_honours_wall_clock(tmp_path: pathlib.Path) -> None:
+    for i in range(50):
+        _write(tmp_path, f"d{i}/.gitignore", b"x\n")
+        _write(tmp_path, f"d{i}/a.py", b"x")
+    led = CoverageLedger()
+    limits = Limits()
+    ticks = iter(range(0, 10_000_000, 1000))
+    guard = LimitGuard(limits, led, clock=lambda: float(next(ticks)))
+    snap = LocalDirProvider().open(str(tmp_path), limits)
+    discover(snap, guard, led)
+    assert "wall-clock-limit" in led.to_model().partial_reasons

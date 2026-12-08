@@ -209,3 +209,45 @@ def test_policy_schema_committed() -> None:
     root = Path(__file__).resolve().parents[1]
     committed = (root / "schemas" / "policy-1.json").read_text()
     assert committed == json.dumps(policy_json_schema(), indent=2, sort_keys=True) + "\n"
+
+
+# --------------------------------------------------------------------------- QA review: weights
+_NIST = Path(__file__).parent.parent / "src" / "rsashift" / "policies" / "nist-2026.yml"
+
+
+def _variant(tmp_path: Path, **override: object) -> Path:
+    import yaml
+
+    data = yaml.safe_load(_NIST.read_text(encoding="utf-8"))
+    data.update(override)
+    p = tmp_path / "variant.yml"
+    p.write_text(yaml.safe_dump(data))
+    return p
+
+
+@pytest.mark.parametrize(
+    "override",
+    [
+        {"categories": {"key-management": 1.0}},  # undeclared categories get weight 0
+        {
+            "categories": {
+                "pq-readiness": 2.0,
+                "classical-security": -1.0,
+                "crypto-agility": 0.0,
+                "dependency-readiness": 0.0,
+                "key-management": 0.0,
+            }
+        },
+        {"grade_bands": {"A": 50, "B": 80, "C": 65, "D": 90}},  # not descending
+        {"grade_bands": {"A": 120, "B": 80, "C": 65, "D": 50}},  # out of range
+        {"context_weights": {"production": 1.0, "test": -0.5}},  # negative
+        {"context_weights": {"production": 1.0, "test": 1.5}},  # above 1
+    ],
+)
+def test_invalid_weights_rejected(tmp_path: Path, override: dict[str, object]) -> None:
+    with pytest.raises(PolicyError):
+        load_policy(_variant(tmp_path, **override))
+
+
+def test_bundled_policy_still_valid() -> None:
+    assert load_policy("nist-2026").policy.categories

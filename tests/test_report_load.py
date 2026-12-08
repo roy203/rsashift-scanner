@@ -83,3 +83,30 @@ def test_too_old_without_migration(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.delitem(MIGRATIONS, 0)
     with pytest.raises(ReportLoadError, match="no migration from major 0"):
         Report.load(D / "v0.9.json")
+
+
+def test_newer_minor_report_round_trips_after_pruning() -> None:
+    """QA review: a pruned newer-minor report kept a stale hash and could not be re-read."""
+    from rsashift.report_io import load_report
+    from rsashift.serialize import SCHEMA_VERSION, canonical_json
+
+    rep = load_report(Path(__file__).parent / "fixtures" / "reports" / "v1.3-newer-minor.json")
+    assert rep.schema_version == SCHEMA_VERSION
+    assert any("report_hash recomputed" in n for n in rep.metadata.notes)
+    again = load_report(canonical_json(rep))
+    assert again.metadata.report_hash == rep.metadata.report_hash
+
+
+@pytest.mark.parametrize(
+    "raw",
+    [
+        b'{"schema_version":"1.1.0","metadata":[],"body":{}}',
+        b'{"schema_version":"1.1.0","metadata":{},"body":"x"}',
+        b"[" * 100_000,
+    ],
+)
+def test_malformed_report_raises_load_error(raw: bytes) -> None:
+    from rsashift.report_io import ReportLoadError, load_report
+
+    with pytest.raises(ReportLoadError):
+        load_report(raw)

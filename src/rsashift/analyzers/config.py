@@ -274,7 +274,7 @@ def parse_terraform(text: str, path: str) -> Parsed:
 
 # --------------------------------------------------------------------------- Kubernetes
 _K8S_KEY = re.compile(
-    r"^\s*(?:-\s*)?[\"']?(?:[\w.-]+/)?(?P<k>[A-Za-z][\w-]*)[\"']?\s*:\s*(?P<v>.*?)\s*(?:#.*)?$"
+    r"^\s*(?:-[ \t]*)?[\"']?(?:[\w./-]+/)?(?P<k>[A-Za-z][\w-]*)[\"']?[ \t]*:(?P<v>[^#]*)"
 )
 _K8S_PROTOCOLS = frozenset({"ssl-protocols", "proxy-ssl-protocols"})
 _K8S_CIPHERS = frozenset({"ssl-ciphers", "proxy-ssl-ciphers"})
@@ -289,7 +289,7 @@ def parse_kubernetes(text: str, path: str) -> Parsed:
         m = _K8S_KEY.match(raw)
         if not m:
             continue
-        key, value = m.group("k"), m.group("v").strip().strip("\"'")
+        key, value = m.group("k"), m.group("v").strip().strip("\"'").strip()
         if not value:
             continue
         api = f"kubernetes:{key}"

@@ -78,6 +78,8 @@ class GitHubSnapshot(LocalSnapshot):
     ) -> None:
         super().__init__(root, limits)
         self.revision = sha
+        #: Every file came from a commit, so .gitignore does not apply.
+        self.all_committed = True
         self._tmp = tmp
         self.skipped = sorted([*self.skipped, *skipped])
 
@@ -214,10 +216,10 @@ class GitHubTarballProvider:
         tmp = Path(tempfile.mkdtemp(prefix="rsashift-gh-"))
         try:
             skipped = self.download(owner, repo, sha, tmp / "src", limits)
+            return GitHubSnapshot((tmp / "src").resolve(), limits, sha, tmp, skipped)
         except BaseException:
             shutil.rmtree(tmp, ignore_errors=True)
             raise
-        return GitHubSnapshot((tmp / "src").resolve(), limits, sha, tmp, skipped)
 
 
 def canonical_url(target: str) -> str:

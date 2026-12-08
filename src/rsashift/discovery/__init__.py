@@ -9,7 +9,7 @@ import pathspec
 
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.discovery.classify import HEAD_BYTES, classify, default_excludes
-from rsashift.models import ScanUnit
+from rsashift.models import FileEntry, ScanUnit
 from rsashift.providers.base import Snapshot
 
 P0_SUPPORTED_KINDS = frozenset(
@@ -49,12 +49,11 @@ def _spec(lines: list[str]) -> pathspec.GitIgnoreSpec:
     return pathspec.GitIgnoreSpec.from_lines(lines)
 
 
-def _read_lines(snapshot: Snapshot, entry_path: str) -> list[str]:
-    for e in snapshot.iter_files():
-        if e.path == entry_path:
-            data = snapshot.read(e, _IGNORE_FILE_MAX)
-            return data.decode("utf-8", errors="replace").splitlines()
-    return []
+def _read_lines(snapshot: Snapshot, entry: FileEntry | None) -> list[str]:
+    if entry is None:
+        return []
+    data = snapshot.read(entry, _IGNORE_FILE_MAX)
+    return data.decode("utf-8", errors="replace").splitlines()
 
 
 def discover(
@@ -68,24 +67,40 @@ def discover(
         ledger.record_skip(path, size, reason)
 
     entries = list(snapshot.iter_files())
+    by_path = {e.path: e for e in entries}
     defaults = None if opts.no_ignore_defaults else _spec(default_excludes())
-    rsashift_ignore = _spec(_read_lines(snapshot, ".rsashiftignore"))
-    gitignores: list[tuple[str, pathspec.GitIgnoreSpec]] = []
-    for e in entries:
-        p = PurePosixPath(e.path)
-        if p.name == ".gitignore":
-            base = "" if str(p.parent) == "." else str(p.parent) + "/"
-            gitignores.append((base, _spec(_read_lines(snapshot, e.path))))
+    rsashift_ignore = _spec(_read_lines(snapshot, by_path.get(".rsashiftignore")))
+    # A snapshot of committed files only (a GitHub tarball) has nothing that
+    # .gitignore could legitimately exclude; applying it would let a repository
+    # hide committed code from the scan.
+    use_gitignore = not getattr(snapshot, "all_committed", False)
+    gitignores: dict[str, pathspec.GitIgnoreSpec] = {}
+    if use_gitignore:
+        for e in entries:
+            p = PurePosixPath(e.path)
+            if p.name == ".gitignore":
+                if not guard.time_ok():
+                    break
+                base = "" if str(p.parent) == "." else str(p.parent) + "/"
+                gitignores[base] = _spec(_read_lines(snapshot, e))
 
     def ignored_by_git(path: str) -> bool:
-        return any(
-            path.startswith(base) and spec.match_file(path[len(base) :])
-            for base, spec in gitignores
-        )
+        if not gitignores:
+            return False
+        parts = path.split("/")
+        for depth in range(len(parts)):
+            base = "/".join(parts[:depth]) + "/" if depth else ""
+            spec = gitignores.get(base)
+            if spec is not None and spec.match_file(path[len(base) :]):
+                return True
+        return False
 
     max_file = guard.limits.max_file_bytes
     units: list[ScanUnit] = []
     for e in entries:
+        if not guard.time_ok():
+            ledger.record_skip(e.path, e.size, "limit")
+            continue
         if defaults is not None and defaults.match_file(e.path):
             ledger.record_skip(e.path, e.size, "default-ignore")
             continue
