@@ -6,5 +6,30 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - Unreleased
+
+Release candidate. Not published: no PyPI package, container image or GitHub
+release exists until the BLOCKED gates in `docs/release-checklist.md` are
+cleared.
+
 ### Added
+- Static analysis without code execution for Python, Java (JCA, JSSE,
+  BouncyCastle) and JavaScript/TypeScript (Node `crypto`, WebCrypto,
+  `node:tls`, jsonwebtoken, bcrypt, node-forge, tweetnacl, @noble).
+- Dependency manifests: Python (`requirements*.txt`, `pyproject.toml`,
+  Pipfile, poetry/uv/pdm lock files, `setup.cfg`, `setup.py` read as text) and
+  npm (`package.json`, `package-lock.json`, `yarn.lock`, `pnpm-lock.yaml`),
+  with a library catalogue.
+- Configuration: OpenSSL, nginx, Apache mod_ssl, OpenSSH, `java.security`,
+  Terraform and Kubernetes TLS attributes; X.509 certificate metadata.
+- Policy profile `nist-2026`, Cryptographic Resilience Score v1, inline
+  ignores and `.rsashift.yml` exceptions, `rsashift/v1` fingerprints.
+- Outputs: text, canonical JSON (schema 1.1) with `report_hash`, SARIF 2.1.0,
+  Markdown summary, CycloneDX 1.6 CBOM, OpenVEX.
+- `rsashift diff`, `rescore`, `batch`, `explain`, `rules`; a stable Python
+  SDK; GitHub tarball provider pinned to the resolved commit.
+- Composite GitHub Action and example workflows; container image
+  (`Dockerfile`, built locally only).
+- Benchmark harness with tiers for Python, Java and JavaScript, mutation
+  suites and a published report with limitations.
 - Project skeleton, governance documents and CI.

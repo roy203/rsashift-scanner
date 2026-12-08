@@ -2,8 +2,9 @@
 
 Open-source cryptographic resilience and post-quantum readiness scanner.
 
-> **Status: pre-release (0.1.0.dev0).** RSAShift is not yet published on PyPI
-> and its scores are not yet validated on real repositories. The benchmark so
+> **Status: 1.0.0 release candidate, not yet published.** No package, image
+> or GitHub release exists yet; build from source. Scores are not yet
+> validated on real repositories. The benchmark so
 > far covers synthetic cases only (see [bench/REPORT.md](bench/REPORT.md)).
 > Do not use scores as a compliance or certification statement.
 

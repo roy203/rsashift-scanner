@@ -1,5 +1,8 @@
 # Release checklist
 
+Version 1.0.0 is prepared in `pyproject.toml` but v1.0.0 has not been released:
+no tag, package, image or GitHub release exists.
+
 Each gate is **PASSED** (verified in this repository), **PREPARED** (in place
 but not yet exercised by a real release), or **BLOCKED** (needs an action
 outside this repository). No release tag may be pushed while any gate is
@@ -23,6 +26,13 @@ BLOCKED.
 | 14 | Trademark clearance and formal TRADEMARK.md | BLOCKED | Founder action (DQ-001) |
 | 15 | OpenSSF Best Practices submission | BLOCKED | Founder account needed; answers in `docs/best-practices.md` |
 | 16 | Founder authorisation to publish | BLOCKED | Explicit approval required before pushing any `v*` tag |
+| 17 | Schema 1.x frozen, N-1 reader tests | PASSED | `schemas/README.md` stability section, `tests/test_report_load.py`, `tests/test_v1_readiness.py` |
+| 18 | Benchmark covers Python, Java and JavaScript | PASSED (synthetic tiers only) | `bench/REPORT.md` tiers `*-java`, `*-js` |
+| 19 | Container image builds and smoke-scans as non-root | PASSED | `Dockerfile`, `.github/workflows/docker.yml`, `tests/test_dockerfile.py` |
+| 20 | Publish container image to a registry (GHCR) | BLOCKED | Founder authorisation; no push step exists yet |
+| 21 | GitHub Action listed on the Marketplace | BLOCKED | Founder action; needs a published release |
+| 22 | Create the v1.0.0 release on GitHub (tag and notes) | BLOCKED | Founder authorisation (gate 16) |
+| 23 | Library catalogue facts marked "(verify)" checked upstream | BLOCKED | Human review (DQ-011, DQ-019) |
 
 ## Dry run (no publishing)
 
