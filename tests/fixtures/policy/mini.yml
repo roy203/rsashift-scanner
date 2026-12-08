@@ -1,0 +1,39 @@
+profile: mini
+version: 0.1.0
+based_on:
+  - {name: NIST SP 800-131A, revision: "Rev. 2"}
+categories:
+  pq-readiness: 0.35
+  classical-security: 0.25
+  crypto-agility: 0.20
+  dependency-readiness: 0.10
+  key-management: 0.10
+grade_bands: {A: 90, B: 80, C: 65, D: 50}
+coverage_threshold: 0.3
+context_weights: {production: 1.0, test: 0.25, vendored: 0.5, generated: 0.5, dependency-only: 0.4, docs: 0.1, example: 0.1}
+pq_cap_effective: "2027-01-01"
+entries:
+  - id: CL-001
+    class: weakness
+    severity: high
+    category: classical-security
+    title: RSA key smaller than 2048 bits
+    message: RSA keys below 2048 bits are disallowed.
+    standards: ["NIST SP 800-131A Rev. 2"]
+    cwe: [CWE-326]
+    caps: D
+    requires: [params.key_size]
+    when:
+      all:
+        - {field: primitive, op: "==", value: RSA}
+        - {field: params.key_size, op: "<", value: 2048}
+  - id: PQ-001
+    class: pq-migration
+    severity: medium
+    category: pq-readiness
+    title: Quantum-vulnerable public-key algorithm
+    message: Plan migration to ML-KEM / ML-DSA.
+    dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    when: {field: quantum_exposure, op: "==", value: vulnerable}
+caps:
+  - {id: COV-CAP, cap: B, reason: supported_share below 0.5}

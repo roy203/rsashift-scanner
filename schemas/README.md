@@ -3,6 +3,8 @@
 | File | Describes |
 |---|---|
 | `report-1.0.json` | The canonical scan report (`schema_version` 1.x) |
+| `rule-1.json` | Detection rule files (`ruleset/rules/**/*.yml`) |
+| `policy-1.json` | Policy profiles (`policies/<profile>.yml`) |
 
 ## Versioning policy
 

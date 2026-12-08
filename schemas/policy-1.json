@@ -1,0 +1,328 @@
+{
+  "$defs": {
+    "CapRule": {
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "pattern": "^[A-F]$",
+          "title": "Cap",
+          "type": "string"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "cap",
+        "reason"
+      ],
+      "title": "CapRule",
+      "type": "object"
+    },
+    "FindingClass": {
+      "enum": [
+        "weakness",
+        "potential-misuse",
+        "pq-migration",
+        "informational",
+        "insufficient-evidence"
+      ],
+      "title": "FindingClass",
+      "type": "string"
+    },
+    "FindingDates": {
+      "additionalProperties": false,
+      "properties": {
+        "deprecated_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deprecated After"
+        },
+        "disallowed_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disallowed After"
+        }
+      },
+      "title": "FindingDates",
+      "type": "object"
+    },
+    "PolicyEntry": {
+      "additionalProperties": false,
+      "properties": {
+        "caps": {
+          "anyOf": [
+            {
+              "pattern": "^[A-F]$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Caps"
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "class": {
+          "$ref": "#/$defs/FindingClass"
+        },
+        "cwe": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cwe",
+          "type": "array"
+        },
+        "dates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindingDates"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "id": {
+          "pattern": "^[A-Z][A-Z0-9]*-\\d{3}$",
+          "title": "Id",
+          "type": "string"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "remediation": {
+          "default": "",
+          "title": "Remediation",
+          "type": "string"
+        },
+        "requires": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Requires",
+          "type": "array"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "standards": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Standards",
+          "type": "array"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "when": {
+          "additionalProperties": true,
+          "title": "When",
+          "type": "object"
+        }
+      },
+      "required": [
+        "id",
+        "class",
+        "severity",
+        "category",
+        "title",
+        "message",
+        "when"
+      ],
+      "title": "PolicyEntry",
+      "type": "object"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "StandardRef": {
+      "additionalProperties": false,
+      "properties": {
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        },
+        "status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Status"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "StandardRef",
+      "type": "object"
+    }
+  },
+  "$id": "https://rsashift.com/schemas/policy-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "based_on": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/StandardRef"
+      },
+      "title": "Based On",
+      "type": "array"
+    },
+    "caps": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CapRule"
+      },
+      "title": "Caps",
+      "type": "array"
+    },
+    "categories": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Categories",
+      "type": "object"
+    },
+    "context_weights": {
+      "additionalProperties": {
+        "type": "number"
+      },
+      "title": "Context Weights",
+      "type": "object"
+    },
+    "coverage_threshold": {
+      "default": 0.3,
+      "maximum": 1,
+      "minimum": 0,
+      "title": "Coverage Threshold",
+      "type": "number"
+    },
+    "entries": {
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/PolicyEntry"
+      },
+      "title": "Entries",
+      "type": "array"
+    },
+    "grade_bands": {
+      "additionalProperties": {
+        "type": "integer"
+      },
+      "title": "Grade Bands",
+      "type": "object"
+    },
+    "pq_cap_effective": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Pq Cap Effective"
+    },
+    "profile": {
+      "pattern": "^[a-z0-9][a-z0-9.-]*$",
+      "title": "Profile",
+      "type": "string"
+    },
+    "version": {
+      "title": "Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "profile",
+    "version",
+    "categories",
+    "grade_bands"
+  ],
+  "title": "RSAShift policy profile",
+  "type": "object"
+}

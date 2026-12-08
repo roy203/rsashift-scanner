@@ -29,6 +29,7 @@ from rsashift.models import (
     ScoreState,
     Target,
 )
+from rsashift.policy import evaluate, load_policy
 from rsashift.providers.base import Snapshot
 from rsashift.providers.local import LocalDirProvider
 from rsashift.rules import Ruleset, load_ruleset
@@ -48,6 +49,8 @@ class ScanConfig(BaseModel):
     output_format: Literal["text", "json", "sarif"] = "text"
     no_ignore_defaults: bool = False
     ruleset: str | None = None
+    #: Policy profile name (e.g. "nist-2026") or path to a policy YAML file.
+    policy: str | None = None
     jobs: int | None = None
     analyzers: tuple[str, ...] | None = None
     #: Explicit programmatic opt-in to extra analyzers: id -> "module:Class".
@@ -105,6 +108,7 @@ def _analyze(
 
 def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = None) -> Report:
     ruleset = load_ruleset(config.ruleset)
+    policy = load_policy(config.policy) if config.policy else None
     # analyzer_specs is an explicit injection hook; it replaces the default set.
     specs = (
         dict(config.analyzer_specs)
@@ -135,7 +139,11 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         generated_at=_now(config),
         engine_version=__version__,
         ruleset_version=ruleset.version,
-        policy=PolicyRef(profile="none", version="0"),
+        policy=(
+            PolicyRef(profile=policy.profile, version=policy.version)
+            if policy is not None
+            else PolicyRef(profile="none", version="0")
+        ),
         fingerprint_algo_version=FINGERPRINT_ALGO_VERSION,
         analyzers=tuple(
             AnalyzerInfo(id=i, version=load_analyzer(s).version) for i, s in sorted(specs.items())
@@ -144,9 +152,12 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         input_hash=input_hash,
         limits=config.limits,
     )
+    coverage = ledger.to_model()
+    findings = evaluate(inventory, coverage, policy) if policy is not None else ()
     body = ReportBody(
-        coverage=ledger.to_model(),
+        coverage=coverage,
         inventory=inventory,
+        findings=findings,
         score=ScoreResult(state=ScoreState.NO_ASSETS_DETECTED),
         limitations=BASE_LIMITATIONS,
     )

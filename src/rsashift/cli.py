@@ -12,6 +12,7 @@ from rsashift import __version__
 from rsashift.engine import ScanConfig, scan
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fixtures import run_rule_fixtures
+from rsashift.policy import policy_json_schema
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
 from rsashift.serialize import canonical_json, report_json_schema
 
@@ -53,7 +54,11 @@ def schema_export(
     ] = None,
 ) -> None:
     """Export a published JSON Schema (report or rule)."""
-    schemas = {"report": report_json_schema, "rule": rule_json_schema}
+    schemas = {
+        "report": report_json_schema,
+        "rule": rule_json_schema,
+        "policy": policy_json_schema,
+    }
     if kind not in schemas:
         raise _usage(f"unknown schema kind '{kind}' (available: {', '.join(schemas)})")
     text = json.dumps(schemas[kind](), indent=2, sort_keys=True) + "\n"
