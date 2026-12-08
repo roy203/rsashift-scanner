@@ -110,3 +110,20 @@ def test_cli_rescore_rejects_tampered(stored: Path) -> None:
     stored.write_text(json.dumps(data))
     res = CliRunner().invoke(app, ["rescore", str(stored)])
     assert res.exit_code == 3 and "report_hash" in res.output
+
+
+def test_cli_rescore_exceptions_option(stored: Path, tmp_path: Path) -> None:
+    """`--exceptions` applies a current .rsashift.yml; an unreadable one is a usage error."""
+    exc = tmp_path / ".rsashift.yml"
+    exc.write_text(
+        "exceptions:\n"
+        "- {id: WK-005, path: app.py, justification: accepted risk, expires: 2027-06-30}\n"
+    )
+    res = CliRunner().invoke(app, ["rescore", str(stored), "--exceptions", str(exc), "-f", "json"])
+    assert res.exit_code == 0, res.output
+    [wk5] = [f for f in json.loads(res.stdout)["body"]["findings"] if f["policy_id"] == "WK-005"]
+    assert wk5["suppression"]["justification"] == "accepted risk"
+    missing = CliRunner().invoke(
+        app, ["rescore", str(stored), "--exceptions", str(tmp_path / "absent.yml")]
+    )
+    assert missing.exit_code == 3

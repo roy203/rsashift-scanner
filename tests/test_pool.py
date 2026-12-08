@@ -42,7 +42,9 @@ def test_results_in_unit_order() -> None:
 
 
 def test_timeout_is_isolated() -> None:
-    outcomes = _run(["sleep", "echo"], {"a.py": b"sleep", "b.py": b"md5"}, timeout=1.0)
+    # The deadline includes start-up of the replacement worker, which can take
+    # about a second on Windows; 3 s leaves margin while a.py still sleeps 60 s.
+    outcomes = _run(["sleep", "echo"], {"a.py": b"sleep", "b.py": b"md5"}, timeout=3.0)
     by = {o.unit.path: o for o in outcomes}
     assert by["a.py"].failure == "timeout"
     assert by["b.py"].failure is None and len(by["b.py"].detections) == 1
