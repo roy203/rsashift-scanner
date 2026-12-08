@@ -1,0 +1,172 @@
+# Canonical algorithm table (design section 4.4).
+#
+# Each entry maps a group of names (aliases, OIDs, JOSE/TLS/SSH identifiers
+# and API names) to one canonical primitive with optional parameters.
+# Names are matched case-insensitively ignoring "-", "_" and spaces; dotted
+# API names also match on their trailing segments. Every normalised name must
+# be unique across the table (enforced by the loader).
+version: 1
+entries:
+  # ----------------------------------------------------------------- RSA
+  - names: [RSA, rsaEncryption, "1.2.840.113549.1.1.1", ssh-rsa, RSA1_5, PKCS1v15,
+            rsa.generate_private_key, PublicKey.RSA.generate, RSAKey.generate, crypto.TYPE_RSA]
+    primitive: RSA
+  - names: [RSA-OAEP, RSAES-OAEP, "1.2.840.113549.1.1.7"]
+    primitive: RSA
+    functions: [encrypt, decrypt]
+    params: {padding: OAEP}
+  - names: [RSA-OAEP-256]
+    primitive: RSA
+    functions: [encrypt, decrypt]
+    params: {padding: OAEP, hash: SHA-256}
+  - names: [RSASSA-PSS, "1.2.840.113549.1.1.10"]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {padding: PSS}
+  - names: [RS256, sha256WithRSAEncryption, "1.2.840.113549.1.1.11", rsa-sha2-256]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {hash: SHA-256}
+  - names: [RS384, sha384WithRSAEncryption, "1.2.840.113549.1.1.12"]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {hash: SHA-384}
+  - names: [RS512, sha512WithRSAEncryption, "1.2.840.113549.1.1.13", rsa-sha2-512]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {hash: SHA-512}
+  - names: [sha1WithRSAEncryption, "1.2.840.113549.1.1.5"]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {hash: SHA-1}
+  - names: [md5WithRSAEncryption, "1.2.840.113549.1.1.4"]
+    primitive: RSA
+    functions: [sign, verify]
+    params: {hash: MD5}
+  - {names: [PS256], primitive: RSA, functions: [sign, verify], params: {hash: SHA-256, padding: PSS}}
+  - {names: [PS384], primitive: RSA, functions: [sign, verify], params: {hash: SHA-384, padding: PSS}}
+  - {names: [PS512], primitive: RSA, functions: [sign, verify], params: {hash: SHA-512, padding: PSS}}
+  # ----------------------------------------------------------------- EC / EdDSA
+  - names: [EC, ECDSA, ECDH, id-ecPublicKey, "1.2.840.10045.2.1", ec.generate_private_key]
+    primitive: EC
+  - {names: [P-192, secp192r1, prime192v1], primitive: EC, params: {curve: P-192}}
+  - {names: [P-224, secp224r1], primitive: EC, params: {curve: P-224}}
+  - names: [P-256, secp256r1, prime256v1, "1.2.840.10045.3.1.7", ecdsa-sha2-nistp256, ec.SECP256R1]
+    primitive: EC
+    params: {curve: P-256}
+  - names: [P-384, secp384r1, "1.3.132.0.34", ecdsa-sha2-nistp384, ec.SECP384R1]
+    primitive: EC
+    params: {curve: P-384}
+  - names: [P-521, secp521r1, "1.3.132.0.35", ecdsa-sha2-nistp521, ec.SECP521R1]
+    primitive: EC
+    params: {curve: P-521}
+  - {names: [secp256k1, ES256K], primitive: EC, params: {curve: secp256k1}}
+  - {names: [brainpoolP256r1], primitive: EC, params: {curve: brainpoolP256r1}}
+  - {names: [brainpoolP384r1], primitive: EC, params: {curve: brainpoolP384r1}}
+  - {names: [brainpoolP512r1], primitive: EC, params: {curve: brainpoolP512r1}}
+  - {names: [ES256], primitive: EC, functions: [sign, verify], params: {curve: P-256, hash: SHA-256}}
+  - {names: [ES384], primitive: EC, functions: [sign, verify], params: {curve: P-384, hash: SHA-384}}
+  - {names: [ES512], primitive: EC, functions: [sign, verify], params: {curve: P-521, hash: SHA-512}}
+  - names: [X25519, curve25519, "1.3.101.110", x25519.X25519PrivateKey.generate]
+    primitive: EC
+    functions: [key-establishment]
+    params: {curve: X25519}
+  - {names: [X448, "1.3.101.111"], primitive: EC, functions: [key-establishment], params: {curve: X448}}
+  - {names: [EdDSA], primitive: EdDSA, functions: [sign, verify]}
+  - names: [Ed25519, "1.3.101.112", ssh-ed25519, ed25519.Ed25519PrivateKey.generate]
+    primitive: EdDSA
+    functions: [sign, verify]
+    params: {curve: Ed25519}
+  - {names: [Ed448, "1.3.101.113"], primitive: EdDSA, functions: [sign, verify], params: {curve: Ed448}}
+  # ----------------------------------------------------------------- DH / DSA
+  - {names: [DH, DHE, FFDHE, dhKeyAgreement, dh.generate_parameters], primitive: DH, functions: [key-establishment]}
+  - {names: [ffdhe2048], primitive: DH, functions: [key-establishment], params: {key_size: 2048}}
+  - {names: [ffdhe3072], primitive: DH, functions: [key-establishment], params: {key_size: 3072}}
+  - {names: [DSA, ssh-dss, "1.2.840.10040.4.1"], primitive: DSA, functions: [sign, verify]}
+  # ----------------------------------------------------------------- hashes
+  - {names: [MD5, "1.2.840.113549.2.5", hashlib.md5], primitive: MD5, functions: [hash]}
+  - {names: [MD4], primitive: MD4, functions: [hash]}
+  - {names: [SHA1, SHA-1, "1.3.14.3.2.26", hashlib.sha1, hashes.SHA1], primitive: SHA-1, functions: [hash]}
+  - {names: [SHA-224, SHA224], primitive: SHA-2, functions: [hash], params: {output_bits: 224}}
+  - names: [SHA-256, SHA256, "2.16.840.1.101.3.4.2.1", hashlib.sha256, hashes.SHA256]
+    primitive: SHA-2
+    functions: [hash]
+    params: {output_bits: 256}
+  - {names: [SHA-384, SHA384, "2.16.840.1.101.3.4.2.2"], primitive: SHA-2, functions: [hash], params: {output_bits: 384}}
+  - {names: [SHA-512, SHA512, "2.16.840.1.101.3.4.2.3"], primitive: SHA-2, functions: [hash], params: {output_bits: 512}}
+  - {names: [SHA3-256, sha3_256], primitive: SHA-3, functions: [hash], params: {output_bits: 256}}
+  - {names: [SHA3-384, sha3_384], primitive: SHA-3, functions: [hash], params: {output_bits: 384}}
+  - {names: [SHA3-512, sha3_512], primitive: SHA-3, functions: [hash], params: {output_bits: 512}}
+  - {names: [BLAKE2b, BLAKE2s], primitive: BLAKE2, functions: [hash]}
+  # ----------------------------------------------------------------- MAC / KDF / password
+  - {names: [HMAC, hmac.new], primitive: HMAC, functions: [mac]}
+  - {names: [HS256, HMAC-SHA256, hmac-sha2-256], primitive: HMAC, functions: [mac], params: {hash: SHA-256}}
+  - {names: [HS384, HMAC-SHA384], primitive: HMAC, functions: [mac], params: {hash: SHA-384}}
+  - {names: [HS512, HMAC-SHA512, hmac-sha2-512], primitive: HMAC, functions: [mac], params: {hash: SHA-512}}
+  - {names: [HMAC-SHA1, hmac-sha1], primitive: HMAC, functions: [mac], params: {hash: SHA-1}}
+  - {names: [HMAC-MD5, hmac-md5], primitive: HMAC, functions: [mac], params: {hash: MD5}}
+  - {names: [PBKDF2, PBKDF2HMAC, pbkdf2_hmac], primitive: PBKDF2, functions: [kdf]}
+  - {names: [HKDF], primitive: HKDF, functions: [kdf]}
+  - {names: [scrypt], primitive: scrypt, functions: [kdf, password-hash]}
+  - {names: [bcrypt], primitive: bcrypt, functions: [password-hash]}
+  - {names: [Argon2, Argon2id, Argon2i, Argon2d], primitive: Argon2, functions: [password-hash]}
+  # ----------------------------------------------------------------- symmetric ciphers
+  - {names: [AES, Rijndael], primitive: AES, functions: [encrypt, decrypt]}
+  - {names: [AES-128, AES128], primitive: AES, functions: [encrypt, decrypt], params: {key_size: 128}}
+  - {names: [AES-192, AES192], primitive: AES, functions: [encrypt, decrypt], params: {key_size: 192}}
+  - {names: [AES-256, AES256], primitive: AES, functions: [encrypt, decrypt], params: {key_size: 256}}
+  - names: [AES-128-GCM, A128GCM, aes128-gcm@openssh.com, TLS_AES_128_GCM_SHA256]
+    primitive: AES
+    functions: [encrypt, decrypt]
+    params: {key_size: 128, mode: GCM}
+  - names: [AES-256-GCM, A256GCM, aes256-gcm@openssh.com, TLS_AES_256_GCM_SHA384]
+    primitive: AES
+    functions: [encrypt, decrypt]
+    params: {key_size: 256, mode: GCM}
+  - {names: [AES-128-CBC, A128CBC-HS256], primitive: AES, functions: [encrypt, decrypt], params: {key_size: 128, mode: CBC}}
+  - {names: [AES-256-CBC, A256CBC-HS512], primitive: AES, functions: [encrypt, decrypt], params: {key_size: 256, mode: CBC}}
+  - {names: [AES/ECB, AES-ECB, AES/ECB/PKCS5Padding], primitive: AES, functions: [encrypt, decrypt], params: {mode: ECB}}
+  - {names: [AES/CBC, AES/CBC/PKCS5Padding], primitive: AES, functions: [encrypt, decrypt], params: {mode: CBC}}
+  - {names: [AES/GCM, AES/GCM/NoPadding], primitive: AES, functions: [encrypt, decrypt], params: {mode: GCM}}
+  - names: [ChaCha20, ChaCha20-Poly1305, chacha20-poly1305@openssh.com, TLS_CHACHA20_POLY1305_SHA256]
+    primitive: ChaCha20
+    functions: [encrypt, decrypt]
+    params: {key_size: 256}
+  - {names: [3DES, TripleDES, DESede, DES-EDE3, DES-EDE3-CBC, 3des-cbc], primitive: 3DES, functions: [encrypt, decrypt], params: {key_size: 168}}
+  - {names: [2TDEA, two-key-3DES], primitive: 3DES, functions: [encrypt, decrypt], params: {key_size: 112}}
+  - {names: [DES, DES-CBC], primitive: DES, functions: [encrypt, decrypt], params: {key_size: 56}}
+  - {names: [RC4, ARCFOUR, arcfour], primitive: RC4, functions: [encrypt, decrypt]}
+  - {names: [Blowfish, BF-CBC], primitive: Blowfish, functions: [encrypt, decrypt]}
+  # ----------------------------------------------------------------- post-quantum
+  - {names: [ML-KEM], primitive: ML-KEM, functions: [key-establishment]}
+  - {names: [ML-KEM-512, Kyber512, MLKEM512], primitive: ML-KEM, functions: [key-establishment], params: {parameter_set: ML-KEM-512}}
+  - {names: [ML-KEM-768, Kyber768, MLKEM768], primitive: ML-KEM, functions: [key-establishment], params: {parameter_set: ML-KEM-768}}
+  - {names: [ML-KEM-1024, Kyber1024, MLKEM1024], primitive: ML-KEM, functions: [key-establishment], params: {parameter_set: ML-KEM-1024}}
+  - {names: [ML-DSA], primitive: ML-DSA, functions: [sign, verify]}
+  - {names: [ML-DSA-44, Dilithium2], primitive: ML-DSA, functions: [sign, verify], params: {parameter_set: ML-DSA-44}}
+  - {names: [ML-DSA-65, Dilithium3], primitive: ML-DSA, functions: [sign, verify], params: {parameter_set: ML-DSA-65}}
+  - {names: [ML-DSA-87, Dilithium5], primitive: ML-DSA, functions: [sign, verify], params: {parameter_set: ML-DSA-87}}
+  - {names: [SLH-DSA, SPHINCS+], primitive: SLH-DSA, functions: [sign, verify]}
+  - names: [X25519MLKEM768]
+    primitive: Hybrid-KEM
+    functions: [key-establishment]
+    params: {parameter_set: X25519MLKEM768}
+  - names: [SecP256r1MLKEM768]
+    primitive: Hybrid-KEM
+    functions: [key-establishment]
+    params: {parameter_set: SecP256r1MLKEM768}
+  - names: [mlkem768x25519-sha256]
+    primitive: Hybrid-KEM
+    functions: [key-establishment]
+    params: {parameter_set: mlkem768x25519-sha256}
+  - names: [sntrup761x25519-sha512, sntrup761x25519-sha512@openssh.com]
+    primitive: Hybrid-KEM
+    functions: [key-establishment]
+    params: {parameter_set: sntrup761x25519-sha512}
+  # ----------------------------------------------------------------- protocols / randomness
+  - {names: [TLS, SSL], primitive: TLS, functions: [key-establishment]}
+  - {names: [SSH], primitive: SSH, functions: [key-establishment]}
+  - {names: [JWT, JWS, JWE], primitive: JWT, functions: [sign, verify]}
+  - {names: [X509, X.509], primitive: X509}
+  - {names: [CSPRNG, os.urandom, secrets.token_bytes], primitive: CSPRNG, functions: [random]}
+  - {names: [random.random, random.randint, Mersenne-Twister], primitive: PRNG, functions: [random]}
