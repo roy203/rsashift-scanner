@@ -409,6 +409,10 @@ class PythonAnalyzer:
                 value, status = (mapped, status) if mapped is not None else UNRESOLVED
             elif isinstance(value, Ref):
                 value, status = UNRESOLVED  # a reference is not a parameter value
+            if status is not _U and ps.presence is not None:
+                value = ps.presence
+            if ps.name in resolution and status is _U:
+                continue  # an alternative slot for this name already decided it
             resolution[ps.name] = status
             if status is not _U:
                 params[ps.name] = value

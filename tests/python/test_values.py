@@ -61,6 +61,9 @@ def _value(src: str) -> tuple[object, ParamResolution]:
         ("use(n)", None, U),
         ("use(f(1))", None, U),
         ("use('a' * 10**9)", None, U),
+        ("use(b'0' * 16)", "0" * 16, L),
+        ("use(4 * 'ab')", "abababab", L),
+        ("use('a' * -1)", None, U),
         ("A = B\nB = A\nuse(A)", None, U),
         (
             "from cryptography.hazmat.primitives import hashes\nuse(hashes.SHA1())",

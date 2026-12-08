@@ -37,6 +37,8 @@ rules:
     functions:
     - key-establishment
     library: python-stdlib
+    params:
+      protocol_version: legacy
   cwe:
   - CWE-327
   references:

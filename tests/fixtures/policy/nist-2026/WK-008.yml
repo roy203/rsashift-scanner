@@ -1,0 +1,10 @@
+positive:
+- primitive: RC4
+  asset_type: algorithm
+  functions:
+  - encrypt
+negative:
+- primitive: ChaCha20
+  asset_type: algorithm
+  functions:
+  - encrypt

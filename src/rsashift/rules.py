@@ -53,6 +53,9 @@ class ParamSpec(_M):
     #: e.g. {"hashes.SHA1": "SHA-1"}; matched on the last dotted segments.
     map: dict[str, ParamValue] = Field(default_factory=dict)
     required: bool = False
+    #: Record this marker instead of the value when the argument resolves
+    #: (e.g. "static" for a hard-coded IV), so secrets never enter reports.
+    presence: str | None = None
 
 
 class MatchSpec(_M):

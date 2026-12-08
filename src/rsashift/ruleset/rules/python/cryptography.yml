@@ -212,3 +212,54 @@ rules:
     position: 0
     keyword: bit_length
   tests: *id001
+- id: RS-PY-CRYPTOGRAPHY-MODE-ECB
+  title: ECB mode via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.modes.ECB
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - encrypt
+    - decrypt
+    library: cryptography
+    params:
+      mode: ECB
+  cwe:
+  - CWE-327
+  references:
+  - NIST SP 800-38A
+  tests: *id001
+- id: RS-PY-CRYPTOGRAPHY-MODE-IV
+  title: IV/nonce-based cipher mode via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.modes.CBC
+    - cryptography.hazmat.primitives.ciphers.modes.GCM
+    - cryptography.hazmat.primitives.ciphers.modes.CTR
+    - cryptography.hazmat.primitives.ciphers.modes.OFB
+    - cryptography.hazmat.primitives.ciphers.modes.CFB
+    - cryptography.hazmat.primitives.ciphers.modes.CFB8
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - encrypt
+    - decrypt
+    library: cryptography
+  params:
+  - name: static_iv
+    position: 0
+    keyword: initialization_vector
+    presence: static
+  - name: static_iv
+    keyword: nonce
+    presence: static
+  cwe:
+  - CWE-329
+  tests: *id001

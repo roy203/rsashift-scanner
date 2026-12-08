@@ -1,0 +1,10 @@
+positive:
+- primitive: PRNG
+  asset_type: algorithm
+  functions:
+  - random
+negative:
+- primitive: CSPRNG
+  asset_type: algorithm
+  functions:
+  - random

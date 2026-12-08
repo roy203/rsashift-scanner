@@ -1,0 +1,14 @@
+positive:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 512
+negative:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 1024

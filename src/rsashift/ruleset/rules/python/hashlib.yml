@@ -16,7 +16,7 @@ rules:
   - CWE-328
   references:
   - NIST SP 800-131A Rev 2, Section 9
-  tests:
+  tests: &id001
     positive:
     - tests/fixtures/rules/python/hashlib_pos.py
     negative:
@@ -73,3 +73,38 @@ rules:
     - tests/fixtures/rules/python/hashlib_pos.py
     negative:
     - tests/fixtures/rules/python/hashlib_neg.py
+- id: RS-PY-HASHLIB-PBKDF2
+  title: PBKDF2 via hashlib
+  analyzers:
+  - python
+  match:
+    calls:
+    - hashlib.pbkdf2_hmac
+  asset:
+    asset_type: algorithm
+    primitive: PBKDF2
+    functions:
+    - kdf
+    - password-hash
+    library: python-stdlib
+  params:
+  - name: hash
+    position: 0
+    keyword: hash_name
+    map:
+      hashlib.md5: MD5
+      hashlib.sha1: SHA-1
+      hashlib.sha256: SHA-256
+      hashlib.sha384: SHA-384
+      hashlib.sha512: SHA-512
+      md5: MD5
+      sha1: SHA-1
+      sha256: SHA-256
+      sha384: SHA-384
+      sha512: SHA-512
+  - name: iterations
+    position: 3
+    keyword: iterations
+  references:
+  - NIST SP 800-132
+  tests: *id001

@@ -50,7 +50,7 @@ class ScanConfig(BaseModel):
     no_ignore_defaults: bool = False
     ruleset: str | None = None
     #: Policy profile name (e.g. "nist-2026") or path to a policy YAML file.
-    policy: str | None = None
+    policy: str | None = "nist-2026"
     jobs: int | None = None
     analyzers: tuple[str, ...] | None = None
     #: Explicit programmatic opt-in to extra analyzers: id -> "module:Class".

@@ -1,0 +1,20 @@
+positive:
+- primitive: AES
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    mode: ECB
+- primitive: unknown
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    mode: ECB
+negative:
+- primitive: AES
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    mode: GCM

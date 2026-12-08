@@ -1,0 +1,16 @@
+positive:
+- primitive: SHA-1
+  asset_type: algorithm
+  functions:
+  - hash
+negative:
+- primitive: SHA-2
+  asset_type: algorithm
+  functions:
+  - hash
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    hash: SHA-1

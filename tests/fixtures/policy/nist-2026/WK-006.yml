@@ -1,0 +1,13 @@
+positive:
+- primitive: DES
+  asset_type: algorithm
+  functions:
+  - encrypt
+  - decrypt
+negative:
+- primitive: AES
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    key_size: 128

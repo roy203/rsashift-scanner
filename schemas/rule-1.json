@@ -242,6 +242,18 @@
           "default": null,
           "title": "Position"
         },
+        "presence": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Presence"
+        },
         "required": {
           "default": false,
           "title": "Required",

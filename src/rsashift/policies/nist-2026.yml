@@ -1,0 +1,276 @@
+# Policy profile nist-2026 (design section 4.5 and 6).
+#
+# Weights, bands and thresholds are the design's starting values. They must be
+# validated on the benchmark corpus before any public badge (see
+# CHANGELOG-METHODOLOGY.md). Post-quantum (PQ-*) entries are added in step 10.
+profile: nist-2026
+version: 0.1.0
+based_on:
+  - {name: NIST SP 800-131A, revision: Rev. 2, date: "2019-03"}
+  - {name: NIST SP 800-131A, revision: Rev. 3 (initial public draft), date: "2024-10", status: draft}
+  - {name: NIST SP 800-57 Part 1, revision: Rev. 5, date: "2020-05"}
+  - {name: NIST IR 8547, revision: initial public draft, date: "2024-11", status: draft}
+  - {name: FIPS 186-5, date: "2023-02"}
+  - {name: NIST SP 800-38A, date: "2001-12"}
+  - {name: NIST SP 800-132, date: "2010-12"}
+  - {name: OWASP Password Storage Cheat Sheet, date: "2023"}
+categories:
+  pq-readiness: 0.35
+  classical-security: 0.25
+  crypto-agility: 0.20
+  dependency-readiness: 0.10
+  key-management: 0.10
+grade_bands: {A: 90, B: 80, C: 65, D: 50}
+coverage_threshold: 0.3
+context_weights:
+  production: 1.0
+  test: 0.25
+  vendored: 0.5
+  generated: 0.5
+  dependency-only: 0.4
+  docs: 0.1
+  example: 0.1
+pq_cap_effective: "2027-01-01"
+caps:
+  - {id: COV-001, cap: B, reason: Coverage supported_share is below 0.5 but above the threshold}
+
+entries:
+  # ------------------------------------------------------------------ weaknesses
+  - id: WK-001
+    class: weakness
+    severity: high
+    category: classical-security
+    title: RSA key between 1024 and 2047 bits
+    message: RSA keys shorter than 2048 bits provide less than 112 bits of security and are disallowed for signature generation and key establishment.
+    rationale: NIST SP 800-131A Rev. 2 disallows RSA moduli below 2048 bits; SP 800-57 Part 1 Rev. 5 rates RSA-1024 at 80 bits of security.
+    remediation: Generate RSA keys of at least 3072 bits (2048 minimum), and plan migration to ML-KEM / ML-DSA.
+    standards: ["NIST SP 800-131A Rev. 2, Section 3 and Section 5", "NIST SP 800-57 Part 1 Rev. 5, Table 2"]
+    cwe: [CWE-326]
+    caps: D
+    requires: [params.key_size]
+    when:
+      all:
+        - {field: primitive, op: "==", value: RSA}
+        - {field: params.key_size, op: ">=", value: 1024}
+        - {field: params.key_size, op: "<", value: 2048}
+  - id: WK-002
+    class: weakness
+    severity: critical
+    category: classical-security
+    title: RSA key shorter than 1024 bits
+    message: RSA keys shorter than 1024 bits are within reach of published factoring records and are broken.
+    rationale: Moduli below 1024 bits fall below every strength band in NIST SP 800-57 Part 1 Rev. 5 Table 2; 829-bit RSA was factored publicly in 2020.
+    remediation: Replace the key immediately with RSA-3072 or larger, and rotate anything it protected.
+    standards: ["NIST SP 800-57 Part 1 Rev. 5, Table 2", "NIST SP 800-131A Rev. 2, Section 3"]
+    cwe: [CWE-326]
+    caps: F
+    requires: [params.key_size]
+    when:
+      all:
+        - {field: primitive, op: "==", value: RSA}
+        - {field: params.key_size, op: "<", value: 1024}
+  - id: WK-003
+    class: weakness
+    severity: medium
+    category: classical-security
+    title: DSA used for signature generation
+    message: DSA is no longer approved for digital signature generation; it remains approved only for verifying existing signatures.
+    rationale: FIPS 186-5 removed DSA as an approved signature-generation algorithm.
+    remediation: Sign with ECDSA (P-256 or stronger) or EdDSA now, and plan migration to ML-DSA.
+    standards: ["FIPS 186-5 (2023), Section 1 (DSA retained for verification only)", "NIST SP 800-131A Rev. 2, Section 3"]
+    cwe: [CWE-327]
+    caps: D
+    when:
+      all:
+        - {field: primitive, op: "==", value: DSA}
+        - {field: functions, op: contains, value: sign}
+  - id: WK-004
+    class: weakness
+    severity: high
+    category: classical-security
+    title: SHA-1 used for signature generation
+    message: SHA-1 signature generation is disallowed because practical SHA-1 collisions exist.
+    rationale: NIST SP 800-131A Rev. 2 disallows SHA-1 for digital signature generation; chosen-prefix collisions were demonstrated in 2020.
+    remediation: Use SHA-256 or stronger for signatures.
+    standards: ["NIST SP 800-131A Rev. 2, Section 9, Table 8"]
+    cwe: [CWE-328]
+    caps: D
+    when:
+      all:
+        - {field: primitive, op: in, value: [RSA, EC, DSA]}
+        - {field: params.hash, op: "==", value: SHA-1}
+        - {field: functions, op: contains, value: sign}
+  - id: WK-005
+    class: weakness
+    severity: medium
+    category: classical-security
+    title: MD5 or MD4 hash function
+    message: MD5 and MD4 are broken for collision resistance and must not be used where security depends on the hash.
+    rationale: Practical MD5 collisions have been known since 2004; RFC 6151 and RFC 6150 retire MD5 and MD4 for security uses.
+    remediation: Use SHA-256 or SHA-3. For non-security checksums, document the intent or use a non-cryptographic checksum.
+    standards: ["RFC 6151, Section 2", "RFC 6150, Section 1", "NIST SP 800-131A Rev. 2, Section 9"]
+    cwe: [CWE-328]
+    when: {field: primitive, op: in, value: [MD5, MD4]}
+  - id: WK-006
+    class: weakness
+    severity: critical
+    category: classical-security
+    title: Single DES cipher
+    message: Single DES uses a 56-bit key that can be exhausted quickly; it is broken.
+    rationale: FIPS 46-3 was withdrawn in 2005 and DES is not an approved block cipher.
+    remediation: Use AES-256 in an authenticated mode such as GCM.
+    standards: ["NIST SP 800-131A Rev. 2, Section 2", "FIPS 46-3 (withdrawn 2005)"]
+    cwe: [CWE-327]
+    caps: F
+    when: {field: primitive, op: "==", value: DES}
+  - id: WK-007
+    class: weakness
+    severity: high
+    category: classical-security
+    title: Triple DES encryption
+    message: TDEA encryption is disallowed after 2023; its 64-bit block also limits the data that can be safely encrypted under one key.
+    rationale: NIST SP 800-131A Rev. 2 allowed three-key TDEA encryption only through 2023 and disallows two-key TDEA encryption.
+    remediation: Use AES in an authenticated mode; keep TDEA only for decrypting legacy data.
+    standards: ["NIST SP 800-131A Rev. 2, Section 2", "NIST SP 800-67 Rev. 2"]
+    cwe: [CWE-327]
+    caps: D
+    when:
+      all:
+        - {field: primitive, op: "==", value: 3DES}
+        - {field: functions, op: contains, value: encrypt}
+  - id: WK-008
+    class: weakness
+    severity: critical
+    category: classical-security
+    title: RC4 stream cipher
+    message: RC4 keystream biases allow plaintext recovery; it is broken and prohibited in TLS.
+    rationale: RFC 7465 prohibits RC4 cipher suites in all TLS versions.
+    remediation: Use AES-GCM or ChaCha20-Poly1305.
+    standards: ["RFC 7465, Section 2"]
+    cwe: [CWE-327]
+    caps: F
+    when: {field: primitive, op: "==", value: RC4}
+  - id: WK-009
+    class: weakness
+    severity: high
+    category: classical-security
+    title: TLS 1.0, TLS 1.1 or SSL protocol version
+    message: TLS 1.0, TLS 1.1 and all SSL versions are deprecated and lack modern cipher suites.
+    rationale: RFC 8996 formally deprecates TLS 1.0 and 1.1; NIST SP 800-52 Rev. 2 requires TLS 1.2 or later.
+    remediation: Require TLS 1.2 as the minimum and prefer TLS 1.3.
+    standards: ["RFC 8996, Section 1", "NIST SP 800-52 Rev. 2, Section 3.1"]
+    cwe: [CWE-327]
+    when:
+      all:
+        - {field: primitive, op: "==", value: TLS}
+        - {field: params.protocol_version, op: "==", value: legacy}
+
+  # ------------------------------------------------------------------ misuse
+  - id: MU-001
+    class: potential-misuse
+    severity: high
+    category: classical-security
+    title: ECB block cipher mode
+    message: ECB encrypts identical blocks to identical ciphertext and reveals patterns in the data.
+    rationale: NIST SP 800-38A defines ECB but it provides no semantic security for messages longer than one block.
+    remediation: Use an authenticated mode such as GCM, with a unique nonce per message.
+    standards: ["NIST SP 800-38A, Section 6.1"]
+    cwe: [CWE-327]
+    caps: D
+    when: {field: params.mode, op: "==", value: ECB}
+  - id: MU-002
+    class: potential-misuse
+    severity: high
+    category: classical-security
+    title: Hard-coded IV or nonce
+    message: The IV or nonce is a constant in the source, so it is reused across messages.
+    rationale: CBC requires unpredictable IVs and GCM/CTR require unique nonces; reuse can reveal plaintext or allow forgery.
+    remediation: Generate a fresh random IV or nonce per message (for example os.urandom) and store it with the ciphertext.
+    standards: ["NIST SP 800-38A, Appendix C", "NIST SP 800-38D, Section 8"]
+    cwe: [CWE-329]
+    caps: D
+    when: {field: params.static_iv, op: "==", value: static}
+  - id: MU-003
+    class: potential-misuse
+    severity: medium
+    category: classical-security
+    title: Non-cryptographic random number generator
+    message: The random module is predictable and must not generate keys, tokens, nonces or passwords.
+    rationale: Python's random module uses the Mersenne Twister, whose state can be reconstructed from its outputs. Whether this use is security-relevant cannot be decided statically.
+    remediation: Use the secrets module or os.urandom for any security-relevant value.
+    standards: ["CWE-338", "NIST SP 800-90A Rev. 1, Section 8"]
+    cwe: [CWE-338]
+    when: {field: primitive, op: "==", value: PRNG}
+  - id: MU-004
+    class: potential-misuse
+    severity: medium
+    category: classical-security
+    title: PBKDF2 iteration count below current guidance
+    message: The PBKDF2 iteration count is below the OWASP minimum of 600,000 for PBKDF2-HMAC-SHA256 password storage.
+    rationale: Low iteration counts make offline password guessing cheaper. NIST SP 800-132 sets 1,000 as an absolute floor; OWASP's current guidance is 600,000.
+    remediation: Raise the iteration count to at least 600,000, or use Argon2id or scrypt for password storage.
+    standards: ["OWASP Password Storage Cheat Sheet (2023), PBKDF2", "NIST SP 800-132, Section 5.2"]
+    cwe: [CWE-916]
+    requires: [params.iterations]
+    when:
+      all:
+        - {field: primitive, op: "==", value: PBKDF2}
+        - {field: params.iterations, op: "<", value: 600000}
+  - id: MU-005
+    class: potential-misuse
+    severity: low
+    category: classical-security
+    title: SHA-1 hash function
+    message: SHA-1 is not collision-resistant; it remains acceptable only where collision resistance is not required, such as HMAC.
+    rationale: NIST SP 800-131A Rev. 2 permits SHA-1 for non-signature applications but not for signature generation.
+    remediation: Prefer SHA-256 or SHA-3 for new code; review whether this use relies on collision resistance.
+    standards: ["NIST SP 800-131A Rev. 2, Section 9"]
+    cwe: [CWE-328]
+    when: {field: primitive, op: "==", value: SHA-1}
+
+  # ------------------------------------------------------------------ key management
+  # Evaluated once the key-material and certificate analyzers (step 16) emit
+  # these assets; defined now so the contract is fixed and tested.
+  - id: KM-001
+    class: weakness
+    severity: critical
+    category: key-management
+    title: Private key committed to the repository
+    message: A private key is stored in the repository and must be treated as exposed.
+    rationale: Anyone with read access to the repository or its history can use the key.
+    remediation: Revoke and rotate the key, remove it from history, and load keys from a secret store at runtime.
+    standards: ["NIST SP 800-57 Part 1 Rev. 5, Section 6.2.2", "CWE-321"]
+    cwe: [CWE-321, CWE-798]
+    caps: F
+    limitations: ["Requires the key-material analyzer (planned)."]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: related-crypto-material}
+        - {field: params.material, op: "==", value: private-key}
+  - id: KM-002
+    class: weakness
+    severity: medium
+    category: key-management
+    title: Expired certificate committed to the repository
+    message: A committed certificate has expired.
+    rationale: Expired certificates fail validation and often indicate unmaintained trust configuration.
+    remediation: Replace the certificate and automate renewal.
+    standards: ["RFC 5280, Section 4.1.2.5"]
+    cwe: [CWE-298]
+    limitations: ["Requires the certificate analyzer (planned)."]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: certificate}
+        - {field: params.expired, op: "==", value: true}
+
+  # ------------------------------------------------------------------ agility (proxies)
+  - id: AG-001
+    class: informational
+    severity: low
+    category: crypto-agility
+    title: Algorithm name hard-coded at the call site
+    message: The algorithm is selected by a string literal at the call site, which makes changing it a code change.
+    rationale: Static proxy for crypto agility; supplying algorithm identifiers from configuration or a provider layer eases migration.
+    remediation: Read the algorithm identifier from configuration or a central crypto module.
+    standards: ["NIST CSWP 39 (Considerations for Achieving Cryptographic Agility, 2025 draft)"]
+    when: {field: selector_resolutions, op: contains, value: literal}

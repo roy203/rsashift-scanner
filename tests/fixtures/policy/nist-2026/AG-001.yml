@@ -1,0 +1,16 @@
+positive:
+- primitive: MD5
+  asset_type: algorithm
+  functions:
+  - hash
+  selector: literal
+negative:
+- primitive: MD5
+  asset_type: algorithm
+  functions:
+  - hash
+  selector: unresolved
+- primitive: MD5
+  asset_type: algorithm
+  functions:
+  - hash

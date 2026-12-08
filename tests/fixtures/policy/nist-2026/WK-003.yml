@@ -1,0 +1,15 @@
+positive:
+- primitive: DSA
+  asset_type: algorithm
+  functions:
+  - sign
+  - verify
+negative:
+- primitive: DSA
+  asset_type: algorithm
+  functions:
+  - verify
+- primitive: EdDSA
+  asset_type: algorithm
+  functions:
+  - sign

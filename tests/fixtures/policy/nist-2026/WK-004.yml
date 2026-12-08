@@ -1,0 +1,27 @@
+positive:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    hash: SHA-1
+    key_size: 2048
+- primitive: EC
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    hash: SHA-1
+negative:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - verify
+  params:
+    hash: SHA-1
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    hash: SHA-256

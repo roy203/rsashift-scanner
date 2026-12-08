@@ -1,0 +1,12 @@
+positive:
+- primitive: unknown
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    static_iv: static
+negative:
+- primitive: unknown
+  asset_type: algorithm
+  functions:
+  - encrypt

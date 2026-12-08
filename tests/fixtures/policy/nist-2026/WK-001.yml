@@ -1,0 +1,32 @@
+positive:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 1024
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - encrypt
+  params:
+    key_size: 2047
+negative:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 2048
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 512
+- primitive: EC
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    curve: P-256

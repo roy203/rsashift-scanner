@@ -1,0 +1,14 @@
+positive:
+- primitive: PBKDF2
+  asset_type: algorithm
+  functions:
+  - kdf
+  params:
+    iterations: 1000
+negative:
+- primitive: PBKDF2
+  asset_type: algorithm
+  functions:
+  - kdf
+  params:
+    iterations: 600000

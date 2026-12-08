@@ -56,6 +56,13 @@ rules:
       MODE_EAX: EAX
       MODE_SIV: SIV
       MODE_OCB: OCB
+  - name: static_iv
+    position: 2
+    keyword: iv
+    presence: static
+  - name: static_iv
+    keyword: nonce
+    presence: static
   cwe:
   - CWE-327
   tests:
@@ -93,6 +100,13 @@ rules:
       MODE_EAX: EAX
       MODE_SIV: SIV
       MODE_OCB: OCB
+  - name: static_iv
+    position: 2
+    keyword: iv
+    presence: static
+  - name: static_iv
+    keyword: nonce
+    presence: static
   tests:
     positive:
     - tests/fixtures/rules/python/pycryptodome_pos.py

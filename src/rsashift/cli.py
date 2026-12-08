@@ -12,7 +12,7 @@ from rsashift import __version__
 from rsashift.engine import ScanConfig, scan
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fixtures import run_rule_fixtures
-from rsashift.policy import policy_json_schema
+from rsashift.policy import load_policy, policy_json_schema
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
 from rsashift.serialize import canonical_json, report_json_schema
 
@@ -91,6 +91,52 @@ def scan_cmd(
         typer.echo(text, nl=False)
     else:
         output.write_text(text, encoding="utf-8")
+
+
+@app.command("explain")
+def explain_cmd(
+    policy_id: Annotated[str, typer.Argument(help="Policy entry id, e.g. WK-001.")],
+    policy: Annotated[
+        str, typer.Option("--policy", help="Policy profile name or path to a policy file.")
+    ] = "nist-2026",
+) -> None:
+    """Explain a policy entry: rationale, standards and remediation."""
+    try:
+        loaded = load_policy(policy)
+    except RSAShiftError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(exc.exit_code) from exc
+    entry = next((e for e in loaded.policy.entries if e.id == policy_id), None)
+    if entry is None:
+        raise _usage(f"unknown policy id '{policy_id}' in {loaded.profile} {loaded.version}")
+    lines = [
+        f"{entry.id}: {entry.title}",
+        f"policy: {loaded.profile} {loaded.version}",
+        f"class: {entry.finding_class.value}   severity: {entry.severity.value}   "
+        f"category: {entry.category}" + (f"   caps grade at: {entry.caps}" if entry.caps else ""),
+        "",
+        entry.message,
+        "",
+        "Rationale:",
+        f"  {entry.rationale or '(none)'}",
+        "",
+        "Standards:",
+        *(f"  - {s}" for s in entry.standards),
+        "",
+        "Remediation:",
+        f"  {entry.remediation or '(none)'}",
+    ]
+    if entry.cwe:
+        lines += ["", "CWE: " + ", ".join(entry.cwe)]
+    if entry.dates and (entry.dates.deprecated_after or entry.dates.disallowed_after):
+        lines += [
+            "",
+            f"Deprecated after: {entry.dates.deprecated_after or '-'}   "
+            f"Disallowed after: {entry.dates.disallowed_after or '-'}",
+        ]
+    if entry.limitations:
+        lines += ["", "Limitations:", *(f"  - {x}" for x in entry.limitations)]
+    typer.echo("\n".join(lines))
 
 
 def _usage(message: str) -> typer.Exit:

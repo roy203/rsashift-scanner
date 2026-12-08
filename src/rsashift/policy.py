@@ -126,6 +126,14 @@ _FIELDS: dict[str, Callable[[CryptoAsset], Any]] = {
     "quantum_exposure": lambda a: a.quantum_exposure.value,
     "confidence": lambda a: a.confidence.value,
     "contexts": _contexts,
+    "evidence_kinds": lambda a: sorted({o.evidence.kind.value for o in a.occurrences}),
+    "selector_resolutions": lambda a: sorted(
+        {
+            o.evidence.resolution["selector"].value
+            for o in a.occurrences
+            if "selector" in o.evidence.resolution
+        }
+    ),
 }
 
 

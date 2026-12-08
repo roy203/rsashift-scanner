@@ -1,0 +1,10 @@
+positive:
+- primitive: unknown
+  asset_type: related-crypto-material
+  params:
+    material: private-key
+negative:
+- primitive: unknown
+  asset_type: related-crypto-material
+  params:
+    material: public-key

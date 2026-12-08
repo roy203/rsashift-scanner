@@ -1,0 +1,20 @@
+positive:
+- primitive: MD5
+  asset_type: algorithm
+  functions:
+  - hash
+- primitive: MD4
+  asset_type: algorithm
+  functions:
+  - hash
+negative:
+- primitive: SHA-2
+  asset_type: algorithm
+  functions:
+  - hash
+  params:
+    output_bits: 256
+- primitive: SHA-1
+  asset_type: algorithm
+  functions:
+  - hash

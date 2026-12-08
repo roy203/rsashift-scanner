@@ -1,0 +1,12 @@
+positive:
+- primitive: TLS
+  asset_type: protocol
+  functions:
+  - key-establishment
+  params:
+    protocol_version: legacy
+negative:
+- primitive: TLS
+  asset_type: protocol
+  functions:
+  - key-establishment

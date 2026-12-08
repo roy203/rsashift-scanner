@@ -241,6 +241,19 @@ class ValueResolver:
         if isinstance(lv, str) and isinstance(rv, str) and op == "+":
             joined = lv + rv
             return (joined, status) if len(joined) <= _MAX_STR else UNRESOLVED
+        if op == "*" and isinstance(lv, str) != isinstance(rv, str):
+            text_part, count = (lv, rv) if isinstance(lv, str) else (rv, lv)
+            ok = (
+                isinstance(text_part, str)
+                and isinstance(count, int)
+                and not isinstance(count, bool)
+                and count >= 0
+                and len(text_part) * count <= _MAX_STR
+            )
+            if ok:
+                assert isinstance(text_part, str) and isinstance(count, int)
+                return text_part * count, status
+            return UNRESOLVED
         if not all(isinstance(v, int) and not isinstance(v, bool) for v in (lv, rv)):
             return UNRESOLVED
         assert isinstance(lv, int) and isinstance(rv, int)

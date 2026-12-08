@@ -1,0 +1,10 @@
+positive:
+- primitive: X509
+  asset_type: certificate
+  params:
+    expired: true
+negative:
+- primitive: X509
+  asset_type: certificate
+  params:
+    expired: false
