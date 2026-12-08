@@ -10,11 +10,13 @@ import pytest
 import yaml
 from typer.testing import CliRunner
 
+from rsashift.algorithms import classical_level, quantum_exposure
 from rsashift.cli import app
 from rsashift.engine import ScanConfig, scan
 from rsashift.models import (
     AssetType,
     Confidence,
+    ContextTag,
     Coverage,
     CryptoAsset,
     Evidence,
@@ -30,7 +32,8 @@ from rsashift.policy import default_policy_dir, evaluate, load_policy
 FIX = Path(__file__).parent / "fixtures"
 PFIX = FIX / "policy" / "nist-2026"
 POLICY = load_policy("nist-2026")
-CLASSICAL = [e for e in POLICY.policy.entries if e.id.split("-")[0] in {"WK", "MU", "KM", "AG"}]
+ENTRIES = list(POLICY.policy.entries)
+CLASSICAL = [e for e in ENTRIES if e.id.split("-")[0] in {"WK", "MU", "KM", "AG"}]
 
 
 def _asset(spec: dict[str, Any]) -> CryptoAsset:
@@ -47,6 +50,7 @@ def _asset(spec: dict[str, Any]) -> CryptoAsset:
         ),
         analyzer_id="test",
         blob_sha="b",
+        context_tags=tuple(ContextTag(c) for c in spec.get("contexts", ())),
     )
     return CryptoAsset(
         asset_id="0" * 16,
@@ -54,6 +58,8 @@ def _asset(spec: dict[str, Any]) -> CryptoAsset:
         primitive=Primitive(spec["primitive"]),
         functions=tuple(spec.get("functions", ())),
         params=spec.get("params", {}),
+        classical_level=classical_level(Primitive(spec["primitive"]), spec.get("params", {})),
+        quantum_exposure=quantum_exposure(Primitive(spec["primitive"])),
         confidence=Confidence.HIGH,
         occurrences=(occ,),
     )
@@ -87,7 +93,7 @@ def test_expected_entry_families_present() -> None:
         assert want in ids
 
 
-@pytest.mark.parametrize("entry", CLASSICAL, ids=lambda e: e.id)
+@pytest.mark.parametrize("entry", ENTRIES, ids=lambda e: e.id)
 def test_entry_fixtures(entry: Any) -> None:
     path = PFIX / f"{entry.id}.yml"
     assert path.is_file(), f"missing fixture for {entry.id}"
@@ -99,7 +105,7 @@ def test_entry_fixtures(entry: Any) -> None:
         assert not _fired(entry.id, spec), (entry.id, "negative", spec)
 
 
-@pytest.mark.parametrize("entry", CLASSICAL, ids=lambda e: e.id)
+@pytest.mark.parametrize("entry", ENTRIES, ids=lambda e: e.id)
 def test_entries_cite_standards_with_revision_and_section(entry: Any) -> None:
     assert entry.standards, entry.id
     assert any(
@@ -117,6 +123,9 @@ def test_wording_lint() -> None:
                 assert not banned.search(text), (path.name, e.id)
             if e.finding_class is FindingClass.PQ_MIGRATION:
                 assert re.search(r"\bfuture\b", e.message, re.I), (path.name, e.id)
+                assert re.search(r"\bclassical\b", e.message, re.I), (path.name, e.id)
+            if e.id.startswith("PQ-"):
+                assert not banned.search(text), (path.name, e.id)
 
 
 def test_rsa_2048_signing_is_not_a_weakness() -> None:
@@ -159,3 +168,50 @@ def test_explain_prints_rationale_standards_remediation() -> None:
 def test_explain_unknown_id_is_usage_error() -> None:
     r = CliRunner().invoke(app, ["explain", "XX-999"])
     assert r.exit_code == 3
+
+
+def _ids(spec: dict[str, Any]) -> dict[str, Any]:
+    return {f.policy_id: f for f in evaluate((_asset(spec),), Coverage(), POLICY)}
+
+
+def test_pq_key_size_irrelevant() -> None:
+    small = _ids(
+        {"primitive": "RSA", "functions": ["key-establishment"], "params": {"key_size": 2048}}
+    )
+    big = _ids(
+        {"primitive": "RSA", "functions": ["key-establishment"], "params": {"key_size": 4096}}
+    )
+    assert small["PQ-001"].severity == big["PQ-001"].severity
+    assert small["PQ-001"].finding_class is FindingClass.PQ_MIGRATION
+    d = small["PQ-001"].dates
+    assert d is not None and (d.deprecated_after, d.disallowed_after) == (
+        "2030-12-31",
+        "2035-12-31",
+    )
+
+
+def test_hybrid_is_transition_ready_not_migration() -> None:
+    got = _ids(
+        {
+            "primitive": "Hybrid-KEM",
+            "functions": ["key-establishment"],
+            "params": {"parameter_set": "X25519MLKEM768"},
+        }
+    )
+    assert "PQ-001" not in got
+    assert got["PQ-010"].finding_class is FindingClass.INFORMATIONAL
+
+
+def test_pq_priority_ordering() -> None:
+    from rsashift.models import severity_rank
+
+    kex = _ids({"primitive": "EC", "functions": ["key-establishment"]})["PQ-001"]
+    sig = _ids({"primitive": "EdDSA", "functions": ["sign"]})["PQ-002"]
+    assert severity_rank(kex.severity) > severity_rank(sig.severity)
+
+
+def test_every_quantum_vulnerable_asset_gets_a_pq_finding() -> None:
+    for prim in ("RSA", "EC", "DH", "DSA", "EdDSA"):
+        for fns in ([], ["keygen"], ["sign"], ["key-establishment"], ["encrypt"]):
+            got = _ids({"primitive": prim, "functions": fns})
+            assert any(k in got for k in ("PQ-001", "PQ-002", "PQ-004")), (prim, fns)

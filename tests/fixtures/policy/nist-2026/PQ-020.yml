@@ -1,0 +1,18 @@
+positive:
+- primitive: unknown
+  asset_type: library
+  params:
+    pq_support: true
+  contexts:
+  - dependency-only
+negative:
+- primitive: unknown
+  asset_type: library
+  params:
+    pq_support: false
+  contexts:
+  - dependency-only
+- primitive: unknown
+  asset_type: library
+  params:
+    pq_support: true

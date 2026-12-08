@@ -1,0 +1,22 @@
+positive:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - keygen
+  params:
+    key_size: 2048
+- primitive: EC
+  asset_type: algorithm
+negative:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: ML-KEM
+  asset_type: algorithm
+  functions:
+  - keygen

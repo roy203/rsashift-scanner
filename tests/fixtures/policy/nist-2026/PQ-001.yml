@@ -1,0 +1,41 @@
+positive:
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - key-establishment
+  params:
+    key_size: 2048
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - encrypt
+  - decrypt
+  params:
+    key_size: 4096
+- primitive: EC
+  asset_type: algorithm
+  functions:
+  - key-establishment
+  params:
+    curve: X25519
+- primitive: DH
+  asset_type: algorithm
+  functions:
+  - key-establishment
+negative:
+- primitive: ML-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: Hybrid-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+- primitive: AES
+  asset_type: algorithm
+  functions:
+  - encrypt

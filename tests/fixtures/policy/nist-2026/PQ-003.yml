@@ -1,0 +1,14 @@
+positive:
+- primitive: X509
+  asset_type: certificate
+  params:
+    key_algorithm: RSA
+- primitive: X509
+  asset_type: certificate
+  params:
+    key_algorithm: EC
+negative:
+- primitive: X509
+  asset_type: certificate
+  params:
+    key_algorithm: ML-DSA

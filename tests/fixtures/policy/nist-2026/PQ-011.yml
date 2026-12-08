@@ -1,0 +1,22 @@
+positive:
+- primitive: ML-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: ML-DSA
+  asset_type: algorithm
+  functions:
+  - sign
+- primitive: SLH-DSA
+  asset_type: algorithm
+  functions:
+  - sign
+negative:
+- primitive: Hybrid-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign

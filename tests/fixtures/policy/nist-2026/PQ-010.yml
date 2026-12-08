@@ -1,0 +1,16 @@
+positive:
+- primitive: Hybrid-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+  params:
+    parameter_set: X25519MLKEM768
+negative:
+- primitive: ML-KEM
+  asset_type: algorithm
+  functions:
+  - key-establishment
+- primitive: EC
+  asset_type: algorithm
+  functions:
+  - key-establishment

@@ -2,7 +2,7 @@
 #
 # Weights, bands and thresholds are the design's starting values. They must be
 # validated on the benchmark corpus before any public badge (see
-# CHANGELOG-METHODOLOGY.md). Post-quantum (PQ-*) entries are added in step 10.
+# CHANGELOG-METHODOLOGY.md).
 profile: nist-2026
 version: 0.1.0
 based_on:
@@ -274,3 +274,129 @@ entries:
     remediation: Read the algorithm identifier from configuration or a central crypto module.
     standards: ["NIST CSWP 39 (Considerations for Achieving Cryptographic Agility, 2025 draft)"]
     when: {field: selector_resolutions, op: contains, value: literal}
+
+  # ------------------------------------------------------------------ post-quantum
+  # pq-migration severity encodes migration priority, not present-day danger.
+  # Key size does not change quantum exposure: RSA-2048 and RSA-4096 are
+  # treated identically. Classical strength is assessed by WK-* entries.
+  - id: PQ-001
+    class: pq-migration
+    severity: high
+    category: pq-readiness
+    title: Quantum-vulnerable key establishment
+    message: >-
+      This key establishment would be breakable by a future cryptographically relevant
+      quantum computer; data recorded today could be decrypted then (harvest now, decrypt
+      later). Its classical strength is assessed separately.
+    rationale: >-
+      NIST IR 8547 (initial public draft) proposes deprecating quantum-vulnerable public-key
+      algorithms after 2030 and disallowing them after 2035, at any key size. Key
+      establishment is the highest migration priority because recorded traffic can be
+      decrypted later.
+    remediation: Adopt ML-KEM (FIPS 203), preferably as a hybrid such as X25519MLKEM768 during the transition.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4", "FIPS 203 (2024)"]
+    dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    when:
+      all:
+        - {field: quantum_exposure, op: "==", value: vulnerable}
+        - any:
+            - {field: functions, op: contains, value: key-establishment}
+            - {field: functions, op: contains, value: encrypt}
+            - {field: functions, op: contains, value: decrypt}
+  - id: PQ-002
+    class: pq-migration
+    severity: medium
+    category: pq-readiness
+    title: Quantum-vulnerable digital signature
+    message: >-
+      These signatures could be forged by a future cryptographically relevant quantum
+      computer. Its classical strength is assessed separately.
+    rationale: >-
+      NIST IR 8547 (initial public draft) applies the same 2030/2035 transition dates to
+      quantum-vulnerable signatures. Forgery requires a quantum computer at signing or
+      verification time, so the priority is lower than for key establishment, except for
+      long-lived signatures.
+    remediation: Plan migration to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205); prioritise long-lived signatures such as firmware and code signing.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4", "FIPS 204 (2024)", "FIPS 205 (2024)"]
+    dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    when:
+      all:
+        - {field: quantum_exposure, op: "==", value: vulnerable}
+        - any:
+            - {field: functions, op: contains, value: sign}
+            - {field: functions, op: contains, value: verify}
+  - id: PQ-003
+    class: pq-migration
+    severity: medium
+    category: pq-readiness
+    title: Certificate with a quantum-vulnerable public key
+    message: >-
+      This certificate's key would be breakable by a future cryptographically relevant
+      quantum computer. Its classical strength is assessed separately.
+    rationale: Certificates often outlive the code that uses them; IR 8547 dates apply to the certified key algorithm.
+    remediation: Plan re-issuance with ML-DSA or composite certificates once your PKI supports them.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    limitations: ["Requires the certificate analyzer (planned)."]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: certificate}
+        - {field: params.key_algorithm, op: in, value: [RSA, EC, DSA, DH, EdDSA]}
+  - id: PQ-004
+    class: pq-migration
+    severity: medium
+    category: pq-readiness
+    title: Quantum-vulnerable public-key algorithm, use not determined
+    message: >-
+      This public-key algorithm would be breakable by a future cryptographically relevant
+      quantum computer; whether it is used for key establishment or signatures could not be
+      determined. Its classical strength is assessed separately.
+    rationale: Key generation or an unresolved call shows the algorithm is present without revealing how the key is used.
+    remediation: Identify how the key is used, then follow PQ-001 (key establishment) or PQ-002 (signatures).
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    when:
+      all:
+        - {field: quantum_exposure, op: "==", value: vulnerable}
+        - not:
+            any:
+              - {field: functions, op: contains, value: key-establishment}
+              - {field: functions, op: contains, value: encrypt}
+              - {field: functions, op: contains, value: decrypt}
+              - {field: functions, op: contains, value: sign}
+              - {field: functions, op: contains, value: verify}
+  - id: PQ-010
+    class: informational
+    severity: info
+    category: pq-readiness
+    title: Hybrid post-quantum key establishment (transition-ready)
+    message: A hybrid classical and post-quantum key establishment is in use; this is the recommended transition posture.
+    rationale: Hybrids such as X25519MLKEM768 stay secure if either component holds.
+    remediation: No action needed. Track standardisation of the hybrid you use.
+    standards: ["NIST SP 800-227 (2025), Section 3", "FIPS 203 (2024)"]
+    when: {field: quantum_exposure, op: "==", value: hybrid}
+  - id: PQ-011
+    class: informational
+    severity: info
+    category: pq-readiness
+    title: Post-quantum algorithm in use
+    message: A NIST-standardised post-quantum algorithm is in use.
+    rationale: ML-KEM, ML-DSA and SLH-DSA are designed to resist attacks by quantum computers.
+    remediation: No action needed. Keep the implementation library current.
+    standards: ["FIPS 203 (2024)", "FIPS 204 (2024)", "FIPS 205 (2024)"]
+    when: {field: quantum_exposure, op: "==", value: resistant}
+  - id: PQ-020
+    class: informational
+    severity: info
+    category: dependency-readiness
+    title: Post-quantum capable library declared but not used
+    message: A library with post-quantum support is declared as a dependency, but no use of it was found in the code.
+    rationale: A declared dependency earns dependency-readiness credit only; it does not count as migration (design 6.7).
+    remediation: Adopt the library's post-quantum APIs where key establishment or signatures are performed.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    limitations: ["Requires the dependency analyzer (planned)."]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: library}
+        - {field: params.pq_support, op: "==", value: true}
+        - {field: contexts, op: contains, value: dependency-only}

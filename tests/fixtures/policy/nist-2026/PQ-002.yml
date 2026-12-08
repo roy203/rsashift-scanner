@@ -1,0 +1,27 @@
+positive:
+- primitive: EdDSA
+  asset_type: algorithm
+  functions:
+  - sign
+  - verify
+  params:
+    curve: Ed25519
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - sign
+  params:
+    key_size: 4096
+- primitive: EC
+  asset_type: algorithm
+  functions:
+  - verify
+negative:
+- primitive: ML-DSA
+  asset_type: algorithm
+  functions:
+  - sign
+- primitive: RSA
+  asset_type: algorithm
+  functions:
+  - key-establishment
