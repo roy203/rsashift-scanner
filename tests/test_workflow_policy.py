@@ -107,7 +107,7 @@ def test_no_expression_interpolation_in_run(path: pathlib.Path) -> None:
 def test_action_is_composite_with_expected_inputs() -> None:
     doc = yaml.safe_load((ROOT / "action.yml").read_text())
     assert doc["runs"]["using"] == "composite"
-    assert {"path", "policy", "fail-on", "format", "version", "upload-sarif"} <= set(doc["inputs"])
+    assert {"path", "policy", "fail-on", "format", "version", "upload-sarif", "fail"} <= set(doc["inputs"])
     uses = _uses(doc)
     assert any(u.startswith("github/codeql-action/upload-sarif@") for u in uses)
     assert any(u.startswith("astral-sh/setup-uv@") for u in uses)

@@ -28,7 +28,7 @@ jobs:
           format: json
           output: rsashift.json
           upload-sarif: "false"
-        continue-on-error: true
+          fail: "false"  # the comment workflow reports the result
 
       - name: Prepare comment payload
         shell: bash

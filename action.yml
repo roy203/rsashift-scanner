@@ -24,6 +24,9 @@ inputs:
   version:
     description: rsashift version to install. Empty means the version matching this action's tag, or the action's own source when it is not run from a release tag.
     default: ""
+  fail:
+    description: Fail the step when rsashift exits non-zero. Set "false" to read the `exit-code` output instead (outputs of a failed composite step are not available).
+    default: "true"
   upload-sarif:
     description: Upload SARIF to GitHub code scanning (needs `security-events write`). Skipped for pull requests from forks.
     default: "true"
@@ -103,8 +106,9 @@ runs:
       shell: bash
       env:
         SCAN_EXIT: ${{ steps.scan.outputs.exit-code }}
+        INPUT_FAIL: ${{ inputs.fail }}
       run: |
-        if [[ "$SCAN_EXIT" != "0" ]]; then
+        if [[ "$SCAN_EXIT" != "0" && "$INPUT_FAIL" != "false" ]]; then
           echo "::error::rsashift exited with code $SCAN_EXIT"
           exit "$SCAN_EXIT"
         fi

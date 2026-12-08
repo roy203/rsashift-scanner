@@ -25,25 +25,35 @@ jobs:
           upload-sarif: "false"
           output: selftest.sarif
 
-      - name: Scan the same fixture with a failing gate
+      - name: Failing gate, reported but not failing the step
         id: gated
+        uses: ./
+        with:
+          path: tests/fixtures/misuse
+          fail-on: severity=low
+          fail: "false"
+          upload-sarif: "false"
+          output: gated.sarif
+
+      - name: Failing gate fails the step by default
+        id: failing
         continue-on-error: true
         uses: ./
         with:
           path: tests/fixtures/misuse
           fail-on: severity=low
           upload-sarif: "false"
-          output: gated.sarif
+          output: failing.sarif
 
       - name: Check results
         shell: bash
         env:
           PASS_EXIT: ${{ steps.pass.outputs.exit-code }}
           GATED_EXIT: ${{ steps.gated.outputs.exit-code }}
-          GATED_OUTCOME: ${{ steps.gated.outcome }}
+          FAILING_OUTCOME: ${{ steps.failing.outcome }}
         run: |
           set -euo pipefail
           test "$PASS_EXIT" = "0"
           test "$GATED_EXIT" = "1"
-          test "$GATED_OUTCOME" = "failure"
+          test "$FAILING_OUTCOME" = "failure"
           python3 -c 'import json,sys; d=json.load(open("selftest.sarif")); assert d["version"]=="2.1.0" and d["runs"][0]["results"], "empty SARIF"'

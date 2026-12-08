@@ -36,10 +36,14 @@ jobs:
 | `format` | `sarif` | `sarif`, `json` or `text` |
 | `output` | `rsashift.sarif` | Report path |
 | `version` | empty | RSAShift version. Empty means the version in the action's tag, or the action's own source otherwise |
+| `fail` | `true` | Fail the step on a non-zero exit. Set `false` to read the `exit-code` output instead |
 | `upload-sarif` | `true` | Upload SARIF to code scanning. Skipped for pull requests from forks |
 
-Outputs: `exit-code` and `report`. The last step fails with the scan's exit
-code (see [CLI exit codes](cli.md#exit-codes)), so gates fail the job.
+Outputs: `exit-code` and `report`. By default the last step fails with the
+scan's exit code (see [CLI exit codes](cli.md#exit-codes)), so gates fail the
+job. GitHub drops the outputs of a composite action that fails. To inspect
+`exit-code` yourself, set `fail: "false"`; `continue-on-error` is not
+enough.
 
 Inputs reach the shell only through environment variables, never through
 `${{ }}` inside a script. `tests/test_workflow_policy.py` enforces this
@@ -72,7 +76,8 @@ from paths and titles, and it breaks `@` mentions.
 ## Self-test
 
 `.github/workflows/action-selftest.yml` runs the action from the local path
-on `tests/fixtures/misuse` twice. The first run has no gates and expects exit
-0 and a non-empty SARIF file. The second uses `fail-on: severity=low` and
-expects exit 1. SARIF upload is off in the self-test, so it needs only
+on `tests/fixtures/misuse` three times. With no gates it expects exit 0 and a
+non-empty SARIF file. With `fail-on: severity=low` and `fail: "false"` it
+expects the `exit-code` output to be 1. With the same gate and the default
+`fail`, it expects the step to fail. SARIF upload is off in the self-test, so it needs only
 `contents: read`.
