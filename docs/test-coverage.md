@@ -1,19 +1,21 @@
 # Test coverage
 
-Measured 2026-12-08 at commit `088e1eb` with coverage.py 7.18.0 (branch
-coverage on). Platform: macOS, Python 3.13. The suite was the default
+Measured 2026-12-08 on branch `feat/openssf-crypto-tls-hardening` (based on
+`22d4e9c`) with coverage.py 7.18.0, branch coverage on. Platform: macOS,
+Python 3.15.2. CI runs the same suite on Python 3.11 and 3.13 on Linux,
+macOS and Windows. The suite was the default
 `pytest` selection used by CI, which excludes the `perf` and `network`
-markers: 1,010 tests passed and 1 was skipped. Analyzer worker processes are
+markers: 1,024 tests passed and 1 was skipped. Analyzer worker processes are
 measured too (`concurrency = multiprocessing`). These figures are measured
-results, not targets; production code was not changed to raise them.
+results, not targets. No production code was changed to raise them.
 
 ## Totals
 
 | Measure | Covered | Total | Percent |
 |---|---:|---:|---:|
-| Statements | 6,092 | 6,489 | 93.9% |
-| Branches | 2,058 | 2,416 | 85.2% |
-| Combined (coverage.py) | | | 91.5% |
+| Statements | 6,106 | 6,501 | 93.9% |
+| Branches | 2,059 | 2,416 | 85.2% |
+| Combined (coverage.py) | | | 91.6% |
 
 ## Reproduce
 
@@ -35,13 +37,10 @@ The settings are in `[tool.coverage.*]` in `pyproject.toml`.
   - `analyzers/python/values.py` (81%);
   - `render/cbom.py` (83%);
   - `analyzers/java/scope.py` (83%);
-  - `cli.py` (83%), mostly error paths and rarely used options.
-- **CLI options:** all eight commands are exercised. Of 23 options, 20 are
-  passed in tests or CI workflows. Three are not passed on the command line
-  in any test, although part of what they control is tested in other ways:
-  - `schema export --kind` (only the default kind is exported in tests);
-  - `rescore --exceptions` (exceptions are tested through the Python API);
-  - `scan --respect-opt-out` (opt-out is tested through the GitHub provider).
+  - `cli.py` (84%), mostly error paths.
+- **CLI options:** all eight commands and all 23 options are exercised by
+  tests, including the error paths of `schema export --kind`,
+  `rescore --exceptions` and `scan --respect-opt-out`.
 - **Not measured here:** the `perf` and `network` tests, the fuzz targets
   (`fuzz/`) and the benchmark harness (`bench/`, a separate package).
 
@@ -70,7 +69,7 @@ The settings are in `[tool.coverage.*]` in `pyproject.toml`.
 | `api.py` | 37 | 0 | 12 | 0 | 100.0 | 100.0 |
 | `batch.py` | 182 | 13 | 42 | 5 | 92.9 | 88.1 |
 | `cache.py` | 132 | 14 | 20 | 7 | 89.4 | 65.0 |
-| `cli.py` | 210 | 30 | 60 | 15 | 85.7 | 75.0 |
+| `cli.py` | 210 | 28 | 60 | 14 | 86.7 | 76.7 |
 | `coverage.py` | 82 | 1 | 14 | 0 | 98.8 | 100.0 |
 | `dependencies.py` | 81 | 5 | 20 | 3 | 93.8 | 85.0 |
 | `diff.py` | 158 | 7 | 44 | 6 | 95.6 | 86.4 |
@@ -87,7 +86,8 @@ The settings are in `[tool.coverage.*]` in `pyproject.toml`.
 | `models.py` | 307 | 0 | 0 | 0 | 100.0 | — |
 | `policy.py` | 299 | 18 | 110 | 19 | 94.0 | 82.7 |
 | `providers/base.py` | 17 | 0 | 0 | 0 | 100.0 | — |
-| `providers/github.py` | 162 | 17 | 42 | 11 | 89.5 | 73.8 |
+| `providers/github.py` | 163 | 17 | 42 | 11 | 89.6 | 73.8 |
+| `providers/https.py` | 11 | 0 | 0 | 0 | 100.0 | — |
 | `providers/local.py` | 138 | 13 | 44 | 7 | 90.6 | 84.1 |
 | `providers/tarball.py` | 142 | 11 | 44 | 9 | 92.3 | 79.5 |
 | `render/cbom.py` | 137 | 20 | 66 | 15 | 85.4 | 77.3 |
@@ -101,4 +101,4 @@ The settings are in `[tool.coverage.*]` in `pyproject.toml`.
 | `scoring.py` | 159 | 1 | 70 | 1 | 99.4 | 98.6 |
 | `serialize.py` | 35 | 0 | 0 | 0 | 100.0 | — |
 | `suppressions.py` | 121 | 4 | 26 | 2 | 96.7 | 92.3 |
-| **Total** | **6489** | **397** | **2416** | **358** | **93.9** | **85.2** |
+| **Total** | **6501** | **395** | **2416** | **357** | **93.9** | **85.2** |
