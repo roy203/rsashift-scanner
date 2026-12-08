@@ -27,6 +27,7 @@ accepted yet.
 | `--no-color`, `-q/--quiet` | off | Output styling |
 | `--log-level`, `--log-format` | `warning`, `console` | Structured logs on stderr. File contents are never logged |
 | `--fail-on` | none | Repeatable gates: `severity=high`, `grade=C`, `score=70` |
+| `--cache/--no-cache` | `--no-cache` | Reuse results for unchanged files. The cache lives in the user cache directory, is private to the user (0700) and holds source lines of scanned files |
 
 ## Exit codes
 

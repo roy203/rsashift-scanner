@@ -15,6 +15,7 @@ from rsashift import __version__
 from rsashift.analyzers.pool import AnalyzerPool, CancellationToken
 from rsashift.analyzers.registry import load_analyzer, resolve_analyzers, supported_kinds
 from rsashift.analyzers.x509 import mark_expired
+from rsashift.cache import Cache, CachedResult, CacheKey
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.dependencies import tag_dependency_only
 from rsashift.discovery import DiscoveryOptions, discover
@@ -57,7 +58,7 @@ BASE_LIMITATIONS = (
 
 
 class ScanConfig(BaseModel):
-    model_config = ConfigDict(frozen=True, extra="forbid")
+    model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
 
     limits: Limits = Field(default_factory=Limits)
     output_format: Literal["text", "json", "sarif"] = "text"
@@ -73,6 +74,8 @@ class ScanConfig(BaseModel):
     #: contain secrets). Fingerprints are computed before snippets are dropped.
     snippets: bool = False
     now: str | None = None
+    #: Optional analysis cache (MemoryCache, FsCache or any Cache); never changes results.
+    cache: Cache | None = None
 
 
 def _now(config: ScanConfig) -> str:
@@ -97,10 +100,29 @@ def _analyze(
     log: Any,
 ) -> list[RawDetection]:
     kinds = supported_kinds(specs) if specs else frozenset()
+    cache = config.cache
+    versions = {i: load_analyzer(s).version for i, s in specs.items()} if cache is not None else {}
+    by_kind: dict[str, dict[str, str]] = {}
+    detections: list[RawDetection] = []
+    keys: dict[str, CacheKey] = {}
     items: list[tuple[ScanUnit, bytes]] = []
     for u in units:
         if u.kind not in kinds:
             continue
+        if cache is not None:
+            if u.kind not in by_kind:
+                by_kind[u.kind] = {
+                    i: versions[i] for i, s in specs.items() if u.kind in load_analyzer(s).kinds
+                }
+            key = CacheKey.for_unit(u, by_kind[u.kind], ruleset.version)
+            hit = cache.get(key) if key is not None else None
+            if hit is not None:
+                ledger.record_analyzed(u.path, u.size)
+                ledger.record_parse_errors(hit.parse_errors)
+                detections.extend(hit.for_unit(u))
+                continue
+            if key is not None:
+                keys[u.path] = key
         entry = FileEntry(path=u.path, size=u.size, blob_sha=u.blob_sha)
         items.append((u, snapshot.read(entry, config.limits.max_file_bytes)))
     pool = AnalyzerPool(
@@ -109,7 +131,6 @@ def _analyze(
         jobs=config.jobs or _default_jobs(),
         per_file_seconds=config.limits.per_file_seconds,
     )
-    detections: list[RawDetection] = []
     for o in pool.run(items, cancel=cancel, should_continue=guard.time_ok):
         log.debug(
             "analysis.unit",
@@ -129,6 +150,11 @@ def _analyze(
         ledger.record_analyzed(o.unit.path, o.unit.size)
         ledger.record_parse_errors(o.parse_errors)
         detections.extend(o.detections)
+        if cache is not None and o.unit.path in keys:
+            cache.put(
+                keys[o.unit.path],
+                CachedResult(detections=o.detections, parse_errors=o.parse_errors),
+            )
     return detections
 
 

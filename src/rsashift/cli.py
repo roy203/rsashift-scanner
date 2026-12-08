@@ -12,6 +12,7 @@ import typer
 
 from rsashift import __version__
 from rsashift import api as sdk
+from rsashift.cache import FsCache
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
@@ -144,6 +145,13 @@ def scan_cmd(
             help="Exit 1 when severity=LEVEL, grade=LETTER or score=N is not met (repeatable).",
         ),
     ] = None,
+    use_cache: Annotated[
+        bool,
+        typer.Option(
+            "--cache/--no-cache",
+            help="Reuse analysis results for unchanged files from the user cache directory.",
+        ),
+    ] = False,
 ) -> None:
     """Scan a repository and report its cryptographic inventory and resilience."""
     if output_format not in FORMATS:
@@ -174,6 +182,7 @@ def scan_cmd(
             jobs=jobs,
             snippets=snippets,
             no_ignore_defaults=no_ignore_defaults,
+            cache=FsCache() if use_cache else None,
         )
     except RSAShiftError as exc:
         typer.echo(f"error: {exc}", err=True)

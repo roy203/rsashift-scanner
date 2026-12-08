@@ -11,6 +11,7 @@ from collections.abc import Sequence
 from typing import Literal
 
 from rsashift.analyzers.pool import CancellationToken
+from rsashift.cache import Cache
 from rsashift.engine import ScanConfig
 from rsashift.engine import scan as _engine_scan
 from rsashift.models import Limits, Report
@@ -34,13 +35,15 @@ def scan(
     no_ignore_defaults: bool = False,
     cancel: CancellationToken | None = None,
     now: str | None = None,
+    cache: Cache | None = None,
 ) -> Report:
     """Scan a local repository and return a frozen, finalised report.
 
     ``policy`` is a profile name or a path to a policy YAML file; ``None``
     produces an inventory without findings or score. ``now`` (ISO 8601) fixes
     the scan time for reproducible output; it does not affect ``report_hash``
-    except through date-dependent policy decisions.
+    except through date-dependent policy decisions. ``cache`` (``MemoryCache``,
+    ``FsCache``) skips re-analysis of unchanged files and never changes results.
     """
     config = ScanConfig(
         policy=policy,
@@ -51,6 +54,7 @@ def scan(
         snippets=snippets,
         no_ignore_defaults=no_ignore_defaults,
         now=now,
+        cache=cache,
     )
     return _engine_scan(target, config, cancel)
 
