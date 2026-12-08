@@ -1,0 +1,21 @@
+rules:
+- id: RS-PY-PYJWT-ENCODE
+  title: JWT signing or verification via PyJWT
+  analyzers:
+  - python
+  match:
+    calls:
+    - jwt.encode
+    - jwt.decode
+  asset:
+    asset_type: protocol
+    primitive: JWT
+    functions:
+    - sign
+    - verify
+    library: pyjwt
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pyjwt_pos.py
+    negative:
+    - tests/fixtures/rules/python/pyjwt_neg.py

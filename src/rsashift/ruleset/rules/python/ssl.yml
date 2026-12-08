@@ -1,0 +1,48 @@
+rules:
+- id: RS-PY-SSL-CONTEXT
+  title: TLS context via ssl
+  analyzers:
+  - python
+  match:
+    calls:
+    - ssl.create_default_context
+    - ssl.SSLContext
+    - ssl.wrap_socket
+  asset:
+    asset_type: protocol
+    primitive: TLS
+    functions:
+    - key-establishment
+    library: python-stdlib
+  tests:
+    positive:
+    - tests/fixtures/rules/python/ssl_pos.py
+    negative:
+    - tests/fixtures/rules/python/ssl_neg.py
+- id: RS-PY-SSL-LEGACY-PROTOCOL
+  title: Legacy TLS/SSL protocol constant
+  analyzers:
+  - python
+  match:
+    attributes:
+    - ssl.PROTOCOL_TLSv1
+    - ssl.PROTOCOL_TLSv1_1
+    - ssl.PROTOCOL_SSLv2
+    - ssl.PROTOCOL_SSLv3
+    - ssl.TLSVersion.TLSv1
+    - ssl.TLSVersion.TLSv1_1
+  asset:
+    asset_type: protocol
+    primitive: TLS
+    functions:
+    - key-establishment
+    library: python-stdlib
+  cwe:
+  - CWE-327
+  references:
+  - RFC 8996
+  tests:
+    positive:
+    - tests/fixtures/rules/python/ssl_pos.py
+    negative:
+    - tests/fixtures/rules/python/ssl_neg.py

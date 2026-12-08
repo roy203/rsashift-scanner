@@ -1,0 +1,26 @@
+rules:
+- id: RS-PY-RANDOM-PRNG
+  title: Non-cryptographic PRNG via random
+  analyzers:
+  - python
+  match:
+    calls:
+    - random.random
+    - random.randint
+    - random.randrange
+    - random.getrandbits
+    - random.choice
+    - random.randbytes
+  asset:
+    asset_type: algorithm
+    primitive: PRNG
+    functions:
+    - random
+    library: python-stdlib
+  cwe:
+  - CWE-338
+  tests:
+    positive:
+    - tests/fixtures/rules/python/random_pos.py
+    negative:
+    - tests/fixtures/rules/python/random_neg.py

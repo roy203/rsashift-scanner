@@ -1,16 +1,75 @@
 rules:
-  - id: RS-PY-HASHLIB-MD5
-    title: MD5 digest via hashlib
-    analyzers: [python]
-    match:
-      calls: [hashlib.md5]
-    asset:
-      asset_type: algorithm
-      primitive: MD5
-      functions: [hash]
-      library: python-stdlib
-    cwe: [CWE-328]
-    references: ["NIST SP 800-131A Rev 2, Section 9"]
-    tests:
-      positive: [tests/fixtures/rules/python/hashlib_pos.py]
-      negative: [tests/fixtures/rules/python/hashlib_neg.py]
+- id: RS-PY-HASHLIB-MD5
+  title: MD5 digest via hashlib
+  analyzers:
+  - python
+  match:
+    calls:
+    - hashlib.md5
+  asset:
+    asset_type: algorithm
+    primitive: MD5
+    functions:
+    - hash
+    library: python-stdlib
+  cwe:
+  - CWE-328
+  references:
+  - NIST SP 800-131A Rev 2, Section 9
+  tests:
+    positive:
+    - tests/fixtures/rules/python/hashlib_pos.py
+    negative:
+    - tests/fixtures/rules/python/hashlib_neg.py
+- id: RS-PY-HASHLIB-SHA1
+  title: SHA-1 digest via hashlib
+  analyzers:
+  - python
+  match:
+    calls:
+    - hashlib.sha1
+  asset:
+    asset_type: algorithm
+    primitive: SHA-1
+    functions:
+    - hash
+    library: python-stdlib
+  cwe:
+  - CWE-328
+  references:
+  - NIST SP 800-131A Rev 2, Section 9
+  tests:
+    positive:
+    - tests/fixtures/rules/python/hashlib_pos.py
+    negative:
+    - tests/fixtures/rules/python/hashlib_neg.py
+- id: RS-PY-HASHLIB-NEW
+  title: Weak digest selected by name via hashlib.new
+  analyzers:
+  - python
+  match:
+    calls:
+    - hashlib.new
+    arg_values:
+      position: 0
+      keyword: name
+      values:
+        md5:
+          primitive: MD5
+        md4:
+          primitive: MD4
+        sha1:
+          primitive: SHA-1
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - hash
+    library: python-stdlib
+  cwe:
+  - CWE-328
+  tests:
+    positive:
+    - tests/fixtures/rules/python/hashlib_pos.py
+    negative:
+    - tests/fixtures/rules/python/hashlib_neg.py

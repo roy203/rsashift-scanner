@@ -1,0 +1,73 @@
+rules:
+- id: RS-PY-OQS-KEM
+  title: Post-quantum KEM via liboqs-python
+  analyzers:
+  - python
+  match:
+    calls:
+    - oqs.KeyEncapsulation
+    arg_values:
+      position: 0
+      keyword: alg_name
+      values:
+        ML-KEM-512:
+          primitive: ML-KEM
+        ML-KEM-768:
+          primitive: ML-KEM
+        ML-KEM-1024:
+          primitive: ML-KEM
+        Kyber512:
+          primitive: ML-KEM
+        Kyber768:
+          primitive: ML-KEM
+        Kyber1024:
+          primitive: ML-KEM
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - key-establishment
+    library: liboqs-python
+  tests:
+    positive:
+    - tests/fixtures/rules/python/oqs_pos.py
+    negative:
+    - tests/fixtures/rules/python/oqs_neg.py
+- id: RS-PY-OQS-SIG
+  title: Post-quantum signature via liboqs-python
+  analyzers:
+  - python
+  match:
+    calls:
+    - oqs.Signature
+    arg_values:
+      position: 0
+      keyword: alg_name
+      values:
+        ML-DSA-44:
+          primitive: ML-DSA
+        ML-DSA-65:
+          primitive: ML-DSA
+        ML-DSA-87:
+          primitive: ML-DSA
+        Dilithium2:
+          primitive: ML-DSA
+        Dilithium3:
+          primitive: ML-DSA
+        Dilithium5:
+          primitive: ML-DSA
+        SLH-DSA-SHA2-128s:
+          primitive: SLH-DSA
+        SPHINCS+-SHA2-128s-simple:
+          primitive: SLH-DSA
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - sign
+    library: liboqs-python
+  tests:
+    positive:
+    - tests/fixtures/rules/python/oqs_pos.py
+    negative:
+    - tests/fixtures/rules/python/oqs_neg.py

@@ -19,7 +19,9 @@ from rsashift.rules import Ruleset
 ENTRY_POINT_GROUP = "rsashift.analyzers"
 
 #: id -> "module:Class"
-BUILTIN: dict[str, str] = {}
+BUILTIN: dict[str, str] = {
+    "python": "rsashift.analyzers.python.analyzer:PythonAnalyzer",
+}
 
 
 def resolve_analyzers(requested: tuple[str, ...] | None) -> dict[str, str]:

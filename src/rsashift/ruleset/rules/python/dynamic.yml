@@ -1,0 +1,16 @@
+rules:
+- id: RS-PY-DYNAMIC-ACCESS
+  title: Dynamic attribute access on a cryptographic module
+  analyzers:
+  - python
+  match: {}
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - unknown
+  tests:
+    positive:
+    - tests/fixtures/rules/python/dynamic_pos.py
+    negative:
+    - tests/fixtures/rules/python/dynamic_neg.py

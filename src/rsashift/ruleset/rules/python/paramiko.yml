@@ -1,0 +1,41 @@
+rules:
+- id: RS-PY-PARAMIKO-RSAKEY
+  title: RSA key via paramiko
+  analyzers:
+  - python
+  match:
+    calls:
+    - paramiko.RSAKey.generate
+    - paramiko.RSAKey
+    - paramiko.rsakey.RSAKey.generate
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - sign
+    library: paramiko
+  tests:
+    positive:
+    - tests/fixtures/rules/python/paramiko_pos.py
+    negative:
+    - tests/fixtures/rules/python/paramiko_neg.py
+- id: RS-PY-PARAMIKO-SSH
+  title: SSH client via paramiko
+  analyzers:
+  - python
+  match:
+    calls:
+    - paramiko.SSHClient
+    - paramiko.Transport
+    - paramiko.client.SSHClient
+  asset:
+    asset_type: protocol
+    primitive: SSH
+    functions:
+    - key-establishment
+    library: paramiko
+  tests:
+    positive:
+    - tests/fixtures/rules/python/paramiko_pos.py
+    negative:
+    - tests/fixtures/rules/python/paramiko_neg.py

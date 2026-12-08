@@ -1,0 +1,37 @@
+rules:
+- id: RS-PY-PYOPENSSL-RSA-TYPE
+  title: RSA key type via pyOpenSSL
+  analyzers:
+  - python
+  match:
+    attributes:
+    - OpenSSL.crypto.TYPE_RSA
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - keygen
+    library: pyopenssl
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pyopenssl_pos.py
+    negative:
+    - tests/fixtures/rules/python/pyopenssl_neg.py
+- id: RS-PY-PYOPENSSL-TLS
+  title: TLS context via pyOpenSSL
+  analyzers:
+  - python
+  match:
+    calls:
+    - OpenSSL.SSL.Context
+  asset:
+    asset_type: protocol
+    primitive: TLS
+    functions:
+    - key-establishment
+    library: pyopenssl
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pyopenssl_pos.py
+    negative:
+    - tests/fixtures/rules/python/pyopenssl_neg.py

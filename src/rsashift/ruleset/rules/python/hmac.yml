@@ -1,0 +1,20 @@
+rules:
+- id: RS-PY-HMAC-NEW
+  title: HMAC via hmac module
+  analyzers:
+  - python
+  match:
+    calls:
+    - hmac.new
+    - hmac.digest
+  asset:
+    asset_type: algorithm
+    primitive: HMAC
+    functions:
+    - mac
+    library: python-stdlib
+  tests:
+    positive:
+    - tests/fixtures/rules/python/hmac_pos.py
+    negative:
+    - tests/fixtures/rules/python/hmac_neg.py

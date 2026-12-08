@@ -1,0 +1,39 @@
+rules:
+- id: RS-PY-NACL-SIGNING
+  title: Ed25519 signing via PyNaCl
+  analyzers:
+  - python
+  match:
+    calls:
+    - nacl.signing.SigningKey.generate
+    - nacl.signing.SigningKey
+  asset:
+    asset_type: algorithm
+    primitive: EdDSA
+    functions:
+    - sign
+    library: pynacl
+  tests:
+    positive:
+    - tests/fixtures/rules/python/nacl_pos.py
+    negative:
+    - tests/fixtures/rules/python/nacl_neg.py
+- id: RS-PY-NACL-BOX
+  title: X25519 key agreement via PyNaCl
+  analyzers:
+  - python
+  match:
+    calls:
+    - nacl.public.PrivateKey.generate
+    - nacl.public.Box
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions:
+    - key-establishment
+    library: pynacl
+  tests:
+    positive:
+    - tests/fixtures/rules/python/nacl_pos.py
+    negative:
+    - tests/fixtures/rules/python/nacl_neg.py

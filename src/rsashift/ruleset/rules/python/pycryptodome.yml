@@ -1,0 +1,66 @@
+rules:
+- id: RS-PY-PYCRYPTODOME-RSA
+  title: RSA via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.PublicKey.RSA.generate
+    - Crypto.PublicKey.RSA.construct
+    - Cryptodome.PublicKey.RSA.generate
+    - Cryptodome.PublicKey.RSA.construct
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - keygen
+    library: pycryptodome
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-DES
+  title: DES/3DES via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Cipher.DES.new
+    - Crypto.Cipher.DES3.new
+    - Cryptodome.Cipher.DES.new
+    - Cryptodome.Cipher.DES3.new
+  asset:
+    asset_type: algorithm
+    primitive: DES
+    functions:
+    - encrypt
+    - decrypt
+    library: pycryptodome
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-AES
+  title: AES via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Cipher.AES.new
+    - Cryptodome.Cipher.AES.new
+  asset:
+    asset_type: algorithm
+    primitive: AES
+    functions:
+    - encrypt
+    - decrypt
+    library: pycryptodome
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py

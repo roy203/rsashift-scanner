@@ -104,9 +104,12 @@ def _analyze(
 
 def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = None) -> Report:
     ruleset = load_ruleset(config.ruleset)
-    specs = resolve_analyzers(config.analyzers)
-    if config.analyzer_specs:
-        specs.update(config.analyzer_specs)
+    # analyzer_specs is an explicit injection hook; it replaces the default set.
+    specs = (
+        dict(config.analyzer_specs)
+        if config.analyzer_specs
+        else resolve_analyzers(config.analyzers)
+    )
     ledger = CoverageLedger()
     guard = LimitGuard(config.limits, ledger)
     snapshot = LocalDirProvider().open(target, config.limits)

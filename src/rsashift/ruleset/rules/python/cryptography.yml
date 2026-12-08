@@ -1,0 +1,135 @@
+rules:
+- id: RS-PY-CRYPTOGRAPHY-RSA-KEYGEN
+  title: RSA key generation via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - keygen
+    library: cryptography
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-EC-KEYGEN
+  title: EC key generation via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.asymmetric.ec.generate_private_key
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions:
+    - keygen
+    library: cryptography
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-ED25519
+  title: EdDSA key via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.asymmetric.ed25519.Ed25519PrivateKey.generate
+    - cryptography.hazmat.primitives.asymmetric.ed448.Ed448PrivateKey.generate
+  asset:
+    asset_type: algorithm
+    primitive: EdDSA
+    functions:
+    - sign
+    library: cryptography
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-DH
+  title: Finite-field DH via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.asymmetric.dh.generate_parameters
+  asset:
+    asset_type: algorithm
+    primitive: DH
+    functions:
+    - key-establishment
+    library: cryptography
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-AES
+  title: AES cipher via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.algorithms.AES
+  asset:
+    asset_type: algorithm
+    primitive: AES
+    functions:
+    - encrypt
+    - decrypt
+    library: cryptography
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-3DES
+  title: Triple DES via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.algorithms.TripleDES
+    - cryptography.hazmat.decrepit.ciphers.algorithms.TripleDES
+  asset:
+    asset_type: algorithm
+    primitive: 3DES
+    functions:
+    - encrypt
+    - decrypt
+    library: cryptography
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-SHA1
+  title: SHA-1 hash object via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.hashes.SHA1
+  asset:
+    asset_type: algorithm
+    primitive: SHA-1
+    functions:
+    - hash
+    library: cryptography
+  cwe:
+  - CWE-328
+  tests:
+    positive:
+    - tests/fixtures/rules/python/cryptography_pos.py
+    negative:
+    - tests/fixtures/rules/python/cryptography_neg.py
