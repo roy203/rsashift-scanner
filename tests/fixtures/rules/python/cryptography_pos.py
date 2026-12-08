@@ -1,6 +1,7 @@
 from cryptography.hazmat.primitives import hashes
 from cryptography.hazmat.primitives.asymmetric import dh, ec, ed25519, rsa
 from cryptography.hazmat.primitives.ciphers import algorithms
+from cryptography.hazmat.primitives.ciphers.aead import AESGCM
 from cryptography.hazmat.primitives.kdf.pbkdf2 import PBKDF2HMAC
 
 rsa.generate_private_key(65537, 2048)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-RSA-KEYGEN
@@ -11,3 +12,4 @@ algorithms.AES(b"k" * 32)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-AES
 algorithms.TripleDES(b"k" * 24)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-3DES
 hashes.SHA1()  # rsashift-expect: RS-PY-CRYPTOGRAPHY-SHA1
 PBKDF2HMAC(hashes.SHA256(), 32, b"salt", 600000)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-PBKDF2
+AESGCM.generate_key(bit_length=128)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-AESGCM

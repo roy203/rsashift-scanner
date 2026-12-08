@@ -14,6 +14,7 @@ from rsashift.analyzers.pool import AnalyzerPool, CancellationToken
 from rsashift.analyzers.registry import load_analyzer, resolve_analyzers, supported_kinds
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.discovery import DiscoveryOptions, discover
+from rsashift.inventory import normalize
 from rsashift.models import (
     AnalyzerInfo,
     FileEntry,
@@ -125,7 +126,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
             DiscoveryOptions(no_ignore_defaults=config.no_ignore_defaults),
         )
         detections = _analyze(snapshot, units, specs, ruleset, config, guard, ledger, cancel)
-        del detections  # normalised into the inventory in step 08
+        inventory = normalize(detections)
         revision = snapshot.revision or f"worktree:{input_hash[:16]}"
     finally:
         snapshot.close()
@@ -145,6 +146,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     )
     body = ReportBody(
         coverage=ledger.to_model(),
+        inventory=inventory,
         score=ScoreResult(state=ScoreState.NO_ASSETS_DETECTED),
         limitations=BASE_LIMITATIONS,
     )

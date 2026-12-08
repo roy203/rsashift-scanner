@@ -191,3 +191,24 @@ rules:
   references:
   - NIST SP 800-132
   tests: *id001
+- id: RS-PY-CRYPTOGRAPHY-AESGCM
+  title: AES-GCM key via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.aead.AESGCM.generate_key
+  asset:
+    asset_type: algorithm
+    primitive: AES
+    functions:
+    - encrypt
+    - decrypt
+    library: cryptography
+    params:
+      mode: GCM
+  params:
+  - name: key_size
+    position: 0
+    keyword: bit_length
+  tests: *id001

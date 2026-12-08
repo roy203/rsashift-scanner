@@ -41,6 +41,21 @@ rules:
     - encrypt
     - decrypt
     library: pycryptodome
+  params:
+  - name: mode
+    position: 1
+    keyword: mode
+    map:
+      MODE_ECB: ECB
+      MODE_CBC: CBC
+      MODE_CFB: CFB
+      MODE_OFB: OFB
+      MODE_CTR: CTR
+      MODE_GCM: GCM
+      MODE_CCM: CCM
+      MODE_EAX: EAX
+      MODE_SIV: SIV
+      MODE_OCB: OCB
   cwe:
   - CWE-327
   tests:
@@ -63,6 +78,21 @@ rules:
     - encrypt
     - decrypt
     library: pycryptodome
+  params:
+  - name: mode
+    position: 1
+    keyword: mode
+    map:
+      MODE_ECB: ECB
+      MODE_CBC: CBC
+      MODE_CFB: CFB
+      MODE_OFB: OFB
+      MODE_CTR: CTR
+      MODE_GCM: GCM
+      MODE_CCM: CCM
+      MODE_EAX: EAX
+      MODE_SIV: SIV
+      MODE_OCB: OCB
   tests:
     positive:
     - tests/fixtures/rules/python/pycryptodome_pos.py
