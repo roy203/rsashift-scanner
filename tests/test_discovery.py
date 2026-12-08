@@ -85,15 +85,25 @@ def test_gitignore_not_applied_to_committed_snapshots(tmp_path: pathlib.Path) ->
 
 
 def test_nested_gitignores_scale_linearly(tmp_path: pathlib.Path) -> None:
+    """Gitignore matching must not dominate: compare with an identical tree
+    whose ignore files are inert, so slow filesystems (Windows CI) cancel out.
+    Matching every path against every gitignore made the ratio about 6 here."""
     import time
 
-    for i in range(5000):
-        _write(tmp_path, f"d{i}/.gitignore", b"skip.py\n")
-        _write(tmp_path, f"d{i}/keep.py", b"x")
-    start = time.perf_counter()
-    units, _ = _run(tmp_path)
-    assert len(units) == 5000
-    assert time.perf_counter() - start < 3.0
+    N = 10_000
+
+    def timed(root: pathlib.Path, ignore_name: str) -> float:
+        for i in range(N):
+            _write(root, f"d{i}/{ignore_name}", b"skip.py\n")
+            _write(root, f"d{i}/keep.py", b"x")
+        start = time.perf_counter()
+        units, _ = _run(root)
+        assert len(units) == N
+        return time.perf_counter() - start
+
+    control = timed(tmp_path / "control", "notignore.txt")
+    nested = timed(tmp_path / "nested", ".gitignore")
+    assert nested < 2.5 * control + 0.5, (nested, control)
 
 
 def test_discovery_honours_wall_clock(tmp_path: pathlib.Path) -> None:
