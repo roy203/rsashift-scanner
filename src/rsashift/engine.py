@@ -14,6 +14,7 @@ from rsashift.analyzers.pool import AnalyzerPool, CancellationToken
 from rsashift.analyzers.registry import load_analyzer, resolve_analyzers, supported_kinds
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.discovery import DiscoveryOptions, discover
+from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.inventory import normalize
 from rsashift.models import (
     AnalyzerInfo,
@@ -35,7 +36,6 @@ from rsashift.providers.local import LocalDirProvider
 from rsashift.rules import Ruleset, load_ruleset
 from rsashift.serialize import SCHEMA_VERSION, finalize
 
-FINGERPRINT_ALGO_VERSION = 1
 BASE_LIMITATIONS = (
     "Static source assessment only. Not a security certification.",
     "Runtime behaviour, deployed configuration and dependency internals are not assessed.",

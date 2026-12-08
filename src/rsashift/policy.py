@@ -18,7 +18,6 @@ finding is emitted instead of guessing.
 
 from __future__ import annotations
 
-import hashlib
 import math
 import re
 from collections.abc import Callable, Mapping, Sequence
@@ -32,6 +31,7 @@ import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
 
 from rsashift.errors import PolicyError
+from rsashift.fingerprint import V1, for_occurrences
 from rsashift.models import (
     Confidence,
     ContextTag,
@@ -402,11 +402,6 @@ def policy_json_schema() -> dict[str, Any]:
 
 
 # --------------------------------------------------------------------------- evaluate
-def _finding_id(policy_id: str, asset_id: str, cls: FindingClass) -> str:
-    # Provisional identity; replaced by fingerprint v1 (design 5.5) in step 11.
-    return hashlib.sha256(f"{policy_id}|{asset_id}|{cls.value}".encode()).hexdigest()[:16]
-
-
 def _common_tags(a: CryptoAsset) -> tuple[ContextTag, ...]:
     """Context tags shared by every occurrence (empty if any is production)."""
     sets = [set(o.context_tags) for o in a.occurrences]
@@ -455,8 +450,10 @@ def _finding(
 ) -> Finding:
     rule_ids = tuple(sorted({o.evidence.rule_id for o in a.occurrences}))
     conf: Confidence = a.confidence
+    fps = for_occurrences(entry.id, a.asset_id, a.occurrences)
     return Finding(
-        finding_id=_finding_id(entry.id, a.asset_id, cls),
+        finding_id=fps[V1],
+        fingerprints=fps,
         policy_id=entry.id,
         rule_ids=rule_ids,
         finding_class=cls,
