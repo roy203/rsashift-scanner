@@ -4,7 +4,7 @@
 |---|---|
 | `report-1.0.json` | The canonical scan report, schema 1.0 |
 | `report-1.1.json` | The canonical scan report, schema 1.1 |
-| `report-1.2.json` | The canonical scan report, schema 1.2 (current): adds `metadata.provenance_hash` |
+| `report-1.2.json` | The canonical scan report, schema 1.2 (current): adds `metadata.provenance_hash` and evidence kind `lockfile-entry` |
 | `batch-job-1.json` | One line of the `rsashift batch` NDJSON summary |
 | `rule-1.json` | Detection rule files (`ruleset/rules/**/*.yml`) |
 | `policy-1.json` | Policy profiles (`policies/<profile>.yml`) |

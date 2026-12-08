@@ -114,6 +114,8 @@ class EvidenceKind(StrEnum):
     WRAPPER_CALL = "wrapper-call"
     RESOLVED_CALL_UNRESOLVED = "resolved-call+unresolved-args"
     DECLARED_DEPENDENCY = "declared-dependency"
+    #: Listed in a lockfile: installed, directly or transitively (schema 1.2).
+    LOCKFILE_ENTRY = "lockfile-entry"
     STRING_LITERAL = "string-literal"
     COMMENT_OR_DOC = "comment-or-doc"
 

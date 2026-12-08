@@ -108,13 +108,99 @@ def test_unrelated_class_with_same_name_is_ignored() -> None:
     assert _detect('void f() { Cipher.getInstance("DES"); }', header="") == []
 
 
-def test_reassigned_local_is_unresolved() -> None:
+def test_branch_assigned_local_reports_each_possible_value() -> None:
     dets = _detect(
         'void f(boolean b) throws Exception { String t = "AES/ECB/NoPadding";\n'
         ' if (b) { t = "AES/GCM/NoPadding"; }\n Cipher.getInstance(t); }'
     )
-    (d,) = dets
+    assert sorted(d.params.get("mode") for d in dets) == ["ECB", "GCM"]
+    assert all(d.evidence.resolution["selector"].value == "constant" for d in dets)
+
+
+def test_unconditional_overwrite_or_later_assignment_stays_unresolved() -> None:
+    overwrite = _detect(
+        'void f() throws Exception { String t = "AES/ECB/NoPadding";\n'
+        ' t = "AES/GCM/NoPadding";\n Cipher.getInstance(t); }'
+    )
+    later = _detect(
+        'void f(boolean b) throws Exception { String t = "AES/GCM/NoPadding";\n'
+        ' Cipher.getInstance(t);\n if (b) { t = "AES/ECB/NoPadding"; } }'
+    )
+    (d,) = overwrite
     assert d.evidence.resolution["selector"].value == "unresolved" and "mode" not in d.params
+    (e,) = later  # the ECB assignment comes after the use
+    assert e.params.get("mode") == "GCM"
+
+
+def test_assignment_later_in_a_loop_keeps_the_local_unresolved() -> None:
+    (d,) = _detect(
+        'void f(boolean b) throws Exception { String t = "AES/GCM/NoPadding";\n'
+        " for (int i = 0; i < 2; i++) { Cipher.getInstance(t);\n"
+        ' if (b) { t = "AES/ECB/NoPadding"; } } }'
+    )
+    assert d.evidence.resolution["selector"].value == "unresolved" and "mode" not in d.params
+
+
+def test_ternary_selector_reports_both_branches() -> None:
+    dets = _detect(
+        "void f(boolean b) throws Exception {\n"
+        ' Cipher.getInstance(b ? "AES/ECB/PKCS5Padding" : "AES/GCM/NoPadding"); }'
+    )
+    assert sorted(d.params.get("mode") for d in dets) == ["ECB", "GCM"]
+
+
+def test_private_method_parameter_resolves_when_all_calls_agree() -> None:
+    src = (
+        "KeyPair a() throws Exception { return make(1024); }\n"
+        "KeyPair b() throws Exception { return make(1024); }\n"
+        "private KeyPair make(int bits) throws Exception {\n"
+        ' KeyPairGenerator k = KeyPairGenerator.getInstance("RSA");\n'
+        " k.initialize(bits); return k.generateKeyPair(); }"
+    )
+    (d,) = _detect(src)
+    assert d.params.get("key_size") == 1024
+    assert d.evidence.resolution["key_size"].value == "constant"
+
+
+@pytest.mark.parametrize(
+    "variant",
+    [
+        "KeyPair c() throws Exception { return make(2048); }",  # calls disagree
+        "java.util.function.IntFunction<KeyPair> r = this::make;",  # escapes
+    ],
+)
+def test_private_parameter_unresolved_when_calls_disagree_or_escape(variant: str) -> None:
+    src = (
+        "KeyPair a() throws Exception { return make(1024); }\n" + variant + "\n"
+        "private KeyPair make(int bits) throws Exception {\n"
+        ' KeyPairGenerator k = KeyPairGenerator.getInstance("RSA");\n'
+        " k.initialize(bits); return k.generateKeyPair(); }"
+    )
+    (d,) = _detect(src)
+    assert "key_size" not in d.params
+
+
+def test_non_private_method_parameter_is_not_resolved() -> None:
+    """Package-private and public methods can be called from other files."""
+    src = (
+        "KeyPair a() throws Exception { return make(1024); }\n"
+        "KeyPair make(int bits) throws Exception {\n"
+        ' KeyPairGenerator k = KeyPairGenerator.getInstance("RSA");\n'
+        " k.initialize(bits); return k.generateKeyPair(); }"
+    )
+    (d,) = _detect(src)
+    assert "key_size" not in d.params
+
+
+def test_pbekeyspec_iterations_reach_the_key_factory() -> None:
+    dets = _detect(
+        "byte[] d(char[] pw, byte[] salt) throws Exception {\n"
+        " PBEKeySpec spec = new PBEKeySpec(pw, salt, 1000, 256);\n"
+        ' SecretKeyFactory f = SecretKeyFactory.getInstance("PBKDF2WithHmacSHA256");\n'
+        " return f.generateSecret(spec).getEncoded(); }"
+    )
+    (d,) = dets
+    assert d.params.get("iterations") == 1000
 
 
 def test_field_constant_via_class_qualifier_and_concat() -> None:

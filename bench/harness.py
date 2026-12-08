@@ -251,11 +251,13 @@ LIMITATIONS = (
     "Matching uses exact policy id, path and line (tolerance shown above); "
     "findings marked ambiguous in a case are excluded from all metrics.",
     "Java tiers (tier1-java, tier2-java) cover JCA, JSSE and BouncyCastle "
-    "patterns only. Three tier2-java cases are labelled with misuse the analyzer "
-    "cannot see: a key size passed between methods, an algorithm chosen on one "
-    "branch, and PBKDF2 iterations set on a separate PBEKeySpec. Their misses "
-    "are counted in recall. One false positive found while writing the cases (a "
-    "GCM IV filled by SecureRandom) was fixed before this report.",
+    "patterns only. Method parameters are resolved only for private methods "
+    "whose calls in the same file all pass the same constant, so "
+    "cwe326_rsa_interprocedural (a package-private method) stays a counted miss. "
+    "Values assigned in a branch are reported as possible values; an "
+    "unconditional overwrite or a reassignment inside a loop is left unresolved. "
+    "One false positive found while writing the cases (a GCM IV filled by "
+    "SecureRandom) was fixed before this report.",
     "JavaScript/TypeScript tiers (tier1-js, tier2-js) cover Node crypto, "
     "WebCrypto, node:tls and node-forge patterns only. Parameter values are "
     "resolved only when every call in the same file passes the same constant; "

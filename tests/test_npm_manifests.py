@@ -111,9 +111,22 @@ def test_package_json_and_lock_report_library_asset() -> None:
     assert lib.asset_type is AssetType.LIBRARY  # type: ignore[attr-defined]
     paths = {o.location.path for o in lib.occurrences}  # type: ignore[attr-defined]
     assert paths == {"package.json", "package-lock.json"}
-    assert all(o.evidence.kind is EvidenceKind.DECLARED_DEPENDENCY for o in lib.occurrences)  # type: ignore[attr-defined]
+    kinds = {o.location.path: o.evidence.kind for o in lib.occurrences}  # type: ignore[attr-defined]
+    assert kinds == {
+        "package.json": EvidenceKind.DECLARED_DEPENDENCY,  # direct
+        "package-lock.json": EvidenceKind.LOCKFILE_ENTRY,  # direct or transitive
+    }
     assert all(ContextTag.DEPENDENCY_ONLY in o.context_tags for o in lib.occurrences)  # type: ignore[attr-defined]
     assert "express" not in _libs(rep)
+
+
+def test_lockfile_only_library_is_inventory_not_usage() -> None:
+    """DQ-019: a transitive lockfile entry is inventory evidence, never usage."""
+    rep = scan(str(D / "npm_forge"), ScanConfig(jobs=1, now=NOW))
+    lib = _libs(rep)["npm-noble-hashes"]
+    assert {o.evidence.kind for o in lib.occurrences} == {EvidenceKind.LOCKFILE_ENTRY}  # type: ignore[attr-defined]
+    assert all(ContextTag.DEPENDENCY_ONLY in o.context_tags for o in lib.occurrences)  # type: ignore[attr-defined]
+    assert lib.functions == ()  # type: ignore[attr-defined]
 
 
 def test_used_npm_library_not_dependency_only() -> None:

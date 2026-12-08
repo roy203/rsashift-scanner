@@ -16,6 +16,8 @@ cleared.
 - Report schema 1.2 (additive): `metadata.provenance_hash` binds `report_hash`
   to the engine, ruleset and policy versions, analyzers, scanned revision,
   input hash and limits. It is an integrity check, not a signature.
+- Evidence kind `lockfile-entry` (schema 1.2) separates lockfile pins (direct
+  or transitive) from manifest declarations (`declared-dependency`).
 - AWS ELB `ssl_policy` values are assessed with a table of the predefined
   policies from the AWS documentation; unknown names are reported as
   unresolved.

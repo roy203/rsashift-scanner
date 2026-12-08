@@ -435,6 +435,7 @@
         "wrapper-call",
         "resolved-call+unresolved-args",
         "declared-dependency",
+        "lockfile-entry",
         "string-literal",
         "comment-or-doc"
       ],

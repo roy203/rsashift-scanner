@@ -49,6 +49,7 @@ from rsashift.rules import ParamSpec, Rule
 from rsashift.suppressions import inline_from_tree
 
 _U = ParamResolution.UNRESOLVED
+_C = ParamResolution.CONSTANT
 _CTOR = "<init>"
 _NUMERIC = {"key_size", "iterations"}
 _BLOCK = {Primitive.AES, Primitive.DES, Primitive.TDEA, Primitive.BLOWFISH}
@@ -160,22 +161,44 @@ class JavaAnalyzer:
         args = node.child_by_field_name("arguments")
         argv = list(args.named_children) if args is not None else []
         for rule in index.get(api, ()):
-            p = self._selector(rule, node, api, argv, scope)
-            if p is not None:
+            for p in self._selectors(rule, node, api, argv, scope):
                 for ps in rule.params:
                     if ps.keyword is None:
                         self._apply(p, ps, argv, scope)
                 yield p
 
-    def _selector(
+    def _selectors(
         self, rule: Rule, node: ts.Node, api: str, argv: list[ts.Node], scope: JavaScope
+    ) -> list[_Pending]:
+        """One detection per possible selector value (each branch of a conditional)."""
+        spec = rule.match.arg_values
+        pos = (spec.position or 0) if spec is not None else 0
+        if spec is not None and pos < len(argv) and scope.value(argv[pos])[1] is _U:
+            alts = [a for a in scope.alternatives(argv[pos]) if isinstance(a, str)]
+            if alts:
+                made = (self._selector(rule, node, api, argv, scope, (a, _C)) for a in alts)
+                return [p for p in made if p is not None]
+        p = self._selector(rule, node, api, argv, scope)
+        return [p] if p is not None else []
+
+    def _selector(
+        self,
+        rule: Rule,
+        node: ts.Node,
+        api: str,
+        argv: list[ts.Node],
+        scope: JavaScope,
+        given: tuple[object, ParamResolution] | None = None,
     ) -> _Pending | None:
         p = _Pending(rule, node, api, None, None)
         spec = rule.match.arg_values
         if spec is None:
             return p
         pos = spec.position or 0
-        value, status = scope.value(argv[pos]) if pos < len(argv) else UNRESOLVED
+        if given is not None:
+            value, status = given
+        else:
+            value, status = scope.value(argv[pos]) if pos < len(argv) else UNRESOLVED
         if status is _U or not isinstance(value, str):
             p.resolution["selector"] = _U
             return p

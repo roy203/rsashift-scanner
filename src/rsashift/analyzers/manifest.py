@@ -52,7 +52,9 @@ class ManifestAnalyzer:
                     library=entry.id,
                     location=Location(path=unit.path, line=dep.line),
                     evidence=Evidence(
-                        kind=EvidenceKind.DECLARED_DEPENDENCY,
+                        kind=EvidenceKind.LOCKFILE_ENTRY
+                        if dep.scope == "lock"
+                        else EvidenceKind.DECLARED_DEPENDENCY,
                         api=f"{dep.name}{dep.spec}",
                         rule_id=rule_id,
                     ),

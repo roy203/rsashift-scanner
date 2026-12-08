@@ -28,6 +28,7 @@ _LADDER: dict[EvidenceKind, Confidence] = {
     EvidenceKind.WRAPPER_CALL: Confidence.HIGH,
     EvidenceKind.RESOLVED_CALL_UNRESOLVED: Confidence.MEDIUM,
     EvidenceKind.DECLARED_DEPENDENCY: Confidence.MEDIUM,
+    EvidenceKind.LOCKFILE_ENTRY: Confidence.MEDIUM,
     EvidenceKind.STRING_LITERAL: Confidence.LOW,
     EvidenceKind.COMMENT_OR_DOC: Confidence.LOW,
 }

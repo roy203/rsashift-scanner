@@ -22,9 +22,14 @@
   code receives `insufficient-coverage` instead of a grade.
 - **Java resolution is local to one file.** RSAShift resolves imports,
   `final` fields, locals assigned once, string concatenation of constants, and
-  `initialize`/`init` calls on a variable that holds the factory result.
-  Values passed between methods or classes, set via reflection, or read from
-  configuration are reported as unresolved. Algorithm names chosen by a
+  `initialize`/`init`/`generateSecret` calls on a variable that holds the
+  factory result, and the iteration count of a `PBEKeySpec`. A parameter of a
+  `private` method is resolved when every call in the file passes the same
+  constant. Constants assigned in a branch (or the arms of `a ? x : y`) are
+  each reported as a possible value; an unconditional overwrite, or an
+  assignment inside a loop that reaches the use, leaves the value unresolved.
+  Values passed to non-private methods or between classes, set via
+  reflection, or read from configuration are reported as unresolved. Algorithm names chosen by a
   provider at runtime (for example a bare `"AES"`, which SunJCE treats as ECB)
   are recorded as the provider default.
 - **JavaScript resolution is module-local.** RSAShift resolves `import` and
@@ -40,10 +45,14 @@
   around and every call in the same file passes the same constant, and each
   constant branch of a conditional (`a ? 'x' : 'y'`) is reported as a
   possible algorithm.
-- **Dependencies.** Manifests list declared dependencies; lock files also
-  list the transitive packages they pin. Nothing is resolved beyond what the
-  files state, npm workspaces are not followed, and the library catalogue
-  facts are still being verified. A `pnpm-lock.yaml` that uses YAML aliases
+- **Dependencies.** Each library occurrence states its evidence:
+  `declared-dependency` (named in a manifest, so a direct dependency),
+  `lockfile-entry` (pinned in a lockfile, which lists direct and transitive
+  packages without saying which) or code evidence (observed use). A library
+  seen only in manifests or lockfiles is tagged `dependency-only`: its
+  presence is inventory, not evidence that the code performs any
+  cryptographic operation. Nothing is resolved beyond what the files state,
+  and npm workspaces are not followed. A `pnpm-lock.yaml` that uses YAML aliases
   is reported as unparseable rather than expanded.
 - **Accuracy evidence.** The published benchmark covers synthetic cases
   written alongside the rules. Accuracy on real repositories has not been

@@ -13,6 +13,13 @@ scanned code.
   establishment (Table 4) are deprecated after 2030 and disallowed after 2035
   at every classical strength. Section references are now specific (4.1.1,
   4.1.2, 3.2.1).
+- Java resolution (ruleset 2026.12.7): private-method parameters resolve when
+  every call in the file passes the same constant; constants assigned in a
+  branch and both arms of a conditional expression are reported as possible
+  values; `PBEKeySpec` iteration counts reach `SecretKeyFactory` through
+  `generateSecret`. tier2-java grows to 30 cases (two positive, two negative
+  controls added); recall 0.960, with the package-private interprocedural case
+  still a counted miss.
 - AWS ELB `ssl_policy` values are mapped through a table of the predefined
   policies from the AWS ALB, NLB and Classic ELB documentation (retrieved
   2026-12-08) instead of name patterns. This adds TLS 1.0 findings for
@@ -31,7 +38,7 @@ scanned code.
   catalogue entries and 2026.12.4 the verified catalogue facts (cryptography
   47.0.0, pycryptodome 4.1.0 and paramiko 5.1.0 are PQ-capable; python-rsa is
   archived; passlib releases resumed), and 2026.12.5 records Python's
-  `hashlib` `usedforsecurity` argument, and 2026.12.6 adds the AWS ELB policy table and the `SecP384r1MLKEM1024` group. The ruleset stayed at 2026.12.0 through earlier rule
+  `hashlib` `usedforsecurity` argument, 2026.12.6 adds the AWS ELB policy table and the `SecP384r1MLKEM1024` group, and 2026.12.7 the Java `PBEKeySpec` iteration parameter. The ruleset stayed at 2026.12.0 through earlier rule
   changes; from 2026.12.1 every rule or catalogue change bumps it.
 - Benchmark extended to three languages: `tier1-java`/`tier2-java` (26 cases)
   and `tier1-js`/`tier2-js` (25 cases) alongside the Python tiers. Each

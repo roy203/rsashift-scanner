@@ -621,6 +621,10 @@ rules:
     functions:
     - kdf
     library: jca
+  params:
+  - name: iterations
+    position: 0
+    keyword: generateSecret
   cwe:
   - CWE-916
   tests: *id001

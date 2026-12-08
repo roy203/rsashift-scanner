@@ -1,7 +1,7 @@
 {
   "basic": "fd39dc6634239bb460fba34f1ddf420b75211f782f8e7bc3e4b5e848da3085cd",
   "deps/abandoned": "78726d6fe8d738cd10b5cd250ddbbd2ede426a30327e234a2c436a30e0c71b44",
-  "deps/npm_forge": "df7da5700aa1741037a3dd2cc1299479b4f1f074ebf19a1081b49fc0a04f2098",
+  "deps/npm_forge": "6d7c6277cb5e9fbb96c4795573fb1776f7e6ec2c1c5c1a672d39fec846e3cbeb",
   "deps/npm_used": "206d4604e93a11284e9764f7a95f608032fcadc8c496e13eddbc573660e47e48",
   "deps/oqs_unused": "5b059a3a429d333307877e85233f011fff3ed6e53653563cc639a9df8ec7a4ad",
   "deps/pycryptodome": "fbda61eea66252c77358eef5ac3cede856a4096922685b74e91501551e99a70a",
