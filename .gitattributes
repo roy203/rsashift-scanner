@@ -1,0 +1,6 @@
+# Normalise text to LF so scans are byte-identical across operating systems.
+* text=auto eol=lf
+# Scan fixtures and benchmark cases are compared byte-for-byte: never convert.
+tests/fixtures/** -text
+bench/corpus/** -text
+tests/data/** -text
