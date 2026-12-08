@@ -13,6 +13,9 @@ release exists until the BLOCKED gates in `docs/release-checklist.md` are
 cleared.
 
 ### Added
+- Explicit TLS client policy for GitHub targets: TLS 1.2 or later, OpenSSL
+  security level 2 (RSA/DH of at least 2048 bits, EC of at least 224 bits)
+  and forward-secret key exchange only (ECDHE for TLS 1.2).
 - Report schema 1.2 (additive): `metadata.provenance_hash` binds `report_hash`
   to the engine, ruleset and policy versions, analyzers, scanned revision,
   input hash and limits. It is an integrity check, not a signature.

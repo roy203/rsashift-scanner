@@ -34,6 +34,7 @@ from rsashift import __version__
 from rsashift.errors import TargetError
 from rsashift.models import Limits
 from rsashift.providers.base import Capability
+from rsashift.providers.https import tls_context
 from rsashift.providers.local import LocalSnapshot
 from rsashift.providers.tarball import extract_tar_gz
 
@@ -111,7 +112,9 @@ class GitHubTarballProvider:
         self._sleep = sleep
         self.max_retries = max_retries
         self.max_backoff = max_backoff
-        self._opener = urllib.request.build_opener(_NoRedirect)
+        self._opener = urllib.request.build_opener(
+            _NoRedirect, urllib.request.HTTPSHandler(context=tls_context())
+        )
 
     def __repr__(self) -> str:  # never show the token
         return f"GitHubTarballProvider(api_base={self.api_base!r})"
