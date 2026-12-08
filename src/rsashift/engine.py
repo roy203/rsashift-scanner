@@ -22,6 +22,7 @@ from rsashift.models import (
     Target,
 )
 from rsashift.providers.local import LocalDirProvider
+from rsashift.rules import load_ruleset
 from rsashift.serialize import SCHEMA_VERSION, finalize
 
 FINGERPRINT_ALGO_VERSION = 1
@@ -37,6 +38,7 @@ class ScanConfig(BaseModel):
     limits: Limits = Field(default_factory=Limits)
     output_format: Literal["text", "json", "sarif"] = "text"
     no_ignore_defaults: bool = False
+    ruleset: str | None = None
     now: str | None = None
 
 
@@ -69,7 +71,7 @@ def scan(target: str, config: ScanConfig) -> Report:
     meta = Metadata(
         generated_at=_now(config),
         engine_version=__version__,
-        ruleset_version="unversioned",
+        ruleset_version=load_ruleset(config.ruleset).version,
         policy=PolicyRef(profile="none", version="0"),
         fingerprint_algo_version=FINGERPRINT_ALGO_VERSION,
         target=Target(kind="local", path_or_url=target, revision=revision),

@@ -1,0 +1,458 @@
+{
+  "$defs": {
+    "ArgValues": {
+      "additionalProperties": false,
+      "properties": {
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyword"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position"
+        },
+        "values": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ValueOverride"
+          },
+          "title": "Values",
+          "type": "object"
+        }
+      },
+      "required": [
+        "values"
+      ],
+      "title": "ArgValues",
+      "type": "object"
+    },
+    "AssetTemplate": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_type": {
+          "$ref": "#/$defs/AssetType"
+        },
+        "functions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CryptoFunction"
+          },
+          "title": "Functions",
+          "type": "array"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Library"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "primitive": {
+          "$ref": "#/$defs/Primitive"
+        }
+      },
+      "required": [
+        "asset_type",
+        "primitive"
+      ],
+      "title": "AssetTemplate",
+      "type": "object"
+    },
+    "AssetType": {
+      "enum": [
+        "algorithm",
+        "protocol",
+        "certificate",
+        "related-crypto-material",
+        "library"
+      ],
+      "title": "AssetType",
+      "type": "string"
+    },
+    "CryptoFunction": {
+      "enum": [
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "key-establishment",
+        "keygen",
+        "hash",
+        "mac",
+        "kdf",
+        "password-hash",
+        "random",
+        "unknown"
+      ],
+      "title": "CryptoFunction",
+      "type": "string"
+    },
+    "MatchSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "arg_values": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/ArgValues"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "attributes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Attributes",
+          "type": "array"
+        },
+        "calls": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Calls",
+          "type": "array"
+        },
+        "directives": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Directives",
+          "type": "array"
+        },
+        "packages": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Packages",
+          "type": "array"
+        },
+        "pem_labels": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Pem Labels",
+          "type": "array"
+        }
+      },
+      "title": "MatchSpec",
+      "type": "object"
+    },
+    "ParamSpec": {
+      "additionalProperties": false,
+      "properties": {
+        "keyword": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Keyword"
+        },
+        "map": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Map",
+          "type": "object"
+        },
+        "name": {
+          "title": "Name",
+          "type": "string"
+        },
+        "position": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Position"
+        },
+        "required": {
+          "default": false,
+          "title": "Required",
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "name"
+      ],
+      "title": "ParamSpec",
+      "type": "object"
+    },
+    "Primitive": {
+      "enum": [
+        "RSA",
+        "EC",
+        "DH",
+        "DSA",
+        "EdDSA",
+        "ML-KEM",
+        "ML-DSA",
+        "SLH-DSA",
+        "Hybrid-KEM",
+        "AES",
+        "ChaCha20",
+        "3DES",
+        "DES",
+        "RC4",
+        "Blowfish",
+        "SHA-1",
+        "SHA-2",
+        "SHA-3",
+        "MD5",
+        "MD4",
+        "BLAKE2",
+        "HMAC",
+        "PBKDF2",
+        "bcrypt",
+        "scrypt",
+        "Argon2",
+        "HKDF",
+        "CSPRNG",
+        "PRNG",
+        "TLS",
+        "SSH",
+        "X509",
+        "JWT",
+        "unknown"
+      ],
+      "title": "Primitive",
+      "type": "string"
+    },
+    "Rule": {
+      "additionalProperties": false,
+      "properties": {
+        "analyzers": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Analyzers",
+          "type": "array"
+        },
+        "asset": {
+          "$ref": "#/$defs/AssetTemplate"
+        },
+        "cwe": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cwe",
+          "type": "array"
+        },
+        "id": {
+          "pattern": "^RS-[A-Z0-9]+(-[A-Z0-9]+)+$",
+          "title": "Id",
+          "type": "string"
+        },
+        "match": {
+          "$ref": "#/$defs/MatchSpec"
+        },
+        "params": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ParamSpec"
+          },
+          "title": "Params",
+          "type": "array"
+        },
+        "references": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "References",
+          "type": "array"
+        },
+        "tests": {
+          "$ref": "#/$defs/RuleTests"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "title",
+        "analyzers",
+        "match",
+        "asset"
+      ],
+      "title": "Rule",
+      "type": "object"
+    },
+    "RuleTests": {
+      "additionalProperties": false,
+      "properties": {
+        "negative": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Negative",
+          "type": "array"
+        },
+        "positive": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Positive",
+          "type": "array"
+        }
+      },
+      "title": "RuleTests",
+      "type": "object"
+    },
+    "ValueOverride": {
+      "additionalProperties": false,
+      "description": "Asset changes selected by a literal argument value (e.g. hashlib.new('md5')).",
+      "properties": {
+        "functions": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/CryptoFunction"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Functions"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "primitive": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Primitive"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ValueOverride",
+      "type": "object"
+    }
+  },
+  "$id": "https://rsashift.com/schemas/rule-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "rules": {
+      "items": {
+        "$ref": "#/$defs/Rule"
+      },
+      "title": "Rules",
+      "type": "array"
+    }
+  },
+  "required": [
+    "rules"
+  ],
+  "title": "RSAShift detection rule file",
+  "type": "object"
+}

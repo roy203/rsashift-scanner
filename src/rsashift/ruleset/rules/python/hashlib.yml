@@ -1,0 +1,16 @@
+rules:
+  - id: RS-PY-HASHLIB-MD5
+    title: MD5 digest via hashlib
+    analyzers: [python]
+    match:
+      calls: [hashlib.md5]
+    asset:
+      asset_type: algorithm
+      primitive: MD5
+      functions: [hash]
+      library: python-stdlib
+    cwe: [CWE-328]
+    references: ["NIST SP 800-131A Rev 2, Section 9"]
+    tests:
+      positive: [tests/fixtures/rules/python/hashlib_pos.py]
+      negative: [tests/fixtures/rules/python/hashlib_neg.py]
