@@ -2,6 +2,7 @@
   "$defs": {
     "CapRule": {
       "additionalProperties": false,
+      "description": "Policy-level cap not tied to a finding (design 6.4).",
       "properties": {
         "cap": {
           "pattern": "^[A-F]$",
@@ -15,12 +16,25 @@
         "reason": {
           "title": "Reason",
           "type": "string"
+        },
+        "trigger": {
+          "const": "coverage-below",
+          "title": "Trigger",
+          "type": "string"
+        },
+        "value": {
+          "maximum": 1,
+          "minimum": 0,
+          "title": "Value",
+          "type": "number"
         }
       },
       "required": [
         "id",
         "cap",
-        "reason"
+        "reason",
+        "trigger",
+        "value"
       ],
       "title": "CapRule",
       "type": "object"
@@ -70,6 +84,23 @@
     "PolicyEntry": {
       "additionalProperties": false,
       "properties": {
+        "cap_effective": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Cap Effective"
+        },
+        "cap_unless_hybrid": {
+          "default": false,
+          "title": "Cap Unless Hybrid",
+          "type": "boolean"
+        },
         "caps": {
           "anyOf": [
             {

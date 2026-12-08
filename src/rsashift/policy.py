@@ -25,7 +25,7 @@ from dataclasses import dataclass
 from enum import Enum
 from functools import cache
 from pathlib import Path
-from typing import Any
+from typing import Any, Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError, model_validator
@@ -275,14 +275,23 @@ class PolicyEntry(_M):
     limitations: tuple[str, ...] = ()
     dates: FindingDates | None = None
     caps: str | None = Field(default=None, pattern=r"^[A-F]$")
+    #: Before this date (YYYY-MM-DD) the cap is reported as would-cap only.
+    cap_effective: str | None = None
+    #: The cap does not apply when any hybrid PQ key establishment is present.
+    cap_unless_hybrid: bool = False
     requires: tuple[str, ...] = ()
     when: dict[str, Any]
 
 
 class CapRule(_M):
+    """Policy-level cap not tied to a finding (design 6.4)."""
+
     id: str
     cap: str = Field(pattern=r"^[A-F]$")
     reason: str
+    trigger: Literal["coverage-below"]
+    #: For coverage-below: applies when threshold <= supported_share < value.
+    value: float = Field(ge=0, le=1)
 
 
 class Policy(_M):

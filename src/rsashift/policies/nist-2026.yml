@@ -32,7 +32,7 @@ context_weights:
   example: 0.1
 pq_cap_effective: "2027-01-01"
 caps:
-  - {id: COV-001, cap: B, reason: Coverage supported_share is below 0.5 but above the threshold}
+  - {id: COV-001, cap: B, trigger: coverage-below, value: 0.5, reason: Coverage supported_share is below 0.5 but above the threshold}
 
 entries:
   # ------------------------------------------------------------------ weaknesses
@@ -296,6 +296,9 @@ entries:
     remediation: Adopt ML-KEM (FIPS 203), preferably as a hybrid such as X25519MLKEM768 during the transition.
     standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4", "FIPS 203 (2024)"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
+    caps: B
+    cap_effective: "2027-01-01"
+    cap_unless_hybrid: true
     when:
       all:
         - {field: quantum_exposure, op: "==", value: vulnerable}

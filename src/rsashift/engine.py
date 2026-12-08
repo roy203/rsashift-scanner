@@ -34,6 +34,7 @@ from rsashift.policy import evaluate, load_policy
 from rsashift.providers.base import Snapshot
 from rsashift.providers.local import LocalDirProvider
 from rsashift.rules import Ruleset, load_ruleset
+from rsashift.scoring import score
 from rsashift.serialize import SCHEMA_VERSION, finalize
 from rsashift.suppressions import (
     CONFIG_FILE,
@@ -183,7 +184,11 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         suppressed_count=sum(
             1 for f in findings if f.suppression is not None and f.suppression.status == "accepted"
         ),
-        score=ScoreResult(state=ScoreState.NO_ASSETS_DETECTED),
+        score=(
+            score(inventory, findings, coverage, policy, today=meta_date[:10])
+            if policy is not None
+            else ScoreResult(state=ScoreState.NO_ASSETS_DETECTED)
+        ),
         limitations=BASE_LIMITATIONS + unapplied_notes(inline),
     )
     return finalize(Report(schema_version=SCHEMA_VERSION, metadata=meta, body=body))

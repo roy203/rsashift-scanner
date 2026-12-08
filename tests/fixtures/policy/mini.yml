@@ -36,4 +36,4 @@ entries:
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
     when: {field: quantum_exposure, op: "==", value: vulnerable}
 caps:
-  - {id: COV-CAP, cap: B, reason: supported_share below 0.5}
+  - {id: COV-CAP, cap: B, trigger: coverage-below, value: 0.5, reason: supported_share below 0.5}
