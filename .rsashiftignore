@@ -1,0 +1,7 @@
+# Self-scan configuration for this repository. These trees hold deliberate
+# cryptographic misuse used as benchmark cases and test fixtures; they are
+# not part of the scanner. Scans of a fixture directory itself use that
+# directory as the root and are unaffected by this file.
+bench/corpus/
+tests/fixtures/
+fuzz/corpus/
