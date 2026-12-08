@@ -53,7 +53,7 @@ def _value(src: str) -> tuple[object, ParamResolution]:
         ("K = 512\nB = K * 4\nuse(B)", 2048, C),
         ("def f():\n    k = 3072\n    use(k)", 3072, C),
         ("K = 1\ndef f():\n    K = 2\n    use(K)", 2, C),
-        ("def f(bits=2048):\n    use(bits)", 2048, C),
+        ("def f(bits=2048):\n    use(bits)", None, U),
         ("K = 1024\nK = 2048\nuse(K)", None, U),
         ("K = 1024\nK += 1\nuse(K)", None, U),
         ("for K in range(3):\n    pass\nuse(K)", None, U),
@@ -125,3 +125,12 @@ def test_unmapped_object_is_unresolved() -> None:
     (d,) = _scan(src)
     assert "curve" not in d.params
     assert d.evidence.resolution["curve"] is U
+
+
+def test_parameter_default_is_not_reported_as_constant() -> None:
+    """Regression: callers can override a default, so it must not look resolved."""
+    src = RSA + "def make(bits=4096):\n    return rsa.generate_private_key(65537, bits)\n"
+    (d,) = _scan(src)
+    assert "key_size" not in d.params
+    assert d.evidence.resolution["key_size"] is U
+    assert d.evidence.kind is EvidenceKind.RESOLVED_CALL_UNRESOLVED

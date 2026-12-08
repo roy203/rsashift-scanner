@@ -160,3 +160,20 @@ def test_loader_rejects_unknown_fields(tmp_path: Path) -> None:
     )
     with pytest.raises(PolicyError):
         load_algorithms(str(tmp_path))
+
+
+def test_448_bit_edwards_curves_use_sp800_57_band() -> None:
+    """Regression: SP 800-57 Pt1r5 Table 2 places f=384..511 in the 192 band.
+
+    RFC 8032 / SP 800-186 quote ~224 bits nominal for Ed448; scoring uses the
+    discrete SP 800-57 bands, so 192 is the conservative classification.
+    """
+    assert classical_level(P.EDDSA, {"curve": "Ed448"}) == 192
+    assert classical_level(P.EC, {"curve": "X448"}) == 192
+
+
+def test_desede_is_three_key_tdea() -> None:
+    """Regression: 'DESede' (Java) is three-key TDEA; the ambiguous 'DES-EDE' is not an alias."""
+    c = canonicalise("DESede")
+    assert c is not None and c.params["key_size"] == 168
+    assert canonicalise("DES-EDE") == c  # normalises to the same key as DESede

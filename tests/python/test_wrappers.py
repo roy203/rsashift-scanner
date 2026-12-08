@@ -84,3 +84,17 @@ def test_unresolvable_kwargs_splat_marks_params_unresolved() -> None:
 
 def test_dict_keys_and_bare_strings_never_match() -> None:
     assert _scan("d = {'md5': 1}\nx = 'sha1'\nprint('RS256', 'AES/ECB')\n") == []
+
+
+def test_wrapper_site_overriding_default_uses_site_value() -> None:
+    """Regression: a call site that passes the argument wins over the default."""
+    src = (
+        RSA
+        + "def make(k=4096):\n    return rsa.generate_private_key(65537, k)\n\nmake(1024)\nmake()\n"
+    )
+    sites = sorted(
+        (d.location.line, d.params.get("key_size"))
+        for d in _scan(src)
+        if d.evidence.kind is EvidenceKind.WRAPPER_CALL
+    )
+    assert sites == [(5, 1024), (6, 4096)]

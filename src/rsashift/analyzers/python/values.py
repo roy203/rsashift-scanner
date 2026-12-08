@@ -5,7 +5,7 @@ Resolves an argument expression to a value and a resolution status:
 * ``literal``: the argument itself is a literal, literal arithmetic, or an
   imported constructor/constant reference (e.g. ``hashes.SHA1()``).
 * ``constant``: reached through a name bound exactly once (or to one value)
-  in the enclosing function or at module level, or a parameter default.
+  in the enclosing function or at module level.
 * ``unresolved``: anything else, including conflicting or non-assignment
   bindings. The resolver never guesses.
 """
@@ -268,7 +268,10 @@ class ValueResolver:
             if not binds:
                 continue
             key = (name, sc[0])
-            if key in seen or any(b.kind == "other" for b in binds):
+            # A parameter default is not a constant: any caller may override it.
+            # (Wrapper call sites that omit the argument resolve the default
+            # directly; see analyzer._wrapper_lookup.)
+            if key in seen or any(b.kind in {"other", "default"} for b in binds):
                 return UNRESOLVED
             innermost = sc == scopes[0]
             if innermost and sc[0] != self._root.start_byte and all(b.start > at for b in binds):
