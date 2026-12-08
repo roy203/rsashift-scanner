@@ -12,8 +12,8 @@ from rsashift.models import (
     severity_rank,
 )
 
-SCHEMA_VERSION = "1.0.0"
-REPORT_SCHEMA_ID = "https://rsashift.com/schemas/report-1.0.json"
+SCHEMA_VERSION = "1.1.0"
+REPORT_SCHEMA_ID = "https://rsashift.com/schemas/report-1.1.json"
 _CLASS_ORDER = {c: i for i, c in enumerate(FindingClass)}
 
 

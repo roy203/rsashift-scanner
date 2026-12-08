@@ -7,10 +7,12 @@ import json
 from collections.abc import Iterable
 
 from rsashift.algorithms import classical_level, quantum_exposure
+from rsashift.fingerprint import line_digest
 from rsashift.models import (
     Confidence,
     CryptoAsset,
     CryptoFunction,
+    Evidence,
     EvidenceKind,
     Occurrence,
     RawDetection,
@@ -39,6 +41,12 @@ def confidence_for(kind: EvidenceKind) -> Confidence:
 
 def _downgrade(conf: Confidence) -> Confidence:
     return _BY_RANK[max(0, confidence_rank(conf) - 1)]
+
+
+def _with_line_hash(ev: Evidence, path: str) -> Evidence:
+    if ev.line_hash is not None or ev.snippet is None:
+        return ev
+    return ev.model_copy(update={"line_hash": line_digest(ev.snippet, path)})
 
 
 def asset_id(d: RawDetection) -> str:
@@ -71,7 +79,7 @@ def normalize(detections: Iterable[RawDetection]) -> tuple[CryptoAsset, ...]:
             occ = Occurrence(
                 location=d.location,
                 symbol=d.symbol,
-                evidence=d.evidence,
+                evidence=_with_line_hash(d.evidence, d.location.path),
                 context_tags=d.context_tags,
                 analyzer_id=d.analyzer_id,
                 blob_sha=d.blob_sha,

@@ -9,6 +9,7 @@ import pytest
 from typer.testing import CliRunner
 
 from rsashift.cli import app
+from rsashift.serialize import SCHEMA_VERSION
 
 FIX = Path(__file__).parent / "fixtures"
 CANARY = "rsashift-canary-7f3a91c2e5d84b06"
@@ -36,7 +37,7 @@ def test_json_and_output_file(tmp_path: Path) -> None:
     dest = tmp_path / "r.json"
     code, out, _ = run("scan", str(FIX / "misuse"), "--format", "json", "--output", str(dest))
     assert code == 0 and out == ""
-    assert json.loads(dest.read_text())["schema_version"] == "1.0.0"
+    assert json.loads(dest.read_text())["schema_version"] == SCHEMA_VERSION
 
 
 def test_quiet_prints_one_line() -> None:

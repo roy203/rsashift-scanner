@@ -226,6 +226,9 @@ class Evidence(_Model):
     rule_id: str
     resolution: dict[str, ParamResolution] = Field(default_factory=dict)
     snippet: str | None = Field(default=None, max_length=160)
+    #: Digest of the normalised evidence line (schema 1.1); keeps fingerprints
+    #: stable when snippets are omitted from the report.
+    line_hash: str | None = None
 
 
 class RawDetection(_Model):
@@ -407,6 +410,8 @@ class Metadata(_Model):
     limits: Limits
     report_hash: str = ""
     notes: tuple[str, ...] = ()
+    #: Set by `rsashift rescore`: the policy the stored findings were made with (schema 1.1).
+    rescored_from: PolicyRef | None = None
 
 
 class ReportBody(_Model):
@@ -416,6 +421,9 @@ class ReportBody(_Model):
     score: ScoreResult
     suppressed_count: int = 0
     limitations: tuple[str, ...] = ()
+    #: Inline ignores found in the scanned code (schema 1.1), kept so findings
+    #: can be re-evaluated by `rsashift rescore` without the source.
+    inline_suppressions: tuple[InlineSuppression, ...] = ()
 
 
 class Report(_Model):

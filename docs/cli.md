@@ -2,10 +2,11 @@
 
 ```
 rsashift scan TARGET [options]
+rsashift rescore REPORT.json [--policy PROFILE|FILE] [--exceptions .rsashift.yml] [-f FORMAT] [-o FILE] [--fail-on GATE]
 rsashift explain POLICY_ID [--policy PROFILE|FILE]
 rsashift version [--json]
 rsashift rules list | show RULE_ID | validate
-rsashift schema export report|rule
+rsashift schema export [--kind report|rule|policy] [-o FILE]
 ```
 
 `TARGET` is a local directory. Remote GitHub URLs are planned (P1) and are not
@@ -28,6 +29,15 @@ accepted yet.
 | `--log-level`, `--log-format` | `warning`, `console` | Structured logs on stderr. File contents are never logged |
 | `--fail-on` | none | Repeatable gates: `severity=high`, `grade=C`, `score=70` |
 | `--cache/--no-cache` | `--no-cache` | Reuse results for unchanged files. The cache lives in the user cache directory, is private to the user (0700) and holds source lines of scanned files |
+
+## `rescore`
+
+Re-evaluates a stored JSON report under another policy without rescanning.
+The inventory and coverage stay unchanged. Findings and the score are
+recomputed, and stored inline ignores (schema 1.1 and later) are re-applied.
+Pass `--exceptions` to apply the current `.rsashift.yml`. The report records
+`metadata.rescored_from` and a note. A report whose `report_hash` does not
+match its body is rejected.
 
 ## Exit codes
 

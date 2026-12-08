@@ -16,13 +16,13 @@ from rsashift.serialize import (
 from tests.test_models import _finding, _report
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-COMMITTED = ROOT / "schemas" / "report-1.0.json"
+COMMITTED = ROOT / "schemas" / "report-1.1.json"
 
 
 def test_committed_schema_matches_generated() -> None:
     generated = json.dumps(report_json_schema(), indent=2, sort_keys=True) + "\n"
     assert COMMITTED.read_text() == generated, (
-        "run: uv run rsashift schema export -o schemas/report-1.0.json"
+        "run: uv run rsashift schema export -o schemas/report-1.1.json"
     )
 
 

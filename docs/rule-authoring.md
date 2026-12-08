@@ -2,7 +2,7 @@
 
 Detection rules live in `src/rsashift/ruleset/rules/<language>/<family>.yml`
 and are validated by `rsashift rules validate`. The schema is exported with
-`rsashift schema export rule`.
+`rsashift schema export --kind rule`.
 
 ```yaml
 - id: RS-PY-HASHLIB-MD5

@@ -130,9 +130,10 @@ def load_report(
         major, minor, _ = _version(data)
         migrated = True
     if migrated:
-        notes.append(
-            f"migrated from schema {sv} to {data['schema_version']}; report_hash recomputed"
-        )
+        # A migrated report is re-finalised as a current-model report.
+        data["schema_version"] = SCHEMA_VERSION
+        minor = CURRENT_MINOR
+        notes.append(f"migrated from schema {sv} to {SCHEMA_VERSION}; report_hash recomputed")
     try:
         if minor > CURRENT_MINOR:
             ignored = _prune_unknown(data)

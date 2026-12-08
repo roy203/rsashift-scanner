@@ -107,6 +107,11 @@ def normalize_line(line: str, path: str) -> str:
     return "".join(out)
 
 
+def line_digest(line_text: str, path: str) -> str:
+    """Digest of the normalised evidence line; stored so fingerprints survive snippet removal."""
+    return _sha(normalize_line(line_text, path))[:32]
+
+
 def finding_fingerprints(
     policy_id: str,
     asset_id: str | None,
@@ -114,8 +119,9 @@ def finding_fingerprints(
     symbol: str | None,
     api: str | None,
     line_text: str,
+    line_hash: str | None = None,
 ) -> dict[str, str]:
-    line = normalize_line(line_text, path)
+    line = line_hash or line_digest(line_text, path)
     tail = f"{symbol or ''}|{api or ''}|{line}"
     head = f"{policy_id}|{asset_id or ''}"
     return {
@@ -141,6 +147,7 @@ def for_occurrences(
             o.symbol,
             o.evidence.api,
             o.evidence.snippet or "",
+            o.evidence.line_hash,
         )
         for k, v in fp.items():
             if k not in best or v < best[k]:

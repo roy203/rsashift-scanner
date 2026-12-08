@@ -18,8 +18,9 @@ from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
 from rsashift.gate import evaluate_gates, parse_fail_on
 from rsashift.log import configure as configure_logging
-from rsashift.models import Limits
+from rsashift.models import Limits, Report
 from rsashift.policy import load_policy, policy_json_schema
+from rsashift.rescore import rescore
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
 from rsashift.serialize import SCHEMA_VERSION, report_json_schema
 
@@ -190,6 +191,49 @@ def scan_cmd(
     color = not no_color and output is None and "NO_COLOR" not in os.environ
     color = color and sys.stdout.isatty()
     text = sdk.render(report, output_format, color=color, quiet=quiet)  # type: ignore[arg-type]
+    if output is None:
+        typer.echo(text, nl=False)
+    else:
+        output.write_text(text, encoding="utf-8")
+    result = evaluate_gates(report, gates)
+    for msg in result.messages:
+        typer.echo(msg, err=True)
+    if result.exit_code:
+        raise typer.Exit(result.exit_code)
+
+
+@app.command("rescore")
+def rescore_cmd(
+    report_path: Annotated[Path, typer.Argument(help="Stored JSON report.")],
+    policy: Annotated[
+        str, typer.Option("--policy", help="Policy profile name or path to a policy file.")
+    ] = "nist-2026",
+    exceptions: Annotated[
+        Path | None,
+        typer.Option("--exceptions", help="Current .rsashift.yml to apply file exceptions."),
+    ] = None,
+    output_format: Annotated[
+        str, typer.Option("--format", "-f", help="Output format: text, json or sarif.")
+    ] = "text",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to FILE.")] = None,
+    fail_on: Annotated[
+        list[str] | None, typer.Option("--fail-on", help="Gates as for scan (repeatable).")
+    ] = None,
+) -> None:
+    """Re-evaluate a stored report under another policy without rescanning."""
+    if output_format not in FORMATS:
+        raise _usage(f"unsupported --format '{output_format}' (available: {', '.join(FORMATS)})")
+    try:
+        gates = parse_fail_on(fail_on or [])
+        stored = Report.load(report_path)
+        exc_bytes = exceptions.read_bytes() if exceptions is not None else None
+        report = rescore(stored, policy, exceptions=exc_bytes)
+    except OSError as exc:
+        raise _usage(f"cannot read input: {exc}") from exc
+    except RSAShiftError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(exc.exit_code) from exc
+    text = sdk.render(report, output_format)  # type: ignore[arg-type]
     if output is None:
         typer.echo(text, nl=False)
     else:

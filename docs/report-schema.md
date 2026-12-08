@@ -1,8 +1,8 @@
 # Report schema
 
 `rsashift scan -f json` produces canonical JSON described by
-[`schemas/report-1.0.json`](../schemas/report-1.0.json). Export the schema with
-`rsashift schema export report`.
+[`schemas/report-1.1.json`](../schemas/report-1.1.json). Export the schema with
+`rsashift schema export --kind report`.
 
 - **`metadata`**: generation time, engine, ruleset and policy versions,
   analyzers, target and revision, input hash, limits, and `report_hash`.

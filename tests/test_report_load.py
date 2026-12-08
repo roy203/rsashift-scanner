@@ -14,13 +14,19 @@ from rsashift.serialize import SCHEMA_VERSION, body_hash, canonical_json
 D = Path(__file__).parent / "fixtures" / "reports"
 
 
-def test_current_major_round_trips() -> None:
-    raw = (D / "v1.0.json").read_text()
+def test_current_minor_round_trips() -> None:
+    raw = (D / "v1.1.json").read_text()
     rep = Report.load(raw)
     assert rep.schema_version == SCHEMA_VERSION and not rep.metadata.notes
     assert json.loads(canonical_json(rep)) == json.loads(raw)
-    assert Report.load(D / "v1.0.json") == rep
+    assert Report.load(D / "v1.1.json") == rep
     assert Report.load(json.loads(raw)) == rep
+
+
+def test_older_minor_loads_with_new_fields_defaulted() -> None:
+    rep = Report.load(D / "v1.0.json")
+    assert rep.schema_version == "1.0.0" and not rep.metadata.notes
+    assert rep.body.inline_suppressions == () and rep.metadata.rescored_from is None
 
 
 def test_prior_major_migrates_with_note() -> None:

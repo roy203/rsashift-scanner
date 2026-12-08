@@ -1,5 +1,5 @@
 RSAShift report
-engine 0.1.0.dev0 · ruleset 2026.12.0 · policy nist-2026 0.1.0 · schema 1.0.0
+engine 0.1.0.dev0 · ruleset 2026.12.0 · policy nist-2026 0.1.0 · schema 1.1.0
 target: <fixtures>/misuse @ worktree:da9c320c47a3cd79
 generated: 2026-12-08T00:00:00Z
 
@@ -25,8 +25,8 @@ Findings (11, 0 suppressed)
     [high] WK-009 TLS 1.0, TLS 1.1 or SSL protocol version — app.py:17  confidence medium
     [medium] WK-005 MD5 or MD4 hash function — app.py:21  confidence medium
   Potential misuse
-    [high] MU-001 ECB block cipher mode — app.py:29  confidence very-high
     [high] MU-001 ECB block cipher mode — app.py:25  confidence very-high
+    [high] MU-001 ECB block cipher mode — app.py:29  confidence very-high
     [high] MU-002 Hard-coded IV or nonce — app.py:33  confidence very-high
     [medium] MU-003 Non-cryptographic random number generator — app.py:37  confidence medium
     [medium] MU-004 PBKDF2 iteration count below current guidance — app.py:41  confidence very-high

@@ -244,6 +244,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
             else ScoreResult(state=ScoreState.NO_ASSETS_DETECTED)
         ),
         limitations=BASE_LIMITATIONS + unapplied_notes(inline),
+        inline_suppressions=tuple(sorted(inline, key=lambda x: (x.path, x.line, x.target_id))),
     )
     report = finalize(Report(schema_version=SCHEMA_VERSION, metadata=meta, body=body))
     log.info(
