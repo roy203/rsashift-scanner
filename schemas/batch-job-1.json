@@ -1,0 +1,65 @@
+{
+  "$id": "https://rsashift.com/schemas/batch-job-1.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "description": "One line of a jobs file (schema ``schemas/batch-job-1.json``).",
+  "properties": {
+    "formats": {
+      "default": [
+        "json"
+      ],
+      "items": {
+        "enum": [
+          "json",
+          "sarif",
+          "text"
+        ],
+        "type": "string"
+      },
+      "title": "Formats",
+      "type": "array"
+    },
+    "id": {
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._-]{0,63}$",
+      "title": "Id",
+      "type": "string"
+    },
+    "limits": {
+      "additionalProperties": {
+        "anyOf": [
+          {
+            "type": "number"
+          },
+          {
+            "type": "integer"
+          }
+        ]
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "policy": {
+      "anyOf": [
+        {
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": "nist-2026",
+      "title": "Policy"
+    },
+    "target": {
+      "minLength": 1,
+      "title": "Target",
+      "type": "string"
+    }
+  },
+  "required": [
+    "id",
+    "target"
+  ],
+  "title": "BatchJob",
+  "type": "object"
+}

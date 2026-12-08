@@ -56,6 +56,15 @@ Each change has a state (`new`, `unchanged`, `updated`, `absent`,
 - `unknown`: the new report used a policy file that is not available. Pass
   `--policy` to attribute policy effects.
 
+## `batch`
+
+`rsashift batch JOBS.ndjson --out DIR [-j N]` runs one scan per job line
+(schema: `rsashift schema export --kind batch-job`). Each job runs in its own
+process with its own limits; a failing or invalid job never stops the others.
+Outputs go to `DIR/<id>/` (reports plus `scan.log`) and `DIR/summary.ndjson`
+has one line per job in input order. Exit code: 0 all ok, 2 any failed or
+invalid job, 4 any partial or cancelled job.
+
 ## Exit codes
 
 | Code | Meaning |

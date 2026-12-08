@@ -12,6 +12,7 @@ import typer
 
 from rsashift import __version__
 from rsashift import api as sdk
+from rsashift.batch import SUMMARY, batch_exit_code, batch_job_json_schema, run_batch
 from rsashift.cache import FsCache
 from rsashift.diff import diff_json, diff_text, with_baseline
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
@@ -79,11 +80,12 @@ def schema_export(
         Path | None, typer.Option("--output", "-o", help="Write to FILE instead of stdout.")
     ] = None,
 ) -> None:
-    """Export a published JSON Schema (report or rule)."""
+    """Export a published JSON Schema (report, rule, policy or batch-job)."""
     schemas = {
         "report": report_json_schema,
         "rule": rule_json_schema,
         "policy": policy_json_schema,
+        "batch-job": batch_job_json_schema,
     }
     if kind not in schemas:
         raise _usage(f"unknown schema kind '{kind}' (available: {', '.join(schemas)})")
@@ -284,6 +286,27 @@ def diff_cmd(
         typer.echo(text, nl=False)
     else:
         output.write_text(text, encoding="utf-8")
+
+
+@app.command("batch")
+def batch_cmd(
+    jobs_file: Annotated[Path, typer.Argument(help="NDJSON file, one job per line.")],
+    out: Annotated[Path, typer.Option("--out", help="Output directory.")],
+    jobs: Annotated[int, typer.Option("--jobs", "-j", min=1, help="Concurrent jobs.")] = 2,
+) -> None:
+    """Run many scans, each in its own process, and write summary.ndjson."""
+    try:
+        text = jobs_file.read_text(encoding="utf-8")
+    except OSError as exc:
+        raise _usage(f"cannot read jobs file: {exc}") from exc
+    lines = run_batch(text, out, jobs=jobs)
+    counts: dict[str, int] = {}
+    for line in lines:
+        counts[line.status] = counts.get(line.status, 0) + 1
+    typer.echo(", ".join(f"{k} {v}" for k, v in sorted(counts.items())) + f" -> {out / SUMMARY}")
+    code = batch_exit_code(lines)
+    if code:
+        raise typer.Exit(code)
 
 
 @app.command("version")
