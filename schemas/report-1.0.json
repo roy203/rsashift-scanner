@@ -1,0 +1,1181 @@
+{
+  "$defs": {
+    "AnalyzerInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "id",
+        "version"
+      ],
+      "title": "AnalyzerInfo",
+      "type": "object"
+    },
+    "AssetType": {
+      "enum": [
+        "algorithm",
+        "protocol",
+        "certificate",
+        "related-crypto-material",
+        "library"
+      ],
+      "title": "AssetType",
+      "type": "string"
+    },
+    "BaselineState": {
+      "enum": [
+        "new",
+        "unchanged",
+        "updated",
+        "absent",
+        "reclassified"
+      ],
+      "title": "BaselineState",
+      "type": "string"
+    },
+    "CapApplied": {
+      "additionalProperties": false,
+      "properties": {
+        "cap": {
+          "title": "Cap",
+          "type": "string"
+        },
+        "policy_id": {
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "policy_id",
+        "cap",
+        "reason"
+      ],
+      "title": "CapApplied",
+      "type": "object"
+    },
+    "CategoryScore": {
+      "additionalProperties": false,
+      "properties": {
+        "applicable": {
+          "title": "Applicable",
+          "type": "boolean"
+        },
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "inputs": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Inputs",
+          "type": "object"
+        },
+        "score": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Score"
+        },
+        "weight": {
+          "title": "Weight",
+          "type": "number"
+        }
+      },
+      "required": [
+        "id",
+        "weight",
+        "applicable"
+      ],
+      "title": "CategoryScore",
+      "type": "object"
+    },
+    "ClassCount": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "default": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "files": {
+          "default": 0,
+          "title": "Files",
+          "type": "integer"
+        }
+      },
+      "title": "ClassCount",
+      "type": "object"
+    },
+    "Confidence": {
+      "enum": [
+        "very-high",
+        "high",
+        "medium",
+        "low"
+      ],
+      "title": "Confidence",
+      "type": "string"
+    },
+    "ConfidenceSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "distribution": {
+          "additionalProperties": {
+            "type": "integer"
+          },
+          "title": "Distribution",
+          "type": "object"
+        },
+        "overall": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Confidence"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "ConfidenceSummary",
+      "type": "object"
+    },
+    "ContextTag": {
+      "enum": [
+        "test",
+        "vendored",
+        "generated",
+        "dependency-only",
+        "docs",
+        "example"
+      ],
+      "title": "ContextTag",
+      "type": "string"
+    },
+    "Coverage": {
+      "additionalProperties": false,
+      "properties": {
+        "analysis_failures": {
+          "default": 0,
+          "title": "Analysis Failures",
+          "type": "integer"
+        },
+        "by_class": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ClassCount"
+          },
+          "title": "By Class",
+          "type": "object"
+        },
+        "bytes_analyzed": {
+          "default": 0,
+          "title": "Bytes Analyzed",
+          "type": "integer"
+        },
+        "files_analyzed": {
+          "default": 0,
+          "title": "Files Analyzed",
+          "type": "integer"
+        },
+        "files_total": {
+          "default": 0,
+          "title": "Files Total",
+          "type": "integer"
+        },
+        "parse_errors": {
+          "default": 0,
+          "title": "Parse Errors",
+          "type": "integer"
+        },
+        "partial": {
+          "default": false,
+          "title": "Partial",
+          "type": "boolean"
+        },
+        "partial_reasons": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Partial Reasons",
+          "type": "array"
+        },
+        "skipped": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/SkipCount"
+          },
+          "title": "Skipped",
+          "type": "array"
+        },
+        "supported_share": {
+          "default": 0.0,
+          "title": "Supported Share",
+          "type": "number"
+        }
+      },
+      "title": "Coverage",
+      "type": "object"
+    },
+    "CryptoAsset": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "title": "Asset Id",
+          "type": "string"
+        },
+        "asset_type": {
+          "$ref": "#/$defs/AssetType"
+        },
+        "classical_level": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Classical Level"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "functions": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CryptoFunction"
+          },
+          "title": "Functions",
+          "type": "array"
+        },
+        "library": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Library"
+        },
+        "occurrences": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Occurrence"
+          },
+          "title": "Occurrences",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "title": "Params",
+          "type": "object"
+        },
+        "primitive": {
+          "$ref": "#/$defs/Primitive"
+        },
+        "quantum_exposure": {
+          "$ref": "#/$defs/QuantumExposure",
+          "default": "unknown"
+        }
+      },
+      "required": [
+        "asset_id",
+        "asset_type",
+        "primitive",
+        "confidence"
+      ],
+      "title": "CryptoAsset",
+      "type": "object"
+    },
+    "CryptoFunction": {
+      "enum": [
+        "encrypt",
+        "decrypt",
+        "sign",
+        "verify",
+        "key-establishment",
+        "keygen",
+        "hash",
+        "mac",
+        "kdf",
+        "password-hash",
+        "random",
+        "unknown"
+      ],
+      "title": "CryptoFunction",
+      "type": "string"
+    },
+    "Evidence": {
+      "additionalProperties": false,
+      "properties": {
+        "api": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Api"
+        },
+        "kind": {
+          "$ref": "#/$defs/EvidenceKind"
+        },
+        "resolution": {
+          "additionalProperties": {
+            "$ref": "#/$defs/ParamResolution"
+          },
+          "title": "Resolution",
+          "type": "object"
+        },
+        "rule_id": {
+          "title": "Rule Id",
+          "type": "string"
+        },
+        "snippet": {
+          "anyOf": [
+            {
+              "maxLength": 160,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Snippet"
+        }
+      },
+      "required": [
+        "kind",
+        "rule_id"
+      ],
+      "title": "Evidence",
+      "type": "object"
+    },
+    "EvidenceKind": {
+      "enum": [
+        "resolved-call+literal-args",
+        "cert-metadata",
+        "resolved-call+constant-args",
+        "config-directive",
+        "wrapper-call",
+        "resolved-call+unresolved-args",
+        "declared-dependency",
+        "string-literal",
+        "comment-or-doc"
+      ],
+      "title": "EvidenceKind",
+      "type": "string"
+    },
+    "Finding": {
+      "additionalProperties": false,
+      "properties": {
+        "asset_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Asset Id"
+        },
+        "baseline_state": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/BaselineState"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "category": {
+          "title": "Category",
+          "type": "string"
+        },
+        "class": {
+          "$ref": "#/$defs/FindingClass"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Confidence"
+        },
+        "context_tags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ContextTag"
+          },
+          "title": "Context Tags",
+          "type": "array"
+        },
+        "cwe": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Cwe",
+          "type": "array"
+        },
+        "dates": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FindingDates"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "finding_id": {
+          "title": "Finding Id",
+          "type": "string"
+        },
+        "fingerprints": {
+          "additionalProperties": {
+            "type": "string"
+          },
+          "title": "Fingerprints",
+          "type": "object"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "locations": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Location"
+          },
+          "title": "Locations",
+          "type": "array"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        },
+        "policy_id": {
+          "title": "Policy Id",
+          "type": "string"
+        },
+        "rationale": {
+          "default": "",
+          "title": "Rationale",
+          "type": "string"
+        },
+        "remediation": {
+          "default": "",
+          "title": "Remediation",
+          "type": "string"
+        },
+        "rule_ids": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Rule Ids",
+          "type": "array"
+        },
+        "severity": {
+          "$ref": "#/$defs/Severity"
+        },
+        "standards": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Standards",
+          "type": "array"
+        },
+        "suppression": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Suppression"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "finding_id",
+        "policy_id",
+        "class",
+        "severity",
+        "confidence",
+        "category",
+        "title",
+        "message"
+      ],
+      "title": "Finding",
+      "type": "object"
+    },
+    "FindingClass": {
+      "enum": [
+        "weakness",
+        "potential-misuse",
+        "pq-migration",
+        "informational",
+        "insufficient-evidence"
+      ],
+      "title": "FindingClass",
+      "type": "string"
+    },
+    "FindingDates": {
+      "additionalProperties": false,
+      "properties": {
+        "deprecated_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Deprecated After"
+        },
+        "disallowed_after": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Disallowed After"
+        }
+      },
+      "title": "FindingDates",
+      "type": "object"
+    },
+    "Limits": {
+      "additionalProperties": false,
+      "properties": {
+        "max_depth": {
+          "default": 64,
+          "minimum": 1,
+          "title": "Max Depth",
+          "type": "integer"
+        },
+        "max_file_bytes": {
+          "default": 1048576,
+          "minimum": 1,
+          "title": "Max File Bytes",
+          "type": "integer"
+        },
+        "max_files": {
+          "default": 200000,
+          "minimum": 1,
+          "title": "Max Files",
+          "type": "integer"
+        },
+        "max_total_bytes": {
+          "default": 2147483648,
+          "minimum": 1,
+          "title": "Max Total Bytes",
+          "type": "integer"
+        },
+        "per_file_seconds": {
+          "default": 10,
+          "exclusiveMinimum": 0,
+          "title": "Per File Seconds",
+          "type": "number"
+        },
+        "wall_clock_seconds": {
+          "default": 900,
+          "exclusiveMinimum": 0,
+          "title": "Wall Clock Seconds",
+          "type": "number"
+        }
+      },
+      "title": "Limits",
+      "type": "object"
+    },
+    "Location": {
+      "additionalProperties": false,
+      "properties": {
+        "column": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Column",
+          "type": "integer"
+        },
+        "end_column": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Column"
+        },
+        "end_line": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "End Line"
+        },
+        "line": {
+          "minimum": 1,
+          "title": "Line",
+          "type": "integer"
+        },
+        "path": {
+          "title": "Path",
+          "type": "string"
+        }
+      },
+      "required": [
+        "path",
+        "line"
+      ],
+      "title": "Location",
+      "type": "object"
+    },
+    "Metadata": {
+      "additionalProperties": false,
+      "properties": {
+        "analyzers": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/AnalyzerInfo"
+          },
+          "title": "Analyzers",
+          "type": "array"
+        },
+        "engine_version": {
+          "title": "Engine Version",
+          "type": "string"
+        },
+        "fingerprint_algo_version": {
+          "title": "Fingerprint Algo Version",
+          "type": "integer"
+        },
+        "generated_at": {
+          "title": "Generated At",
+          "type": "string"
+        },
+        "input_hash": {
+          "title": "Input Hash",
+          "type": "string"
+        },
+        "limits": {
+          "$ref": "#/$defs/Limits"
+        },
+        "notes": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "policy": {
+          "$ref": "#/$defs/PolicyRef"
+        },
+        "report_hash": {
+          "default": "",
+          "title": "Report Hash",
+          "type": "string"
+        },
+        "ruleset_version": {
+          "title": "Ruleset Version",
+          "type": "string"
+        },
+        "target": {
+          "$ref": "#/$defs/Target"
+        }
+      },
+      "required": [
+        "generated_at",
+        "engine_version",
+        "ruleset_version",
+        "policy",
+        "fingerprint_algo_version",
+        "target",
+        "input_hash",
+        "limits"
+      ],
+      "title": "Metadata",
+      "type": "object"
+    },
+    "Occurrence": {
+      "additionalProperties": false,
+      "properties": {
+        "analyzer_id": {
+          "title": "Analyzer Id",
+          "type": "string"
+        },
+        "blob_sha": {
+          "title": "Blob Sha",
+          "type": "string"
+        },
+        "context_tags": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ContextTag"
+          },
+          "title": "Context Tags",
+          "type": "array"
+        },
+        "evidence": {
+          "$ref": "#/$defs/Evidence"
+        },
+        "location": {
+          "$ref": "#/$defs/Location"
+        },
+        "symbol": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Symbol"
+        }
+      },
+      "required": [
+        "location",
+        "evidence",
+        "analyzer_id",
+        "blob_sha"
+      ],
+      "title": "Occurrence",
+      "type": "object"
+    },
+    "ParamResolution": {
+      "enum": [
+        "literal",
+        "constant",
+        "unresolved"
+      ],
+      "title": "ParamResolution",
+      "type": "string"
+    },
+    "PolicyRef": {
+      "additionalProperties": false,
+      "properties": {
+        "profile": {
+          "title": "Profile",
+          "type": "string"
+        },
+        "version": {
+          "title": "Version",
+          "type": "string"
+        }
+      },
+      "required": [
+        "profile",
+        "version"
+      ],
+      "title": "PolicyRef",
+      "type": "object"
+    },
+    "Primitive": {
+      "enum": [
+        "RSA",
+        "EC",
+        "DH",
+        "DSA",
+        "EdDSA",
+        "ML-KEM",
+        "ML-DSA",
+        "SLH-DSA",
+        "Hybrid-KEM",
+        "AES",
+        "ChaCha20",
+        "3DES",
+        "DES",
+        "RC4",
+        "Blowfish",
+        "SHA-1",
+        "SHA-2",
+        "SHA-3",
+        "MD5",
+        "MD4",
+        "BLAKE2",
+        "HMAC",
+        "PBKDF2",
+        "bcrypt",
+        "scrypt",
+        "Argon2",
+        "HKDF",
+        "CSPRNG",
+        "PRNG",
+        "TLS",
+        "SSH",
+        "X509",
+        "JWT",
+        "unknown"
+      ],
+      "title": "Primitive",
+      "type": "string"
+    },
+    "QuantumExposure": {
+      "enum": [
+        "vulnerable",
+        "resistant",
+        "hybrid",
+        "not-applicable",
+        "unknown"
+      ],
+      "title": "QuantumExposure",
+      "type": "string"
+    },
+    "ReportBody": {
+      "additionalProperties": false,
+      "properties": {
+        "coverage": {
+          "$ref": "#/$defs/Coverage"
+        },
+        "findings": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/Finding"
+          },
+          "title": "Findings",
+          "type": "array"
+        },
+        "inventory": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CryptoAsset"
+          },
+          "title": "Inventory",
+          "type": "array"
+        },
+        "limitations": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Limitations",
+          "type": "array"
+        },
+        "score": {
+          "$ref": "#/$defs/ScoreResult"
+        },
+        "suppressed_count": {
+          "default": 0,
+          "title": "Suppressed Count",
+          "type": "integer"
+        }
+      },
+      "required": [
+        "coverage",
+        "score"
+      ],
+      "title": "ReportBody",
+      "type": "object"
+    },
+    "ScoreResult": {
+      "additionalProperties": false,
+      "properties": {
+        "caps_applied": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CapApplied"
+          },
+          "title": "Caps Applied",
+          "type": "array"
+        },
+        "categories": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CategoryScore"
+          },
+          "title": "Categories",
+          "type": "array"
+        },
+        "composite": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Composite"
+        },
+        "confidence": {
+          "$ref": "#/$defs/ConfidenceSummary"
+        },
+        "explanation": {
+          "default": [],
+          "items": {
+            "type": "string"
+          },
+          "title": "Explanation",
+          "type": "array"
+        },
+        "grade": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Grade"
+        },
+        "state": {
+          "$ref": "#/$defs/ScoreState"
+        },
+        "would_cap": {
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/CapApplied"
+          },
+          "title": "Would Cap",
+          "type": "array"
+        }
+      },
+      "required": [
+        "state"
+      ],
+      "title": "ScoreResult",
+      "type": "object"
+    },
+    "ScoreState": {
+      "enum": [
+        "graded",
+        "insufficient-coverage",
+        "no-assets-detected"
+      ],
+      "title": "ScoreState",
+      "type": "string"
+    },
+    "Severity": {
+      "enum": [
+        "critical",
+        "high",
+        "medium",
+        "low",
+        "info"
+      ],
+      "title": "Severity",
+      "type": "string"
+    },
+    "SkipCount": {
+      "additionalProperties": false,
+      "properties": {
+        "bytes": {
+          "default": 0,
+          "title": "Bytes",
+          "type": "integer"
+        },
+        "files": {
+          "default": 0,
+          "title": "Files",
+          "type": "integer"
+        },
+        "reason": {
+          "title": "Reason",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reason"
+      ],
+      "title": "SkipCount",
+      "type": "object"
+    },
+    "Suppression": {
+      "additionalProperties": false,
+      "properties": {
+        "expires": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Expires"
+        },
+        "justification": {
+          "title": "Justification",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "inline",
+            "file",
+            "baseline"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "accepted",
+            "expired"
+          ],
+          "title": "Status",
+          "type": "string"
+        }
+      },
+      "required": [
+        "kind",
+        "justification",
+        "status"
+      ],
+      "title": "Suppression",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "kind": {
+          "enum": [
+            "local",
+            "github"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "path_or_url": {
+          "title": "Path Or Url",
+          "type": "string"
+        },
+        "revision": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Revision"
+        }
+      },
+      "required": [
+        "kind",
+        "path_or_url"
+      ],
+      "title": "Target",
+      "type": "object"
+    }
+  },
+  "$id": "https://rsashift.com/schemas/report-1.0.json",
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "additionalProperties": false,
+  "properties": {
+    "body": {
+      "$ref": "#/$defs/ReportBody"
+    },
+    "metadata": {
+      "$ref": "#/$defs/Metadata"
+    },
+    "schema_version": {
+      "title": "Schema Version",
+      "type": "string"
+    }
+  },
+  "required": [
+    "schema_version",
+    "metadata",
+    "body"
+  ],
+  "title": "RSAShift Scanner report",
+  "type": "object"
+}
