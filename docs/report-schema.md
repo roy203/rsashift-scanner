@@ -29,3 +29,18 @@ Changing the body after the scan changes the hash.
 SARIF output follows OASIS SARIF 2.1.0. It contains one run, rules from policy
 entries, `security-severity` properties and fingerprints. Snippets are left out
 unless `--snippets` is given, and results are capped at 5,000.
+
+## Loading stored reports
+
+`Report.load(path_or_json)` reads a stored JSON report:
+
+- **Same major, same or older minor**: loaded strictly. Unknown fields are an
+  error.
+- **Newer minor** (e.g. 1.3 read by a 1.0 scanner): fields unknown to this
+  version are ignored and listed in `metadata.notes`.
+- **Previous major**: migrated step by step through registered shims, noted in
+  `metadata.notes`, and given a recomputed `report_hash`.
+- **Newer or unsupported major**: rejected with a clear error.
+
+The stored `report_hash` is checked against the stored body before any change;
+pass `verify_hash=False` to load a report you know was edited.

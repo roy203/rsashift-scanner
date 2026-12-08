@@ -6,8 +6,10 @@ that model instances are hashable-friendly and cannot be mutated in place.
 
 from __future__ import annotations
 
+from collections.abc import Mapping
 from enum import StrEnum
-from typing import Literal
+from pathlib import Path
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -420,6 +422,18 @@ class Report(_Model):
     schema_version: str
     metadata: Metadata
     body: ReportBody
+
+    @classmethod
+    def load(
+        cls, source: str | bytes | Path | Mapping[str, Any], *, verify_hash: bool = True
+    ) -> Report:
+        """Load a stored JSON report (current major, newer minor or previous major).
+
+        See ``rsashift.report_io`` for the compatibility rules.
+        """
+        from rsashift.report_io import load_report
+
+        return load_report(source, verify_hash=verify_hash)
 
 
 RawDetection.model_rebuild()

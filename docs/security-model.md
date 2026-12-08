@@ -7,7 +7,7 @@ unless noted).
 
 | Threat | Control | Test |
 |---|---|---|
-| T1 code execution (hooks, filters, `setup.py`, `conftest.py`) | Never spawns processes or imports target files. `.git/HEAD` is read as text. Manifests are parsed as data | `test_T1_*` with a Python audit hook |
+| T1 code execution (hooks, filters, `setup.py`, `conftest.py`) | Never spawns processes or imports target files. `.git/HEAD` is read as text. Manifests are parsed as data | `test_T1_*`: Python audit hook, worker-launch recorder (only analyzer workers), marker files that a payload would create in any process |
 | T2 escaping links | Symlinks are never followed and are recorded as skipped | `test_T2_*` |
 | T3 resource exhaustion | File, byte, depth and time limits; partial report with exit 4 | `test_T3_*` |
 | T4 parser DoS | Worker processes with per-file timeouts; iterative traversal; regex lint | `test_T4_*`, `tests/test_lints.py`, `fuzz/` |

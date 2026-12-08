@@ -1,0 +1,1026 @@
+{
+ "body": {
+  "coverage": {
+   "analysis_failures": 0,
+   "by_class": {
+    "source:python": {
+     "bytes": 827,
+     "files": 1
+    }
+   },
+   "bytes_analyzed": 827,
+   "files_analyzed": 1,
+   "files_total": 1,
+   "parse_errors": 0,
+   "partial": false,
+   "partial_reasons": [],
+   "skipped": [],
+   "supported_share": 1.0
+  },
+  "findings": [
+   {
+    "asset_id": "ac4abe3957be4848",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "weakness",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-327"
+    ],
+    "dates": null,
+    "finding_id": "8e1c960596e5a9bc9a3e9e89cfc3f407",
+    "fingerprints": {
+     "rsashift/v1": "8e1c960596e5a9bc9a3e9e89cfc3f407",
+     "rsashift/v1-pathless": "03fd1c292a0d6fbeec88dbb4d12781b3"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 46,
+      "end_line": 25,
+      "line": 25,
+      "path": "app.py"
+     }
+    ],
+    "message": "Single DES uses a 56-bit key that can be exhausted quickly; it is broken.",
+    "policy_id": "WK-006",
+    "rationale": "FIPS 46-3 was withdrawn in 2005 and DES is not an approved block cipher.",
+    "remediation": "Use AES-256 in an authenticated mode such as GCM.",
+    "rule_ids": [
+     "RS-PY-PYCRYPTODOME-DES"
+    ],
+    "severity": "critical",
+    "standards": [
+     "NIST SP 800-131A Rev. 2, Section 2",
+     "FIPS 46-3 (withdrawn 2005)"
+    ],
+    "suppression": null,
+    "title": "Single DES cipher"
+   },
+   {
+    "asset_id": "b6b7b127a1f70eba",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "weakness",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-326"
+    ],
+    "dates": null,
+    "finding_id": "0395e450e606abde6e12bdb9c89c476d",
+    "fingerprints": {
+     "rsashift/v1": "0395e450e606abde6e12bdb9c89c476d",
+     "rsashift/v1-pathless": "fd84e0e52144216f1eafbf811063684c"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 49,
+      "end_line": 13,
+      "line": 13,
+      "path": "app.py"
+     }
+    ],
+    "message": "RSA keys shorter than 2048 bits provide less than 112 bits of security and are disallowed for signature generation and key establishment.",
+    "policy_id": "WK-001",
+    "rationale": "NIST SP 800-131A Rev. 2 disallows RSA moduli below 2048 bits; SP 800-57 Part 1 Rev. 5 rates RSA-1024 at 80 bits of security.",
+    "remediation": "Generate RSA keys of at least 3072 bits (2048 minimum), and plan migration to ML-KEM / ML-DSA.",
+    "rule_ids": [
+     "RS-PY-CRYPTOGRAPHY-RSA-KEYGEN"
+    ],
+    "severity": "high",
+    "standards": [
+     "NIST SP 800-131A Rev. 2, Section 3 and Section 5",
+     "NIST SP 800-57 Part 1 Rev. 5, Table 2"
+    ],
+    "suppression": null,
+    "title": "RSA key between 1024 and 2047 bits"
+   },
+   {
+    "asset_id": "fa9abc8f8950e27a",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "weakness",
+    "confidence": "medium",
+    "context_tags": [],
+    "cwe": [
+     "CWE-327"
+    ],
+    "dates": null,
+    "finding_id": "5119e16fdb581367baedcf9c8cab6342",
+    "fingerprints": {
+     "rsashift/v1": "5119e16fdb581367baedcf9c8cab6342",
+     "rsashift/v1-pathless": "4af08b27f3f212084bd64a386bd602d0"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 27,
+      "end_column": 45,
+      "end_line": 17,
+      "line": 17,
+      "path": "app.py"
+     }
+    ],
+    "message": "TLS 1.0, TLS 1.1 and all SSL versions are deprecated and lack modern cipher suites.",
+    "policy_id": "WK-009",
+    "rationale": "RFC 8996 formally deprecates TLS 1.0 and 1.1; NIST SP 800-52 Rev. 2 requires TLS 1.2 or later.",
+    "remediation": "Require TLS 1.2 as the minimum and prefer TLS 1.3.",
+    "rule_ids": [
+     "RS-PY-SSL-LEGACY-PROTOCOL"
+    ],
+    "severity": "high",
+    "standards": [
+     "RFC 8996, Section 1",
+     "NIST SP 800-52 Rev. 2, Section 3.1"
+    ],
+    "suppression": null,
+    "title": "TLS 1.0, TLS 1.1 or SSL protocol version"
+   },
+   {
+    "asset_id": "177e4a52f0420268",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "weakness",
+    "confidence": "medium",
+    "context_tags": [],
+    "cwe": [
+     "CWE-328"
+    ],
+    "dates": null,
+    "finding_id": "16d8ec274279195e9218a0cf5928ae15",
+    "fingerprints": {
+     "rsashift/v1": "16d8ec274279195e9218a0cf5928ae15",
+     "rsashift/v1-pathless": "5a3e507dff716c83c7a5d35b8f7decda"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 29,
+      "end_line": 21,
+      "line": 21,
+      "path": "app.py"
+     }
+    ],
+    "message": "MD5 and MD4 are broken for collision resistance and must not be used where security depends on the hash.",
+    "policy_id": "WK-005",
+    "rationale": "Practical MD5 collisions have been known since 2004; RFC 6151 and RFC 6150 retire MD5 and MD4 for security uses.",
+    "remediation": "Use SHA-256 or SHA-3. For non-security checksums, document the intent or use a non-cryptographic checksum.",
+    "rule_ids": [
+     "RS-PY-HASHLIB-MD5"
+    ],
+    "severity": "medium",
+    "standards": [
+     "RFC 6151, Section 2",
+     "RFC 6150, Section 1",
+     "NIST SP 800-131A Rev. 2, Section 9"
+    ],
+    "suppression": null,
+    "title": "MD5 or MD4 hash function"
+   },
+   {
+    "asset_id": "ac4abe3957be4848",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "potential-misuse",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-327"
+    ],
+    "dates": null,
+    "finding_id": "aa72ae5a9fa9ce3c7464cbdf1742cd3c",
+    "fingerprints": {
+     "rsashift/v1": "aa72ae5a9fa9ce3c7464cbdf1742cd3c",
+     "rsashift/v1-pathless": "f7defff0ce190504eed7d2a6342680d6"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 46,
+      "end_line": 25,
+      "line": 25,
+      "path": "app.py"
+     }
+    ],
+    "message": "ECB encrypts identical blocks to identical ciphertext and reveals patterns in the data.",
+    "policy_id": "MU-001",
+    "rationale": "NIST SP 800-38A defines ECB but it provides no semantic security for messages longer than one block.",
+    "remediation": "Use an authenticated mode such as GCM, with a unique nonce per message.",
+    "rule_ids": [
+     "RS-PY-PYCRYPTODOME-DES"
+    ],
+    "severity": "high",
+    "standards": [
+     "NIST SP 800-38A, Section 6.1"
+    ],
+    "suppression": null,
+    "title": "ECB block cipher mode"
+   },
+   {
+    "asset_id": "6148396ab68ac42d",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "potential-misuse",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-327"
+    ],
+    "dates": null,
+    "finding_id": "580ea9405b61eb771f6b8ff40ea48d4c",
+    "fingerprints": {
+     "rsashift/v1": "580ea9405b61eb771f6b8ff40ea48d4c",
+     "rsashift/v1-pathless": "c66d53c828034874fb210825e26f6304"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 38,
+      "end_line": 29,
+      "line": 29,
+      "path": "app.py"
+     }
+    ],
+    "message": "ECB encrypts identical blocks to identical ciphertext and reveals patterns in the data.",
+    "policy_id": "MU-001",
+    "rationale": "NIST SP 800-38A defines ECB but it provides no semantic security for messages longer than one block.",
+    "remediation": "Use an authenticated mode such as GCM, with a unique nonce per message.",
+    "rule_ids": [
+     "RS-PY-PYCRYPTODOME-AES"
+    ],
+    "severity": "high",
+    "standards": [
+     "NIST SP 800-38A, Section 6.1"
+    ],
+    "suppression": null,
+    "title": "ECB block cipher mode"
+   },
+   {
+    "asset_id": "f58cccb0e891a2ce",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "potential-misuse",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-329"
+    ],
+    "dates": null,
+    "finding_id": "15bafd9cdc32fde66c3b6b95c6d956d0",
+    "fingerprints": {
+     "rsashift/v1": "15bafd9cdc32fde66c3b6b95c6d956d0",
+     "rsashift/v1-pathless": "270d7b3102c1ae022911961fde676f7b"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 35,
+      "end_line": 33,
+      "line": 33,
+      "path": "app.py"
+     }
+    ],
+    "message": "The IV or nonce is a constant in the source, so it is reused across messages.",
+    "policy_id": "MU-002",
+    "rationale": "CBC requires unpredictable IVs and GCM/CTR require unique nonces; reuse can reveal plaintext or allow forgery.",
+    "remediation": "Generate a fresh random IV or nonce per message (for example os.urandom) and store it with the ciphertext.",
+    "rule_ids": [
+     "RS-PY-CRYPTOGRAPHY-MODE-IV"
+    ],
+    "severity": "high",
+    "standards": [
+     "NIST SP 800-38A, Appendix C",
+     "NIST SP 800-38D, Section 8"
+    ],
+    "suppression": null,
+    "title": "Hard-coded IV or nonce"
+   },
+   {
+    "asset_id": "15402b0bc5411d16",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "potential-misuse",
+    "confidence": "medium",
+    "context_tags": [],
+    "cwe": [
+     "CWE-338"
+    ],
+    "dates": null,
+    "finding_id": "8271e8b002a5b8db30f98413b7658847",
+    "fingerprints": {
+     "rsashift/v1": "8271e8b002a5b8db30f98413b7658847",
+     "rsashift/v1-pathless": "dafe91cfee02033aa4a8629fd4ab49da"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 35,
+      "end_line": 37,
+      "line": 37,
+      "path": "app.py"
+     }
+    ],
+    "message": "The random module is predictable and must not generate keys, tokens, nonces or passwords.",
+    "policy_id": "MU-003",
+    "rationale": "Python's random module uses the Mersenne Twister, whose state can be reconstructed from its outputs. Whether this use is security-relevant cannot be decided statically.",
+    "remediation": "Use the secrets module or os.urandom for any security-relevant value.",
+    "rule_ids": [
+     "RS-PY-RANDOM-PRNG"
+    ],
+    "severity": "medium",
+    "standards": [
+     "CWE-338",
+     "NIST SP 800-90A Rev. 1, Section 8"
+    ],
+    "suppression": null,
+    "title": "Non-cryptographic random number generator"
+   },
+   {
+    "asset_id": "ee42ad7c376e5150",
+    "baseline_state": null,
+    "category": "classical-security",
+    "class": "potential-misuse",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [
+     "CWE-916"
+    ],
+    "dates": null,
+    "finding_id": "2484e67b2e2493074aeeb0832eff5d44",
+    "fingerprints": {
+     "rsashift/v1": "2484e67b2e2493074aeeb0832eff5d44",
+     "rsashift/v1-pathless": "aedd254fec7a12de9c21e2d1ab905d0d"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 57,
+      "end_line": 41,
+      "line": 41,
+      "path": "app.py"
+     }
+    ],
+    "message": "The PBKDF2 iteration count is below the OWASP minimum of 600,000 for PBKDF2-HMAC-SHA256 password storage.",
+    "policy_id": "MU-004",
+    "rationale": "Low iteration counts make offline password guessing cheaper. NIST SP 800-132 sets 1,000 as an absolute floor; OWASP's current guidance is 600,000.",
+    "remediation": "Raise the iteration count to at least 600,000, or use Argon2id or scrypt for password storage.",
+    "rule_ids": [
+     "RS-PY-HASHLIB-PBKDF2"
+    ],
+    "severity": "medium",
+    "standards": [
+     "OWASP Password Storage Cheat Sheet (2023), PBKDF2",
+     "NIST SP 800-132, Section 5.2"
+    ],
+    "suppression": null,
+    "title": "PBKDF2 iteration count below current guidance"
+   },
+   {
+    "asset_id": "b6b7b127a1f70eba",
+    "baseline_state": null,
+    "category": "pq-readiness",
+    "class": "pq-migration",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [],
+    "dates": {
+     "deprecated_after": "2030-12-31",
+     "disallowed_after": "2035-12-31"
+    },
+    "finding_id": "b76e709dc29f145d21b6530704093113",
+    "fingerprints": {
+     "rsashift/v1": "b76e709dc29f145d21b6530704093113",
+     "rsashift/v1-pathless": "b1709affc8b8a00c264a1845f05f71a1"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 49,
+      "end_line": 13,
+      "line": 13,
+      "path": "app.py"
+     }
+    ],
+    "message": "This public-key algorithm would be breakable by a future cryptographically relevant quantum computer; whether it is used for key establishment or signatures could not be determined. Its classical strength is assessed separately.",
+    "policy_id": "PQ-004",
+    "rationale": "Key generation or an unresolved call shows the algorithm is present without revealing how the key is used.",
+    "remediation": "Identify how the key is used, then follow PQ-001 (key establishment) or PQ-002 (signatures).",
+    "rule_ids": [
+     "RS-PY-CRYPTOGRAPHY-RSA-KEYGEN"
+    ],
+    "severity": "medium",
+    "standards": [
+     "NIST IR 8547 (initial public draft, Nov. 2024), Section 4"
+    ],
+    "suppression": null,
+    "title": "Quantum-vulnerable public-key algorithm, use not determined"
+   },
+   {
+    "asset_id": "fd108f6e8b32bb43",
+    "baseline_state": null,
+    "category": "pq-readiness",
+    "class": "pq-migration",
+    "confidence": "very-high",
+    "context_tags": [],
+    "cwe": [],
+    "dates": {
+     "deprecated_after": "2030-12-31",
+     "disallowed_after": "2035-12-31"
+    },
+    "finding_id": "dcf406e4159dbd84d62eb9269e4c8e07",
+    "fingerprints": {
+     "rsashift/v1": "dcf406e4159dbd84d62eb9269e4c8e07",
+     "rsashift/v1-pathless": "bad0e2858b365301863a9e8a48c4059c"
+    },
+    "limitations": [],
+    "locations": [
+     {
+      "column": 12,
+      "end_column": 49,
+      "end_line": 45,
+      "line": 45,
+      "path": "app.py"
+     }
+    ],
+    "message": "This public-key algorithm would be breakable by a future cryptographically relevant quantum computer; whether it is used for key establishment or signatures could not be determined. Its classical strength is assessed separately.",
+    "policy_id": "PQ-004",
+    "rationale": "Key generation or an unresolved call shows the algorithm is present without revealing how the key is used.",
+    "remediation": "Identify how the key is used, then follow PQ-001 (key establishment) or PQ-002 (signatures).",
+    "rule_ids": [
+     "RS-PY-CRYPTOGRAPHY-RSA-KEYGEN"
+    ],
+    "severity": "medium",
+    "standards": [
+     "NIST IR 8547 (initial public draft, Nov. 2024), Section 4"
+    ],
+    "suppression": null,
+    "title": "Quantum-vulnerable public-key algorithm, use not determined"
+   }
+  ],
+  "inventory": [
+   {
+    "asset_id": "15402b0bc5411d16",
+    "asset_type": "algorithm",
+    "classical_level": null,
+    "confidence": "medium",
+    "functions": [
+     "random"
+    ],
+    "library": "python-stdlib",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "random.getrandbits",
+       "kind": "resolved-call+unresolved-args",
+       "resolution": {},
+       "rule_id": "RS-PY-RANDOM-PRNG",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 35,
+       "end_line": 37,
+       "line": 37,
+       "path": "app.py"
+      },
+      "symbol": "token"
+     }
+    ],
+    "params": {},
+    "primitive": "PRNG",
+    "quantum_exposure": "not-applicable"
+   },
+   {
+    "asset_id": "177e4a52f0420268",
+    "asset_type": "algorithm",
+    "classical_level": 0,
+    "confidence": "medium",
+    "functions": [
+     "hash"
+    ],
+    "library": "python-stdlib",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "hashlib.md5",
+       "kind": "resolved-call+unresolved-args",
+       "resolution": {},
+       "rule_id": "RS-PY-HASHLIB-MD5",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 29,
+       "end_line": 21,
+       "line": 21,
+       "path": "app.py"
+      },
+      "symbol": "checksum"
+     }
+    ],
+    "params": {},
+    "primitive": "MD5",
+    "quantum_exposure": "not-applicable"
+   },
+   {
+    "asset_id": "27527ca0f3913d36",
+    "asset_type": "protocol",
+    "classical_level": null,
+    "confidence": "medium",
+    "functions": [
+     "key-establishment"
+    ],
+    "library": "python-stdlib",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "ssl.SSLContext",
+       "kind": "resolved-call+unresolved-args",
+       "resolution": {},
+       "rule_id": "RS-PY-SSL-CONTEXT",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 46,
+       "end_line": 17,
+       "line": 17,
+       "path": "app.py"
+      },
+      "symbol": "legacy_tls"
+     }
+    ],
+    "params": {},
+    "primitive": "TLS",
+    "quantum_exposure": "unknown"
+   },
+   {
+    "asset_id": "6148396ab68ac42d",
+    "asset_type": "algorithm",
+    "classical_level": null,
+    "confidence": "very-high",
+    "functions": [
+     "encrypt",
+     "decrypt"
+    ],
+    "library": "pycryptodome",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "Crypto.Cipher.AES.new",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "mode": "literal"
+       },
+       "rule_id": "RS-PY-PYCRYPTODOME-AES",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 38,
+       "end_line": 29,
+       "line": 29,
+       "path": "app.py"
+      },
+      "symbol": "ecb"
+     }
+    ],
+    "params": {
+     "mode": "ECB"
+    },
+    "primitive": "AES",
+    "quantum_exposure": "not-applicable"
+   },
+   {
+    "asset_id": "ac4abe3957be4848",
+    "asset_type": "algorithm",
+    "classical_level": 0,
+    "confidence": "very-high",
+    "functions": [
+     "encrypt",
+     "decrypt"
+    ],
+    "library": "pycryptodome",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "Crypto.Cipher.DES.new",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "mode": "literal"
+       },
+       "rule_id": "RS-PY-PYCRYPTODOME-DES",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 46,
+       "end_line": 25,
+       "line": 25,
+       "path": "app.py"
+      },
+      "symbol": "old_cipher"
+     }
+    ],
+    "params": {
+     "mode": "ECB"
+    },
+    "primitive": "DES",
+    "quantum_exposure": "not-applicable"
+   },
+   {
+    "asset_id": "b6b7b127a1f70eba",
+    "asset_type": "algorithm",
+    "classical_level": 80,
+    "confidence": "very-high",
+    "functions": [
+     "keygen"
+    ],
+    "library": "cryptography",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "key_size": "literal",
+        "public_exponent": "literal"
+       },
+       "rule_id": "RS-PY-CRYPTOGRAPHY-RSA-KEYGEN",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 49,
+       "end_line": 13,
+       "line": 13,
+       "path": "app.py"
+      },
+      "symbol": "weak_key"
+     }
+    ],
+    "params": {
+     "key_size": 1024,
+     "public_exponent": 65537
+    },
+    "primitive": "RSA",
+    "quantum_exposure": "vulnerable"
+   },
+   {
+    "asset_id": "ee42ad7c376e5150",
+    "asset_type": "algorithm",
+    "classical_level": null,
+    "confidence": "very-high",
+    "functions": [
+     "kdf",
+     "password-hash"
+    ],
+    "library": "python-stdlib",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "hashlib.pbkdf2_hmac",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "hash": "literal",
+        "iterations": "literal"
+       },
+       "rule_id": "RS-PY-HASHLIB-PBKDF2",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 57,
+       "end_line": 41,
+       "line": 41,
+       "path": "app.py"
+      },
+      "symbol": "password_hash"
+     }
+    ],
+    "params": {
+     "hash": "SHA-256",
+     "iterations": 1000
+    },
+    "primitive": "PBKDF2",
+    "quantum_exposure": "not-applicable"
+   },
+   {
+    "asset_id": "f58cccb0e891a2ce",
+    "asset_type": "algorithm",
+    "classical_level": null,
+    "confidence": "very-high",
+    "functions": [
+     "encrypt",
+     "decrypt"
+    ],
+    "library": "cryptography",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "cryptography.hazmat.primitives.ciphers.modes.CBC",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "static_iv": "literal"
+       },
+       "rule_id": "RS-PY-CRYPTOGRAPHY-MODE-IV",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 35,
+       "end_line": 33,
+       "line": 33,
+       "path": "app.py"
+      },
+      "symbol": "fixed_iv"
+     }
+    ],
+    "params": {
+     "static_iv": "static"
+    },
+    "primitive": "unknown",
+    "quantum_exposure": "unknown"
+   },
+   {
+    "asset_id": "fa9abc8f8950e27a",
+    "asset_type": "protocol",
+    "classical_level": null,
+    "confidence": "medium",
+    "functions": [
+     "key-establishment"
+    ],
+    "library": "python-stdlib",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "ssl.PROTOCOL_TLSv1",
+       "kind": "resolved-call+unresolved-args",
+       "resolution": {},
+       "rule_id": "RS-PY-SSL-LEGACY-PROTOCOL",
+       "snippet": null
+      },
+      "location": {
+       "column": 27,
+       "end_column": 45,
+       "end_line": 17,
+       "line": 17,
+       "path": "app.py"
+      },
+      "symbol": "legacy_tls"
+     }
+    ],
+    "params": {
+     "protocol_version": "legacy"
+    },
+    "primitive": "TLS",
+    "quantum_exposure": "unknown"
+   },
+   {
+    "asset_id": "fd108f6e8b32bb43",
+    "asset_type": "algorithm",
+    "classical_level": 112,
+    "confidence": "very-high",
+    "functions": [
+     "keygen"
+    ],
+    "library": "cryptography",
+    "occurrences": [
+     {
+      "analyzer_id": "python",
+      "blob_sha": "5f1b94edf36060cd953563e37a6109de8ac06fa8",
+      "context_tags": [],
+      "evidence": {
+       "api": "cryptography.hazmat.primitives.asymmetric.rsa.generate_private_key",
+       "kind": "resolved-call+literal-args",
+       "resolution": {
+        "key_size": "literal",
+        "public_exponent": "literal"
+       },
+       "rule_id": "RS-PY-CRYPTOGRAPHY-RSA-KEYGEN",
+       "snippet": null
+      },
+      "location": {
+       "column": 12,
+       "end_column": 49,
+       "end_line": 45,
+       "line": 45,
+       "path": "app.py"
+      },
+      "symbol": "strong_key"
+     }
+    ],
+    "params": {
+     "key_size": 2048,
+     "public_exponent": 65537
+    },
+    "primitive": "RSA",
+    "quantum_exposure": "vulnerable"
+   }
+  ],
+  "limitations": [
+   "Static source assessment only. Not a security certification.",
+   "Runtime behaviour, deployed configuration and dependency internals are not assessed."
+  ],
+  "score": {
+   "caps_applied": [
+    {
+     "cap": "F",
+     "policy_id": "WK-006",
+     "reason": "Single DES cipher"
+    },
+    {
+     "cap": "D",
+     "policy_id": "MU-001",
+     "reason": "ECB block cipher mode"
+    },
+    {
+     "cap": "D",
+     "policy_id": "MU-002",
+     "reason": "Hard-coded IV or nonce"
+    },
+    {
+     "cap": "D",
+     "policy_id": "WK-001",
+     "reason": "RSA key between 1024 and 2047 bits"
+    }
+   ],
+   "categories": [
+    {
+     "applicable": true,
+     "id": "pq-readiness",
+     "inputs": {
+      "findings": 2,
+      "penalty_total": 20.0,
+      "pq_share": 0.0
+     },
+     "score": 40,
+     "weight": 0.35
+    },
+    {
+     "applicable": true,
+     "id": "classical-security",
+     "inputs": {
+      "findings": 9,
+      "penalty_total": 177.0
+     },
+     "score": 0,
+     "weight": 0.25
+    },
+    {
+     "applicable": true,
+     "id": "crypto-agility",
+     "inputs": {
+      "findings": 0,
+      "penalty_total": 0
+     },
+     "score": 100,
+     "weight": 0.2
+    },
+    {
+     "applicable": false,
+     "id": "dependency-readiness",
+     "inputs": {},
+     "score": null,
+     "weight": 0.1
+    },
+    {
+     "applicable": false,
+     "id": "key-management",
+     "inputs": {},
+     "score": null,
+     "weight": 0.1
+    }
+   ],
+   "composite": 43,
+   "confidence": {
+    "distribution": {
+     "high": 0,
+     "low": 0,
+     "medium": 4,
+     "very-high": 6
+    },
+    "overall": "very-high"
+   },
+   "explanation": [
+    "policy nist-2026 0.1.0; methodology CRS v1; evaluated 2026-01-01",
+    "penalty = base(severity) x confidence_factor x context_factor x dedupe_factor",
+    "classical-security: MU-001 asset 6148396ab68ac42d -25.0000 (25 x 1 x 1 x 1)",
+    "classical-security: MU-001 asset ac4abe3957be4848 -25.0000 (25 x 1 x 1 x 1)",
+    "classical-security: MU-002 asset f58cccb0e891a2ce -25.0000 (25 x 1 x 1 x 1)",
+    "classical-security: MU-003 asset 15402b0bc5411d16 -6.0000 (10 x 0.6 x 1 x 1)",
+    "classical-security: MU-004 asset ee42ad7c376e5150 -10.0000 (10 x 1 x 1 x 1)",
+    "classical-security: WK-001 asset b6b7b127a1f70eba -25.0000 (25 x 1 x 1 x 1)",
+    "classical-security: WK-005 asset 177e4a52f0420268 -6.0000 (10 x 0.6 x 1 x 1)",
+    "classical-security: WK-006 asset ac4abe3957be4848 -40.0000 (40 x 1 x 1 x 1)",
+    "classical-security: WK-009 asset fa9abc8f8950e27a -15.0000 (25 x 0.6 x 1 x 1)",
+    "pq-readiness: PQ-004 asset b6b7b127a1f70eba -10.0000 (10 x 1 x 1 x 1)",
+    "pq-readiness: PQ-004 asset fd108f6e8b32bb43 -10.0000 (10 x 1 x 1 x 1)",
+    "pq-readiness: 0.5 x 100 x share 0.0 + 0.5 x max(0, 100 - 20.0) = 40",
+    "classical-security: max(0, 100 - 177.0) = 0",
+    "crypto-agility: max(0, 100 - 0) = 100",
+    "dependency-readiness: not applicable (no evidence); excluded from the composite",
+    "key-management: not applicable (no evidence); excluded from the composite",
+    "composite = (0.35 x 40 + 0.25 x 0 + 0.2 x 100) / 0.8 = 42.5000 -> 43",
+    "grade band: F",
+    "cap F by WK-006: Single DES cipher",
+    "cap D by MU-001: ECB block cipher mode",
+    "cap D by MU-002: Hard-coded IV or nonce",
+    "cap D by WK-001: RSA key between 1024 and 2047 bits",
+    "grade: F"
+   ],
+   "grade": "F",
+   "state": "graded",
+   "would_cap": []
+  },
+  "suppressed_count": 0
+ },
+ "metadata": {
+  "analyzers": [
+   {
+    "id": "manifest",
+    "version": "0.1.0"
+   },
+   {
+    "id": "nginx-tls",
+    "version": "0.1.0"
+   },
+   {
+    "id": "openssl-cnf",
+    "version": "0.1.0"
+   },
+   {
+    "id": "python",
+    "version": "0.1.0"
+   },
+   {
+    "id": "x509",
+    "version": "0.1.0"
+   }
+  ],
+  "engine_version": "0.1.0.dev0",
+  "fingerprint_algo_version": 1,
+  "generated_at": "2026-01-01T00:00:00Z",
+  "input_hash": "da9c320c47a3cd79e99e68de4351acd1db9889b2b9bb1666c4d2d5a522b4a433",
+  "limits": {
+   "max_depth": 64,
+   "max_file_bytes": 1048576,
+   "max_files": 200000,
+   "max_total_bytes": 2147483648,
+   "per_file_seconds": 10.0,
+   "wall_clock_seconds": 900.0
+  },
+  "notes": [],
+  "policy": {
+   "profile": "nist-2026",
+   "version": "0.1.0"
+  },
+  "report_hash": "09d986d362c938116af5f87c45187d769c569872cb3aef1e2663eb88befe19be",
+  "ruleset_version": "2026.12.0",
+  "target": {
+   "kind": "local",
+   "path_or_url": "<fixtures>/misuse",
+   "revision": "worktree:da9c320c47a3cd79"
+  }
+ },
+ "schema_version": "1.0.0"
+}

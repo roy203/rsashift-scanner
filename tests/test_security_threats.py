@@ -56,6 +56,34 @@ def audited() -> Iterator[list[tuple[str, tuple[Any, ...]]]]:
         _events = None
 
 
+@pytest.fixture
+def child_argv(monkeypatch: pytest.MonkeyPatch) -> list[list[str]]:
+    """Record every process multiprocessing launches (it bypasses subprocess audit events)."""
+    import multiprocessing.util as mpu
+
+    launched: list[list[str]] = []
+    real = mpu.spawnv_passfds
+
+    def record(path: Any, args: Any, passfds: Any) -> Any:
+        launched.append([a.decode() if isinstance(a, bytes) else str(a) for a in args])
+        return real(path, args, passfds)
+
+    monkeypatch.setattr(mpu, "spawnv_passfds", record)
+    return launched
+
+
+_ALLOWED_CHILDREN = (
+    "from multiprocessing.spawn import spawn_main",  # analyzer worker
+    "from multiprocessing.resource_tracker import main",  # stdlib helper for workers
+)
+
+
+def _only_analyzer_workers(launched: list[list[str]]) -> None:
+    for argv in launched:
+        assert Path(argv[0]).resolve() == Path(sys.executable).resolve(), argv
+        assert argv[1] == "-c" and argv[2].startswith(_ALLOWED_CHILDREN), argv
+
+
 def _scan(root: Path, **kw: Any) -> Report:
     return scan(str(root), ScanConfig(jobs=1, now=NOW, **kw))
 
@@ -97,7 +125,7 @@ def _malicious_repo(root: Path, marker: Path) -> None:
     )
 
 
-def test_T1_no_code_execution_from_target(tmp_path: Path) -> None:
+def test_T1_no_code_execution_from_target(tmp_path: Path, child_argv: list[list[str]]) -> None:
     root = tmp_path / "repo"
     root.mkdir()
     marker = tmp_path / "PWNED"
@@ -108,6 +136,9 @@ def test_T1_no_code_execution_from_target(tmp_path: Path) -> None:
         _all_outputs(rep)
     spawned = [e for e in events if e[0] in _SPAWN_EVENTS]
     assert not spawned, spawned
+    if sys.platform != "win32":  # Windows launches workers through _winapi
+        assert child_argv, "expected analyzer worker processes"
+        _only_analyzer_workers(child_argv)
     target_imports = [
         m for m in set(sys.modules) - before
         if str(root) in str(getattr(sys.modules[m], "__file__", "") or "")
