@@ -1,0 +1,11 @@
+cwe:
+- CWE-327
+findings:
+- policy_id: TLS-001
+  path: nginx.conf
+  line: 2
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

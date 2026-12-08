@@ -1,0 +1,11 @@
+cwe:
+- CWE-327
+findings:
+- policy_id: TLS-002
+  path: openssl.cnf
+  line: 3
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

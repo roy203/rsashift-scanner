@@ -1,0 +1,32 @@
+# Tier 3: pinned public repositories for local benchmarking only.
+# Never mass assessment. Each repository is fetched as a single pinned tarball
+# (`python -m bench fetch-tier3`, later via the tarball provider), and stays
+# out of this tree. GPL-family repositories are referenced, never vendored.
+#
+# labelling: PENDING until two people label findings independently and
+# disagreements are adjudicated (see deferred question DQ-012).
+# pin: PENDING means the commit SHA has not yet been resolved and verified;
+# the harness refuses to fetch an unpinned repository.
+labelling: PENDING
+repositories:
+  - name: pyjwt
+    url: https://github.com/jpadilla/pyjwt
+    ref_hint: "2.10.1"
+    commit: null
+    pin: PENDING
+    licence: MIT
+    why: JWT signing algorithms (RS256, ES256, HS256) and key handling.
+  - name: requests
+    url: https://github.com/psf/requests
+    ref_hint: v2.32.3
+    commit: null
+    pin: PENDING
+    licence: Apache-2.0
+    why: TLS context and certificate verification configuration.
+  - name: paramiko
+    url: https://github.com/paramiko/paramiko
+    ref_hint: "3.5.1"
+    commit: null
+    pin: PENDING
+    licence: LGPL-2.1-or-later
+    why: SSH key exchange, host keys and RSA/ECDSA/Ed25519 usage.

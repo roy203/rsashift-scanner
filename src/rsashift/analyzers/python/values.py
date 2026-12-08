@@ -193,7 +193,7 @@ class ValueResolver:
         if t in {"attribute", "call"}:
             target = node.child_by_field_name("function") if t == "call" else node
             res = self._scope.resolve(target)
-            if res is None or res.dynamic:
+            if res is None or res.dynamic or res.instance:
                 return UNRESOLVED
             return Ref(res.qualname), _L
         return UNRESOLVED
@@ -295,7 +295,7 @@ class ValueResolver:
             ((v, s),) = values
             return (v, _C) if s is not _U else UNRESOLVED
         res = self._scope.resolve(node)
-        if res is not None and not res.dynamic:
+        if res is not None and not res.dynamic and not res.instance:
             return Ref(res.qualname), _L
         return UNRESOLVED
 

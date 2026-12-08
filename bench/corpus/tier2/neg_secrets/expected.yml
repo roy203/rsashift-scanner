@@ -1,0 +1,8 @@
+cwe:
+- CWE-338
+findings: []
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

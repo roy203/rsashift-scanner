@@ -1,0 +1,10 @@
+purpose: An inline suppression without a reason is invalid and must not hide the finding.
+findings:
+- policy_id: WK-005
+  path: app.py
+  line: 3
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

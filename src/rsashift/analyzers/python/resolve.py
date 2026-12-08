@@ -22,6 +22,11 @@ class Resolved:
     qualname: str
     via_wildcard: bool = False
     dynamic: bool = False
+    #: The value is an instance returned by calling ``qualname`` (``X(...)`` or a
+    #: name bound once to it). Only attribute access on it is meaningful
+    #: (``X(...).method`` resolves to ``X.method``); the instance itself never
+    #: matches a rule for ``X``.
+    instance: bool = False
 
 
 @dataclass(frozen=True)
@@ -31,6 +36,7 @@ class _Binding:
     start: int  # byte offset where it takes effect
     scope: tuple[int, int]  # byte range of the enclosing scope
     wildcard: bool = False
+    value: ts.Node | None = None  # call expression for `name = call(...)`
 
 
 def _enclosing_scope(node: ts.Node, root: ts.Node) -> tuple[int, int]:
@@ -120,8 +126,22 @@ class ModuleScope:
                             b.append(_Binding(text(ident), None, node.start_byte, fscope))
             elif t in {"assignment", "augmented_assignment"}:
                 left = node.child_by_field_name("left")
+                right = node.child_by_field_name("right")
+                value = (
+                    right
+                    if t == "assignment"
+                    and left is not None
+                    and left.type == "identifier"
+                    and right is not None
+                    and right.type == "call"
+                    else None
+                )
                 for tname in _target_names(left):
-                    b.append(_Binding(tname, None, node.end_byte, _enclosing_scope(node, root)))
+                    b.append(
+                        _Binding(
+                            tname, None, node.end_byte, _enclosing_scope(node, root), value=value
+                        )
+                    )
             elif t in {"for_statement", "for_in_clause"}:
                 left = node.child_by_field_name("left")
                 for tname in _target_names(left):
@@ -144,21 +164,31 @@ class ModuleScope:
                 best, best_key = bd, key
         return best
 
-    def resolve(self, node: ts.Node | None) -> Resolved | None:
-        if node is None:
+    def _instance_of(self, call: ts.Node, depth: int) -> Resolved | None:
+        callee = self.resolve(call.child_by_field_name("function"), depth + 1)
+        if callee is None or callee.dynamic or callee.instance:
+            return None
+        return Resolved(callee.qualname, callee.via_wildcard, instance=True)
+
+    def resolve(self, node: ts.Node | None, _depth: int = 0) -> Resolved | None:
+        if node is None or _depth > 8:
             return None
         at = node.start_byte
         if node.type == "identifier":
             name = text(node)
             bd = self._lookup(name, at)
             if bd is not None:
-                return Resolved(bd.target) if bd.target else None
+                if bd.target:
+                    return Resolved(bd.target)
+                if bd.value is not None:
+                    return self._instance_of(bd.value, _depth)
+                return None
             for w in self._wildcards:
                 if w.target and w.scope[0] <= at < w.scope[1] and w.start <= at:
                     return Resolved(f"{w.target}.{name}", via_wildcard=True)
             return None
         if node.type == "attribute":
-            base = self.resolve(node.child_by_field_name("object"))
+            base = self.resolve(node.child_by_field_name("object"), _depth + 1)
             attr = text(node.child_by_field_name("attribute"))
             if base is None or base.dynamic:
                 return None
@@ -176,7 +206,7 @@ class ModuleScope:
                     if lit is None:
                         return Resolved(f"{base.qualname}.*", base.via_wildcard, dynamic=True)
                     return Resolved(f"{base.qualname}.{lit}", base.via_wildcard)
-            return None
+            return self._instance_of(node, _depth)
         return None
 
 

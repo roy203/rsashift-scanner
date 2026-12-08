@@ -263,3 +263,26 @@ rules:
   cwe:
   - CWE-329
   tests: *id001
+- id: RS-PY-CRYPTOGRAPHY-AEAD-NONCE
+  title: AEAD encryption nonce via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.ciphers.aead.AESGCM.encrypt
+    - cryptography.hazmat.primitives.ciphers.aead.AESCCM.encrypt
+    - cryptography.hazmat.primitives.ciphers.aead.ChaCha20Poly1305.encrypt
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - encrypt
+    library: cryptography
+  params:
+  - name: static_iv
+    position: 0
+    keyword: nonce
+    presence: static
+  cwe:
+  - CWE-323
+  tests: *id001

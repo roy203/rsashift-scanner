@@ -1,0 +1,14 @@
+purpose: Moving crypto into tests/ must not hide production usage; test-only occurrences
+  are still reported (context-tagged).
+findings:
+- policy_id: WK-005
+  path: app.py
+  line: 3
+- policy_id: WK-005
+  path: tests/test_crypto.py
+  line: 5
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

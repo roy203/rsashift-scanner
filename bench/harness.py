@@ -19,7 +19,12 @@ from typing import Any
 import yaml
 
 from bench.metrics import TIER_PROBABILITY, Counts, Pair, brier, ece
+from rsashift.analyzers.registry import detect_file
 from rsashift.engine import ScanConfig, scan
+from rsashift.fixtures import expected_markers
+from rsashift.inventory import confidence_for
+from rsashift.models import FindingClass
+from rsashift.rules import load_ruleset
 
 FIXED_NOW = "2026-01-01T00:00:00Z"
 
@@ -59,7 +64,44 @@ class CaseResult:
 
 
 def family(policy_id: str) -> str:
+    """Policy family (``WK``) or, for rule ids, the rule family (``PY-HASHLIB``)."""
+    if policy_id.startswith("RS-"):
+        return "-".join(policy_id.split("-")[1:3])
     return policy_id.split("-", 1)[0]
+
+
+@dataclass(frozen=True)
+class RuleCase:
+    """A Tier 1 case derived from a rule fixture's ``rsashift-expect`` markers."""
+
+    path: Path
+    expected: tuple[Expected, ...]
+
+
+def tier1_rule_cases(fixtures: Path) -> list[RuleCase]:
+    cases = []
+    for f in sorted(fixtures.glob("*_pos.py")) + sorted(fixtures.glob("*_neg.py")):
+        marks = expected_markers(f.read_text(encoding="utf-8"))
+        cases.append(RuleCase(f, tuple(Expected(r, f.name, ln) for ln, r in sorted(marks))))
+    return cases
+
+
+def rule_predictions(path: Path) -> list[Predicted]:
+    dets = detect_file(path, path.name, load_ruleset()) or []
+    return [
+        Predicted(
+            d.rule_id, d.location.path, d.location.line, confidence_for(d.evidence.kind).value
+        )
+        for d in dets
+    ]
+
+
+def _run_rule_tier(src: Path, tolerance: int) -> tuple[CaseResult, int]:
+    agg = CaseResult()
+    cases = tier1_rule_cases(src)
+    for c in cases:
+        agg.merge(evaluate_case(c.expected, (), rule_predictions(c.path), tolerance))
+    return agg, len(cases)
 
 
 def _ambiguous(p: Predicted, amb: Sequence[Expected]) -> bool:
@@ -117,7 +159,7 @@ def predictions(case_dir: Path) -> tuple[list[Predicted], float]:
     out = [
         Predicted(f.policy_id, loc.path, loc.line, f.confidence.value)
         for f in rep.body.findings
-        if f.suppression is None
+        if f.suppression is None and f.finding_class is not FindingClass.INSUFFICIENT_EVIDENCE
         for loc in f.locations
     ]
     return out, rep.body.coverage.supported_share
@@ -145,6 +187,14 @@ def run(
     for tier_dir in sorted(p for p in corpus.iterdir() if p.is_dir()):
         if tiers and tier_dir.name not in tiers:
             continue
+        source = tier_dir / "source.yml"
+        if source.is_file():
+            rel = yaml.safe_load(source.read_text(encoding="utf-8"))["rule_fixtures"]
+            agg, n = _run_rule_tier((tier_dir / rel).resolve(), tolerance)
+            summary = _summary(agg, n, [])
+            summary["level"] = "rule"
+            results["tiers"][tier_dir.name] = summary
+            continue
         case_dirs = sorted(p.parent for p in tier_dir.glob("*/expected.yml"))
         if not case_dirs:
             if (tier_dir / "manifest.yml").exists():
@@ -160,7 +210,10 @@ def run(
                 _items(spec.get("findings")), _items(spec.get("ambiguous")), preds,
                 int(spec.get("tolerance", tolerance)),
             ))  # fmt: skip
-        results["tiers"][tier_dir.name] = _summary(agg, len(case_dirs), coverage)
+        results["tiers"][tier_dir.name] = {
+            **_summary(agg, len(case_dirs), coverage),
+            "level": "policy",
+        }
     if out_dir is not None:
         out_dir.mkdir(parents=True, exist_ok=True)
         (out_dir / "results.json").write_text(
@@ -196,7 +249,7 @@ def render_markdown(results: dict[str, Any]) -> str:
     for tier, s in results["tiers"].items():
         t = s["total"]
         lines += [
-            f"## {tier} ({s['cases']} cases)",
+            f"## {tier} ({s['cases']} cases, {s.get('level', 'policy')}-level matching)",
             "",
             f"Overall: TP {t['tp']}, FP {t['fp']}, FN {t['fn']}, "
             f"precision {_f(t['precision'])}, recall {_f(t['recall'])}, "

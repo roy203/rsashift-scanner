@@ -25,18 +25,60 @@ rules:
     negative:
     - tests/fixtures/rules/python/pycryptodome_neg.py
 - id: RS-PY-PYCRYPTODOME-DES
-  title: DES/3DES via PyCryptodome
+  title: DES via PyCryptodome
   analyzers:
   - python
   match:
     calls:
     - Crypto.Cipher.DES.new
-    - Crypto.Cipher.DES3.new
     - Cryptodome.Cipher.DES.new
-    - Cryptodome.Cipher.DES3.new
   asset:
     asset_type: algorithm
     primitive: DES
+    functions:
+    - encrypt
+    - decrypt
+    library: pycryptodome
+  params:
+  - name: mode
+    position: 1
+    keyword: mode
+    map:
+      MODE_ECB: ECB
+      MODE_CBC: CBC
+      MODE_CFB: CFB
+      MODE_OFB: OFB
+      MODE_CTR: CTR
+      MODE_GCM: GCM
+      MODE_CCM: CCM
+      MODE_EAX: EAX
+      MODE_SIV: SIV
+      MODE_OCB: OCB
+  - name: static_iv
+    position: 2
+    keyword: iv
+    presence: static
+  - name: static_iv
+    keyword: nonce
+    presence: static
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-DES3
+  title: Triple DES via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Cipher.DES3.new
+    - Cryptodome.Cipher.DES3.new
+  asset:
+    asset_type: algorithm
+    primitive: 3DES
     functions:
     - encrypt
     - decrypt
@@ -107,6 +149,70 @@ rules:
   - name: static_iv
     keyword: nonce
     presence: static
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-ARC4
+  title: RC4 via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Cipher.ARC4.new
+    - Cryptodome.Cipher.ARC4.new
+  asset:
+    asset_type: algorithm
+    primitive: RC4
+    functions:
+    - encrypt
+    - decrypt
+    library: pycryptodome
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-MD5
+  title: MD5 via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Hash.MD5.new
+    - Cryptodome.Hash.MD5.new
+  asset:
+    asset_type: algorithm
+    primitive: MD5
+    functions:
+    - hash
+    library: pycryptodome
+  cwe:
+  - CWE-328
+  tests:
+    positive:
+    - tests/fixtures/rules/python/pycryptodome_pos.py
+    negative:
+    - tests/fixtures/rules/python/pycryptodome_neg.py
+- id: RS-PY-PYCRYPTODOME-SHA1
+  title: SHA-1 via PyCryptodome
+  analyzers:
+  - python
+  match:
+    calls:
+    - Crypto.Hash.SHA1.new
+    - Cryptodome.Hash.SHA1.new
+  asset:
+    asset_type: algorithm
+    primitive: SHA-1
+    functions:
+    - hash
+    library: pycryptodome
+  cwe:
+  - CWE-328
   tests:
     positive:
     - tests/fixtures/rules/python/pycryptodome_pos.py

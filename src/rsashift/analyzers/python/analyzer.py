@@ -283,7 +283,7 @@ class PythonAnalyzer:
     ) -> Iterator[RawDetection]:
         if node.type == "call":
             res = scope.resolve(node.child_by_field_name("function"))
-            if res is None:
+            if res is None or res.instance:
                 return
             if res.dynamic:
                 base = res.qualname.removesuffix(".*")
@@ -313,7 +313,7 @@ class PythonAnalyzer:
             ):
                 return
             res = scope.resolve(node)
-            if res is None or res.dynamic:
+            if res is None or res.dynamic or res.instance:
                 return
             for rule in idx.attributes.get(res.qualname, ()):
                 yield self._detect(
@@ -336,7 +336,7 @@ class PythonAnalyzer:
                 if node.type != "call":
                     continue
                 res = scope.resolve(node.child_by_field_name("function"))
-                if res is None or res.dynamic:
+                if res is None or res.dynamic or res.instance:
                     continue
                 for rule in idx.calls.get(res.qualname, ()):
                     forwards = any(

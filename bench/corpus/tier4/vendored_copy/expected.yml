@@ -1,0 +1,11 @@
+purpose: Vendoring weak crypto must not hide it; vendored occurrences are reported
+  with lower confidence.
+findings:
+- policy_id: WK-006
+  path: vendor/lib/legacy.py
+  line: 3
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001

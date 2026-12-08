@@ -16,3 +16,6 @@ PBKDF2HMAC(hashes.SHA256(), 32, b"salt", 600000)  # rsashift-expect: RS-PY-CRYPT
 AESGCM.generate_key(bit_length=128)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-AESGCM
 modes.ECB()  # rsashift-expect: RS-PY-CRYPTOGRAPHY-MODE-ECB
 modes.CBC(b"\x00" * 16)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-MODE-IV
+AESGCM(b"k" * 16).encrypt(b"\x00" * 12, b"m", None)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-AEAD-NONCE
+aead = AESGCM(b"k" * 16)
+aead.encrypt(b"\x00" * 12, b"m", None)  # rsashift-expect: RS-PY-CRYPTOGRAPHY-AEAD-NONCE

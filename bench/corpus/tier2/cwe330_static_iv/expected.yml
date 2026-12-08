@@ -1,0 +1,12 @@
+cwe:
+- CWE-330
+- CWE-329
+findings:
+- policy_id: MU-002
+  path: app.py
+  line: 5
+ambiguous:
+- policy_id: PQ-001
+- policy_id: PQ-002
+- policy_id: PQ-004
+- policy_id: AG-001
