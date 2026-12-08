@@ -27,6 +27,11 @@ BUILTIN: dict[str, str] = {
     "x509": "rsashift.analyzers.x509:X509Analyzer",
     "openssl-cnf": "rsashift.analyzers.tls:OpenSSLCnfAnalyzer",
     "nginx-tls": "rsashift.analyzers.tls:NginxTlsAnalyzer",
+    "ssh-config": "rsashift.analyzers.config:SshConfigAnalyzer",
+    "java-security": "rsashift.analyzers.config:JavaSecurityAnalyzer",
+    "apache-tls": "rsashift.analyzers.config:ApacheTlsAnalyzer",
+    "terraform-tls": "rsashift.analyzers.config:TerraformTlsAnalyzer",
+    "kubernetes-tls": "rsashift.analyzers.config:KubernetesTlsAnalyzer",
 }
 
 

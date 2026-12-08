@@ -5,8 +5,15 @@
   or a secret store, plug-ins, and code generated at runtime. When an argument
   cannot be resolved, the finding says so (`unresolved-args`, lower
   confidence, or `insufficient-evidence`).
-- **Configuration is intent.** TLS findings describe what a configuration file
-  asks for, not what a server negotiates.
+- **Configuration is intent.** TLS and SSH findings describe what a
+  configuration file asks for, not what a server negotiates. Includes are
+  recorded but not followed, and defaults are not modelled: an OpenSSH file
+  without `KexAlgorithms`, or a `java.security` without
+  `jdk.tls.disabledAlgorithms`, produces no finding. A `-algo` entry in an
+  OpenSSH list only removes algorithms and is not reported. Apache's `all`
+  is read as TLS 1.0–1.3; Terraform `ssl_policy` is only assessed for AWS
+  `ELBSecurityPolicy-*` names. Terraform and Kubernetes files are read line by
+  line; values built from variables or templates are not resolved.
 - **Python, Java, JavaScript and TypeScript for source analysis.** Other languages are listed as
   unsupported in the coverage section. A repository with little supported
   code receives `insufficient-coverage` instead of a grade.

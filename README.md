@@ -63,8 +63,13 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
 - **Certificates and keys**: reads X.509 metadata (key algorithm and size,
   signature hash, expiry). Private keys are flagged from their PEM label only.
   Key bodies are never read.
-- **TLS configuration**: reads `openssl.cnf` and nginx protocol, cipher and
-  group directives.
+- **TLS and SSH configuration**: reads `openssl.cnf` and nginx protocol,
+  cipher and group directives; Apache mod_ssl (`SSLProtocol`,
+  `SSLCipherSuite`, `SSLOpenSSLConfCmd Groups`); OpenSSH `KexAlgorithms`,
+  `Ciphers`, `MACs` and host-key algorithm lists (ML-KEM and sntrup761
+  hybrids are recognised); `jdk.tls.disabledAlgorithms` in `java.security`;
+  and TLS minimum-version and cipher attributes in Terraform (`.tf`) and
+  Kubernetes manifests (ingress-nginx, Istio, Traefik).
 - **Outputs**: text, canonical JSON with a `report_hash`, SARIF 2.1.0, a
   bounded Markdown summary, CycloneDX 1.6 CBOM and OpenVEX.
 

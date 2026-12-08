@@ -37,6 +37,7 @@ from rsashift.models import (
     ContextTag,
     Coverage,
     CryptoAsset,
+    EvidenceKind,
     Finding,
     FindingClass,
     FindingDates,
@@ -459,6 +460,20 @@ def evaluate(
     return tuple(out)
 
 
+CONFIG_INTENT = "configuration intent; runtime behaviour not assessed"
+
+
+def _limitations(entry: PolicyEntry, a: CryptoAsset) -> tuple[str, ...]:
+    """Findings drawn only from configuration directives describe intent."""
+    if (
+        a.occurrences
+        and all(o.evidence.kind is EvidenceKind.CONFIG_DIRECTIVE for o in a.occurrences)
+        and CONFIG_INTENT not in entry.limitations
+    ):
+        return (*entry.limitations, CONFIG_INTENT)
+    return entry.limitations
+
+
 def _finding(
     entry: PolicyEntry, a: CryptoAsset, cls: FindingClass, sev: Severity, message: str
 ) -> Finding:
@@ -482,7 +497,7 @@ def _finding(
         remediation=entry.remediation,
         standards=entry.standards,
         cwe=entry.cwe,
-        limitations=entry.limitations,
+        limitations=_limitations(entry, a),
         dates=entry.dates,
         context_tags=_common_tags(a),
     )

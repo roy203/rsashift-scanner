@@ -39,6 +39,7 @@ NPM_MANIFESTS = {
 }
 _REQ_RE = re.compile(r"^requirements([-_.][\w.-]*)?\.(txt|in)$")
 CERT_EXTS = {".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".jks", ".csr", ".p7b"}
+_K8S_RE = re.compile(rb"(?m)^apiVersion:\s*\S")
 _PEM_RE = re.compile(rb"-----BEGIN [A-Z0-9 ]{1,40}-----")
 
 _TEST_DIRS = {"test", "tests", "testing", "__tests__", "spec", "specs"}
@@ -77,6 +78,10 @@ def _config_kind(name: str, parts: tuple[str, ...], head: bytes) -> str | None:
         return "config:apache"
     if name == "nginx.conf":
         return "config:nginx"
+    if name.endswith(".tf"):
+        return "config:terraform"
+    if name.endswith((".yaml", ".yml")) and _K8S_RE.search(head):
+        return "config:kubernetes"
     if name.endswith(".conf"):
         if b"ssl_protocols" in head or b"ssl_ciphers" in head or "nginx" in parts:
             return "config:nginx"
