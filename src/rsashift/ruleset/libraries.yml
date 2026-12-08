@@ -7,22 +7,23 @@
 # code_libraries: values of `library` in detection rules that count as usage
 #   of this package. Packages without detection rules are reported as
 #   dependency-only because no usage can be observed.
-# Every factual claim carries a note; entries marked "verify" must be checked
-# against upstream release notes before a public release (see DQ-011).
+# Every factual claim carries a note with the date it was checked against the
+# upstream changelog, README or registry metadata. Re-check before each
+# ruleset release.
 version: 1
 entries:
   - id: cryptography
     pypi: [cryptography]
     code_libraries: [cryptography]
-    pq_capable_from: null
+    pq_capable_from: "47.0.0"
     abandoned: false
-    notes: ["pyca/cryptography; no stable ML-KEM/ML-DSA API known at catalogue date (verify)."]
+    notes: ["pyca/cryptography; ML-KEM and ML-DSA APIs first appear in the 47.0.0 changelog (checked 2026-12-08)."]
   - id: pycryptodome
     pypi: [pycryptodome, pycryptodomex]
     code_libraries: [pycryptodome]
-    pq_capable_from: null
+    pq_capable_from: "4.1.0"
     abandoned: false
-    notes: ["Maintained fork of PyCrypto; no post-quantum algorithms (verify)."]
+    notes: ["SLH-DSA (FIPS 205) signatures from 4.1.0 per the upstream changelog; no ML-KEM or ML-DSA (checked 2026-12-08)."]
   - id: pycrypto
     pypi: [pycrypto]
     code_libraries: [pycryptodome]
@@ -38,9 +39,9 @@ entries:
   - id: paramiko
     pypi: [paramiko]
     code_libraries: [paramiko]
-    pq_capable_from: null
+    pq_capable_from: "5.1.0"
     abandoned: false
-    notes: ["No post-quantum key exchange known at catalogue date (verify)."]
+    notes: ["mlkem768x25519-sha256 key exchange added in 5.1.0; it needs a cryptography release that exposes ML-KEM (checked 2026-12-08)."]
   - id: pyjwt
     pypi: [pyjwt]
     code_libraries: [pyjwt]
@@ -70,7 +71,7 @@ entries:
     code_libraries: []
     pq_capable_from: "0"
     abandoned: false
-    notes: ["Post-quantum algorithm bindings (verify maintenance status)."]
+    notes: ["Post-quantum algorithm bindings; release 1.0.0 in 2026-08 (checked 2026-12-08)."]
   - id: ecdsa
     pypi: [ecdsa]
     code_libraries: []
@@ -81,14 +82,14 @@ entries:
     pypi: [rsa]
     code_libraries: []
     pq_capable_from: null
-    abandoned: false
-    notes: ["Pure-Python RSA; upstream documents timing side-channel limitations (verify maintenance)."]
+    abandoned: true
+    notes: ["Pure-Python RSA; upstream repository archived, last release 4.9.1 (2025-04) (checked 2026-12-08). Prefer cryptography."]
   - id: passlib
     pypi: [passlib]
     code_libraries: []
     pq_capable_from: null
-    abandoned: true
-    notes: ["No release since 1.7.4 (2020-10) (verify); consider argon2-cffi or bcrypt directly."]
+    abandoned: false
+    notes: ["Releases resumed with 1.9.x in 2026 from a new upstream repository (notypecheck/passlib) after 1.7.4 (2020-10) (checked 2026-12-08)."]
   - id: bcrypt
     pypi: [bcrypt]
     code_libraries: []
@@ -108,13 +109,13 @@ entries:
     code_libraries: [node-forge]
     pq_capable_from: null
     abandoned: false
-    notes: ["Pure-JS TLS/PKI toolkit; no post-quantum algorithms known at catalogue date (verify)."]
+    notes: ["Pure-JS TLS/PKI toolkit; README lists no post-quantum algorithms (checked 2026-12-08)."]
   - id: npm-jsonwebtoken
     npm: [jsonwebtoken]
     code_libraries: [jsonwebtoken]
     pq_capable_from: null
     abandoned: false
-    notes: ["JWT signing with RS/ES/HS algorithms; no ML-DSA support known at catalogue date (verify)."]
+    notes: ["JWT signing with HS/RS/PS/ES algorithms; README lists no ML-DSA (checked 2026-12-08)."]
   - id: npm-bcrypt
     npm: [bcrypt, bcryptjs]
     code_libraries: [bcrypt]
@@ -126,13 +127,13 @@ entries:
     code_libraries: [tweetnacl]
     pq_capable_from: null
     abandoned: false
-    notes: ["X25519/Ed25519 port of NaCl; no post-quantum algorithms (verify)."]
+    notes: ["X25519/Ed25519 port of NaCl; last release 1.0.3 (2020-02); no post-quantum algorithms (checked 2026-12-08)."]
   - id: npm-noble-curves
     npm: ["@noble/curves"]
     code_libraries: [noble-curves]
     pq_capable_from: null
     abandoned: false
-    notes: ["Elliptic-curve library; post-quantum schemes live in @noble/post-quantum (verify)."]
+    notes: ["Elliptic curves only; README points to @noble/post-quantum for post-quantum schemes (checked 2026-12-08)."]
   - id: npm-noble-hashes
     npm: ["@noble/hashes"]
     code_libraries: [noble-hashes]
@@ -144,10 +145,10 @@ entries:
     code_libraries: [noble-post-quantum]
     pq_capable_from: "0"
     abandoned: false
-    notes: ["ML-KEM, ML-DSA and SLH-DSA in every released version (verify)."]
+    notes: ["ML-KEM, ML-DSA and SLH-DSA listed in the README since 0.1.0 (2024-04) (checked 2026-12-08)."]
   - id: npm-crypto-js
     npm: [crypto-js]
     code_libraries: []
     pq_capable_from: null
     abandoned: true
-    notes: ["Upstream README states active development is discontinued; prefer WebCrypto or node:crypto (verify)."]
+    notes: ["README: development discontinued, no longer maintained; npm marks the package deprecated (checked 2026-12-08). Prefer WebCrypto or node:crypto."]

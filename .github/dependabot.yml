@@ -1,0 +1,38 @@
+# Keeps SHA-pinned actions, digest-pinned base images and the uv lockfile
+# current. Dependabot only opens pull requests: CI and review still apply,
+# and nothing is merged or published automatically.
+version: 2
+updates:
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: ci
+    groups:
+      actions:
+        patterns: ["*"]
+
+  - package-ecosystem: docker
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 2
+    commit-message:
+      prefix: build
+
+  - package-ecosystem: uv
+    directory: /
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+    commit-message:
+      prefix: build
+    groups:
+      runtime-minor:
+        dependency-type: production
+        update-types: [minor, patch]
+      dev-minor:
+        dependency-type: development
+        update-types: [minor, patch]

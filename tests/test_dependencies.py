@@ -90,3 +90,17 @@ def test_abandoned_library_entry() -> None:
 def test_non_crypto_dependencies_ignored() -> None:
     rep = _scan("abandoned")
     assert "requests" not in _libs(rep)
+
+
+def test_catalogue_facts_are_dated_and_verified() -> None:
+    """QA: every note carries a check date; no unverified claims remain."""
+    cat = load_catalogue()
+    for e in cat.entries:
+        assert not any("verify" in n for n in e.notes), e.id
+    by = {e.id: e for e in cat.entries}
+    assert by["cryptography"].pq_capable_from == "47.0.0"
+    assert by["pycryptodome"].pq_capable_from == "4.1.0"
+    assert by["paramiko"].pq_capable_from == "5.1.0"
+    assert by["python-rsa"].abandoned is True
+    assert by["passlib"].abandoned is False
+    assert by["npm-crypto-js"].abandoned is True

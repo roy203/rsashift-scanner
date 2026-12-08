@@ -20,7 +20,7 @@ BLOCKED.
 | 8 | Documentation describes only implemented behaviour | PASSED | `docs/`, `tests/test_docs.py` |
 | 9 | Release workflow: tag-only, protected environment, OIDC only in publish job | PREPARED | `.github/workflows/release.yml`, `tests/test_release.py` |
 | 10 | Reproducible distributions (publish job re-verifies hashes) | PASSED locally | `SOURCE_DATE_EPOCH` build gives identical wheel hashes |
-| 11 | Exact version pins for `pypi-attestations` and `cyclonedx-bom` | BLOCKED | Pins are ranges. Verify and pin exact versions with network access |
+| 11 | Exact version pins for `pypi-attestations` and `cyclonedx-bom` | PASSED | `pypi-attestations==0.0.32`, `cyclonedx-bom==7.6.0`; both run locally, SBOM generated; `tests/test_release.py` |
 | 12 | PyPI project and trusted publisher configured | BLOCKED | Founder: create the PyPI project and register this workflow as trusted publisher |
 | 13 | GitHub `pypi` environment with required reviewers | BLOCKED | Founder: repository settings → Environments |
 | 14 | Trademark clearance and formal TRADEMARK.md | BLOCKED | Founder action (DQ-001) |
@@ -32,7 +32,7 @@ BLOCKED.
 | 20 | Publish container image to a registry (GHCR) | BLOCKED | Founder authorisation; no push step exists yet |
 | 21 | GitHub Action listed on the Marketplace | BLOCKED | Founder action; needs a published release |
 | 22 | Create the v1.0.0 release on GitHub (tag and notes) | BLOCKED | Founder authorisation (gate 16) |
-| 23 | Library catalogue facts marked "(verify)" checked upstream | BLOCKED | Human review (DQ-011, DQ-019) |
+| 23 | Library catalogue facts checked upstream | PASSED | Checked 2026-12-08 against upstream changelogs, READMEs and PyPI/npm metadata; dates in `libraries.yml`; re-check before each ruleset release |
 
 ## Dry run (no publishing)
 

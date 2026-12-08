@@ -77,7 +77,7 @@ jobs:
           test "$(sha256sum dist/*.whl | cut -d' ' -f1)" = "$WHEEL_SHA256"
           test "$(sha256sum dist/*.tar.gz | cut -d' ' -f1)" = "$SDIST_SHA256"
       - name: Sign PEP 740 attestations (Sigstore, ambient OIDC)
-        run: uvx --from "pypi-attestations>=0.0.20,<1" pypi-attestations sign dist/*
+        run: uvx --from "pypi-attestations==0.0.32" pypi-attestations sign dist/*
       - name: Publish with trusted publishing
         run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
 
@@ -99,7 +99,7 @@ jobs:
         run: |
           uv venv sbom-venv
           VIRTUAL_ENV=sbom-venv uv pip install --only-binary :all: dist/*.whl
-          uvx --from "cyclonedx-bom>=4,<8" cyclonedx-py environment sbom-venv \
+          uvx --from "cyclonedx-bom==7.6.0" cyclonedx-py environment sbom-venv \
             --output-format JSON --output-file rsashift.cdx.json
       - name: Create release with SBOM
         env:

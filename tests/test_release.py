@@ -102,3 +102,12 @@ def test_dry_run_build_install_and_scan(tmp_path: Path) -> None:
     res = subprocess.run(cmd, capture_output=True)
     assert res.returncode == 0, res.stderr
     assert out.stat().st_size > 0
+
+
+def test_release_tools_are_exact_pins() -> None:
+    """uvx tools in the release workflow run with exact, reviewed versions."""
+    text = (ROOT / ".github" / "workflows" / "release.yml").read_text(encoding="utf-8")
+    froms = re.findall(r'uvx --from "([^"]+)"', text)
+    assert froms, "no uvx tools found"
+    for spec in froms:
+        assert re.fullmatch(r"[a-z0-9-]+==\d+(\.\d+)+", spec), spec
