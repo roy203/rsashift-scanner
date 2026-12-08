@@ -19,7 +19,7 @@ behaviour](security-model.md#network-behaviour) for the exact requests.
 
 | Option | Default | Meaning |
 |---|---|---|
-| `-f, --format` | `text` | `text`, `json` or `sarif` |
+| `-f, --format` | `text` | `text`, `json`, `sarif` or `markdown-summary` (bounded PR-comment summary, no snippets; see [GitHub Action](github-action.md)) |
 | `-o, --output FILE` | stdout | Write the report to a file |
 | `--policy` | `nist-2026` | Policy profile name or path to a policy YAML file |
 | `--ruleset DIR` | built-in | Alternative ruleset directory |

@@ -64,7 +64,7 @@ class ScanConfig(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid", arbitrary_types_allowed=True)
 
     limits: Limits = Field(default_factory=Limits)
-    output_format: Literal["text", "json", "sarif"] = "text"
+    output_format: Literal["text", "json", "sarif", "markdown-summary"] = "text"
     no_ignore_defaults: bool = False
     ruleset: str | None = None
     #: Policy profile name (e.g. "nist-2026") or path to a policy YAML file.

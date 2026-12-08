@@ -1,0 +1,50 @@
+# Privileged half of the two-workflow PR pattern (see docs/github-action.md).
+# Runs after "rsashift" completes, in the base repository's context, with
+# permission to comment. It never checks out or runs PR code. The artifact
+# is untrusted data: the PR number must match the PR whose head commit was
+# scanned, and the body is size-capped and posted only as a comment.
+name: rsashift-comment
+
+on:
+  workflow_run:
+    workflows: [rsashift]
+    types: [completed]
+
+permissions:
+  contents: read
+
+jobs:
+  comment:
+    if: github.event.workflow_run.event == 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      actions: read
+      pull-requests: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: rsashift-comment
+          path: ${{ runner.temp }}/rsashift-comment
+          run-id: ${{ github.event.workflow_run.id }}
+          github-token: ${{ github.token }}
+
+      - name: Validate and post
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          RUN_HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          DIR: ${{ runner.temp }}/rsashift-comment
+        run: |
+          set -euo pipefail
+          pr="$(head -c 16 "$DIR/pr-number" | tr -d '[:space:]')"
+          if [[ ! "$pr" =~ ^[0-9]{1,10}$ ]]; then
+            echo "::error::artifact PR number is not a number"; exit 1
+          fi
+          head_sha="$(gh api "repos/$REPO/pulls/$pr" --jq .head.sha)"
+          if [[ "$head_sha" != "$RUN_HEAD_SHA" ]]; then
+            echo "::error::PR $pr head does not match the scanned commit"; exit 1
+          fi
+          head -c 60000 "$DIR/summary.md" > "$RUNNER_TEMP/body.md"
+          gh pr comment "$pr" --repo "$REPO" --body-file "$RUNNER_TEMP/body.md" --edit-last --create-if-none

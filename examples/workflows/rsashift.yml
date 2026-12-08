@@ -1,0 +1,47 @@
+# Unprivileged half of the two-workflow PR pattern (see docs/github-action.md).
+# Runs on pull requests, including from forks, with a read-only token. It
+# scans the PR code and uploads the summary as an artifact. It never comments
+# itself, because fork PRs cannot get a write token here.
+name: rsashift
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan
+        id: scan
+        # Pin to a full commit SHA of a reviewed RSAShift release, e.g.
+        # uses: OWNER/rsashift-scanner@<40-hex-sha> # vX.Y.Z
+        uses: ./
+        with:
+          format: json
+          output: rsashift.json
+          upload-sarif: "false"
+        continue-on-error: true
+
+      - name: Prepare comment payload
+        shell: bash
+        env:
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          mkdir -p rsashift-comment
+          rsashift rescore rsashift.json --format markdown-summary --output rsashift-comment/summary.md
+          printf '%s\n' "$PR_NUMBER" > rsashift-comment/pr-number
+
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: rsashift-comment
+          path: rsashift-comment/
+          retention-days: 3

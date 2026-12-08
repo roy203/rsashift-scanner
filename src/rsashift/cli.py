@@ -96,7 +96,7 @@ def schema_export(
         output.write_text(text, encoding="utf-8")
 
 
-FORMATS = ("text", "json", "sarif")
+FORMATS = ("text", "json", "sarif", "markdown-summary")
 LOG_LEVELS = ("debug", "info", "warning", "error")
 LOG_FORMATS = ("json", "console")
 
@@ -110,7 +110,10 @@ def scan_cmd(
         ),
     ],
     output_format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: text, json or sarif.")
+        str,
+        typer.Option(
+            "--format", "-f", help="Output format: text, json, sarif or markdown-summary."
+        ),
     ] = "text",
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write the report to FILE.")
@@ -239,7 +242,10 @@ def rescore_cmd(
         typer.Option("--exceptions", help="Current .rsashift.yml to apply file exceptions."),
     ] = None,
     output_format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: text, json or sarif.")
+        str,
+        typer.Option(
+            "--format", "-f", help="Output format: text, json, sarif or markdown-summary."
+        ),
     ] = "text",
     output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to FILE.")] = None,
     fail_on: Annotated[
