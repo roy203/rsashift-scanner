@@ -25,7 +25,8 @@ class _M(BaseModel):
 
 class LibraryEntry(_M):
     id: str
-    pypi: tuple[str, ...]
+    pypi: tuple[str, ...] = ()
+    npm: tuple[str, ...] = ()
     code_libraries: tuple[str, ...] = ()
     pq_capable_from: str | None = None
     abandoned: bool = False
@@ -36,6 +37,11 @@ class LibraryEntry(_M):
     def _norm(cls, v: tuple[str, ...]) -> tuple[str, ...]:
         return tuple(normalize_name(x) for x in v)
 
+    @field_validator("npm")
+    @classmethod
+    def _lower(cls, v: tuple[str, ...]) -> tuple[str, ...]:
+        return tuple(x.lower() for x in v)
+
 
 class Catalogue(_M):
     version: int
@@ -43,6 +49,9 @@ class Catalogue(_M):
 
     def by_pypi(self) -> dict[str, LibraryEntry]:
         return {n: e for e in self.entries for n in e.pypi}
+
+    def by_npm(self) -> dict[str, LibraryEntry]:
+        return {n: e for e in self.entries for n in e.npm}
 
 
 @cache
@@ -53,8 +62,14 @@ def load_catalogue(root: str | None = None) -> Catalogue:
     except (OSError, yaml.YAMLError, ValidationError) as exc:
         raise PolicyError(f"libraries.yml: {exc}") from exc
     seen: dict[str, str] = {}
+    ids: set[str] = set()
     for e in cat.entries:
-        for n in e.pypi:
+        if e.id in ids:
+            raise PolicyError(f"libraries.yml: duplicate id {e.id}")
+        ids.add(e.id)
+        if not (e.pypi or e.npm):
+            raise PolicyError(f"libraries.yml: {e.id} lists no package")
+        for n in (*(f"pypi:{x}" for x in e.pypi), *(f"npm:{x}" for x in e.npm)):
             if n in seen:
                 raise PolicyError(f"libraries.yml: package {n} listed in {seen[n]} and {e.id}")
             seen[n] = e.id

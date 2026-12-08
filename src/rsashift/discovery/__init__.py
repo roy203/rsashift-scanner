@@ -13,7 +13,14 @@ from rsashift.models import ScanUnit
 from rsashift.providers.base import Snapshot
 
 P0_SUPPORTED_KINDS = frozenset(
-    {"source:python", "manifest:python", "cert-or-key", "config:openssl", "config:nginx"}
+    {
+        "source:python",
+        "manifest:python",
+        "manifest:javascript",
+        "cert-or-key",
+        "config:openssl",
+        "config:nginx",
+    }
 )
 _IGNORE_FILE_MAX = 256 * 1024
 _MINIFIABLE = frozenset({"javascript", "typescript"})

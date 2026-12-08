@@ -57,7 +57,9 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   Minified bundles are skipped.
 - **Dependency manifests**: reads `requirements*.txt`, `pyproject.toml`,
   Pipfile, lock files and `setup.cfg` as data, and parses `setup.py` without
-  running it.
+  running it. For npm it reads `package.json`, `package-lock.json`,
+  `npm-shrinkwrap.json`, `yarn.lock` and `pnpm-lock.yaml` as data; no install
+  scripts run and the registry is never contacted.
 - **Certificates and keys**: reads X.509 metadata (key algorithm and size,
   signature hash, expiry). Private keys are flagged from their PEM label only.
   Key bodies are never read.

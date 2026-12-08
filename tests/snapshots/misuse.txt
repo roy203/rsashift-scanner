@@ -1,5 +1,5 @@
 RSAShift report
-engine 0.1.0.dev0 · ruleset 2026.12.2 · policy nist-2026 0.1.0 · schema 1.1.0
+engine 0.1.0.dev0 · ruleset 2026.12.3 · policy nist-2026 0.1.0 · schema 1.1.0
 target: <fixtures>/misuse @ worktree:da9c320c47a3cd79
 generated: 2026-12-08T00:00:00Z
 

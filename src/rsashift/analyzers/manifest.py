@@ -22,18 +22,20 @@ from rsashift.models import (
 class ManifestAnalyzer:
     id = MANIFEST_ANALYZER_ID
     version = "0.1.0"
-    kinds = frozenset({"manifest:python"})
+    kinds = frozenset({"manifest:python", "manifest:javascript"})
 
     def analyze(self, unit: ScanUnit, content: bytes, ctx: AnalysisContext) -> AnalysisResult:
         del ctx
-        catalogue = load_catalogue().by_pypi()
+        cat = load_catalogue()
+        catalogues = {"pypi": cat.by_pypi(), "npm": cat.by_npm()}
         deps = parse_manifest(PurePosixPath(unit.path).name, content, unit.path)
         out: list[RawDetection] = []
         for dep in deps:
-            entry = catalogue.get(dep.name)
+            entry = catalogues[dep.ecosystem].get(dep.name)
             if entry is None:
                 continue
-            rule_id = "RS-PYDEP-" + entry.id.upper().replace("_", "-")
+            prefix = "RS-NPMDEP-" if dep.ecosystem == "npm" else "RS-PYDEP-"
+            rule_id = prefix + entry.id.removeprefix("npm-").upper().replace("_", "-")
             params: dict[str, ParamValue] = {"package": entry.id, "abandoned": entry.abandoned}
             support = pq_support(entry, dep.version)
             if support is not None:

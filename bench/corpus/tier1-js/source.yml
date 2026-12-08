@@ -1,0 +1,2 @@
+# Tier 1 (JavaScript/TypeScript) reuses the JS rule fixtures and their rsashift-expect markers.
+rule_fixtures: ../../../tests/fixtures/rules/javascript

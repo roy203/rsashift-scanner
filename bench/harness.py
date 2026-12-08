@@ -256,6 +256,11 @@ LIMITATIONS = (
     "branch, and PBKDF2 iterations set on a separate PBEKeySpec. Their misses "
     "are counted in recall. One false positive found while writing the cases (a "
     "GCM IV filled by SecureRandom) was fixed before this report.",
+    "JavaScript/TypeScript tiers (tier1-js, tier2-js) cover Node crypto, "
+    "WebCrypto, node:tls and node-forge patterns only. Three tier2-js cases are "
+    "labelled with misuse the analyzer cannot see: a key size passed as a "
+    "function argument, an algorithm chosen by a conditional expression, and a "
+    "zero-filled IV from Buffer.alloc. Their misses are counted in recall.",
 )
 
 

@@ -137,3 +137,79 @@ def test_java_no_mutation_silently_missed() -> None:
     assert len(applied) >= 20
     missed = [o for o in applied if o.outcome == "missed"]
     assert not missed, missed
+
+
+# --------------------------------------------------------------------------- JS (step29 task-02)
+JS_T2 = Path(__file__).parent.parent / "bench" / "corpus" / "tier2-js"
+JS_FIX = Path(__file__).parent / "fixtures" / "rules" / "javascript"
+
+
+def test_js_tier2_cases_and_attribution() -> None:
+    import yaml
+
+    cases = sorted(p.parent for p in JS_T2.glob("*/expected.yml"))
+    assert len(cases) >= 20
+    assert "original code" in (JS_T2 / "ATTRIBUTION.md").read_text()
+    cwes: set[str] = set()
+    for c in cases:
+        exp = yaml.safe_load((c / "expected.yml").read_text())
+        cwes.update(exp["cwe"])
+        (src_file,) = [p for p in c.iterdir() if p.suffix in {".js", ".ts", ".mjs"}]
+        src = src_file.read_text().splitlines()
+        for f in exp["findings"]:
+            assert f["path"] == src_file.name
+            assert 1 <= f["line"] <= len(src), (c.name, f)
+    assert {"CWE-326", "CWE-327", "CWE-328", "CWE-330"} <= cwes
+    assert any(c.name.startswith("neg_") for c in cases)
+
+
+def test_tier1_rule_cases_include_js_fixtures() -> None:
+    from bench.harness import tier1_rule_cases
+
+    cases = tier1_rule_cases(JS_FIX)
+    assert {c.path.name for c in cases} == {
+        "node_pos.js", "node_neg.js", "webcrypto_pos.ts", "webcrypto_neg.ts",
+        "libs_pos.js", "libs_neg.js",
+    }  # fmt: skip
+    assert sum(len(c.expected) for c in cases) >= 25
+
+
+def test_js_tiers_publish_metrics() -> None:
+    from bench.harness import run
+
+    res = run(Path(__file__).parent.parent / "bench" / "corpus", tiers=["tier1-js", "tier2-js"])
+    for tier in ("tier1-js", "tier2-js"):
+        s = res["tiers"][tier]
+        assert s["cases"] > 0 and s["total"]["precision"] is not None, tier
+        assert s["total"]["recall"] is not None, tier
+
+
+def test_js_mutation_operators_keep_line_numbers() -> None:
+    from bench.mutate_js import OPERATORS
+    from bench.mutate_js import apply_operator as js_op
+
+    src = (
+        "const c = require('crypto');\n"
+        "function f(k) {\n  return c.createCipheriv('des-cbc', k, iv);\n}\n"
+    )
+    assert set(OPERATORS) == {
+        "variable-indirection",
+        "module-constant",
+        "template-literal",
+        "concat-split",
+    }
+    for op in OPERATORS:
+        out = js_op(op, src, 3)
+        assert out is not None and len(out.splitlines()) == len(src.splitlines()), op
+        assert "'des-cbc'" not in out.splitlines()[2] or op == "variable-indirection"
+
+
+def test_js_no_mutation_silently_missed() -> None:
+    from bench.mutate_js import mutation_outcomes as js_outcomes
+
+    applied = []
+    for name in ("node_pos.js", "libs_pos.js", "webcrypto_pos.ts"):
+        applied += [o for o in js_outcomes(JS_FIX / name) if o.outcome != "not-applicable"]
+    assert len(applied) >= 40
+    missed = [o for o in applied if o.outcome == "missed"]
+    assert not missed, missed

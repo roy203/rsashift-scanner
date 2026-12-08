@@ -1,4 +1,4 @@
-"""Python dependency manifest parsers (design section 4.3, FR-06).
+"""Dependency manifest parsers for Python and npm (design section 4.3, FR-06).
 
 Every parser reads text only. Nothing is installed, imported, fetched or
 executed: ``setup.py`` is read through the tree-sitter CST and only literal
@@ -16,7 +16,10 @@ from collections.abc import Iterable
 from dataclasses import dataclass
 from typing import Any, Literal
 
+import yaml
+
 Scope = Literal["main", "optional", "dev", "lock"]
+Ecosystem = Literal["pypi", "npm"]
 
 
 class ManifestError(ValueError):
@@ -25,12 +28,13 @@ class ManifestError(ValueError):
 
 @dataclass(frozen=True)
 class Dependency:
-    name: str  # PEP 503 normalised
+    name: str  # PEP 503 normalised (pypi) or lower-cased package name (npm)
     spec: str  # version specifier as written ("" when absent or a URL)
     version: str | None  # exact pinned version when known
     path: str
     line: int
     scope: Scope = "main"
+    ecosystem: Ecosystem = "pypi"
 
 
 _NAME_RE = re.compile(r"[-_.]+")
@@ -214,6 +218,182 @@ def _setup_py(content: bytes, path: str) -> list[Dependency]:
     return out
 
 
+# --------------------------------------------------------------------------- npm
+# package.json and the three lockfile formats are read as data only: no
+# scripts, no workspaces resolution, no registry access. YAML is loaded with
+# the safe loader and anchors/aliases are rejected before expansion.
+_NPM_NAME = re.compile(r"^(?:@[a-z0-9][\w.-]*/)?[a-z0-9][\w.-]*$")
+_NPM_EXACT = re.compile(r"^v?(\d+\.\d+\.\d+(?:[-+][0-9A-Za-z.-]+)?)$")
+_NPM_SECTIONS: tuple[tuple[str, Scope], ...] = (
+    ("dependencies", "main"),
+    ("devDependencies", "dev"),
+    ("optionalDependencies", "optional"),
+    ("peerDependencies", "optional"),
+)
+
+
+_KEY_LINE = re.compile(r"""^\s*(?P<q>["']?)(?P<k>[^"'\s][^"']*?)(?P=q)\s*:""")
+
+
+def _key_lines(text: str) -> dict[str, int]:
+    """First line of every mapping key: one pass, so large lockfiles stay linear."""
+    out: dict[str, int] = {}
+    for i, line in enumerate(text.splitlines(), 1):
+        m = _KEY_LINE.match(line)
+        if m:
+            out.setdefault(m.group("k"), i)
+    return out
+
+
+def _npm_dep(
+    name: str, spec: str, version: str | None, path: str, line: int, scope: Scope
+) -> Dependency | None:
+    lname = name.strip().lower()
+    if not _NPM_NAME.match(lname):
+        return None
+    return Dependency(lname, spec, version, path, line, scope, "npm")
+
+
+def _npm_exact(spec: str) -> str | None:
+    m = _NPM_EXACT.match(spec.strip())
+    return m.group(1) if m else None
+
+
+def _json_object(text: str) -> dict[str, Any]:
+    data = json.loads(text)
+    if not isinstance(data, dict):
+        raise ManifestError("top level is not an object")
+    return data
+
+
+def _package_json(text: str, path: str) -> list[Dependency]:
+    data = _json_object(text)
+    lines = _Lines(text)
+    out: list[Dependency] = []
+    for section, scope in _NPM_SECTIONS:
+        table = data.get(section) or {}
+        if not isinstance(table, dict):
+            raise ManifestError(f"{section} is not an object")
+        for name, spec in table.items():
+            spec = spec if isinstance(spec, str) else ""
+            d = _npm_dep(name, spec, _npm_exact(spec), path, lines.find(f'"{name}"'), scope)
+            if d:
+                out.append(d)
+    return out
+
+
+def _package_lock(text: str, path: str) -> list[Dependency]:
+    data = _json_object(text)
+    keys = _key_lines(text)
+    out: list[Dependency] = []
+    packages = data.get("packages")
+    if packages is not None:  # lockfileVersion 2 and 3
+        if not isinstance(packages, dict):
+            raise ManifestError("packages is not an object")
+        for key, info in packages.items():
+            if "node_modules/" not in key or not isinstance(info, dict):
+                continue  # the root project and workspace members
+            name = key.rsplit("node_modules/", 1)[1]
+            version = info.get("version")
+            version = version if isinstance(version, str) else None
+            spec = f"={version}" if version else ""
+            d = _npm_dep(name, spec, version, path, keys.get(key, 1), "lock")
+            if d:
+                out.append(d)
+        return out
+    deps = data.get("dependencies") or {}  # lockfileVersion 1
+    if not isinstance(deps, dict):
+        raise ManifestError("dependencies is not an object")
+    for name, info in deps.items():
+        version = info.get("version") if isinstance(info, dict) else None
+        version = version if isinstance(version, str) else None
+        spec = f"={version}" if version else ""
+        d = _npm_dep(name, spec, version, path, keys.get(name, 1), "lock")
+        if d:
+            out.append(d)
+    return out
+
+
+_YARN_ENTRY = re.compile(r"^(?P<keys>[^\s#].*):\s*$")
+_YARN_VERSION = re.compile(r"^\s+version:?\s+\"?(?P<v>[^\"\s]+)\"?\s*$")
+
+
+def _yarn_key_name(key: str) -> str:
+    key = key.strip().strip('"').strip("'")
+    at = key.find("@", 1)  # a leading @ belongs to the scope
+    return key[:at] if at > 0 else key
+
+
+def _yarn_lock(text: str, path: str) -> list[Dependency]:
+    """yarn v1 and berry lockfiles: entry headers followed by an indented version."""
+    out: list[Dependency] = []
+    current: tuple[str, int] | None = None
+    for i, raw in enumerate(text.splitlines(), 1):
+        m = _YARN_ENTRY.match(raw)
+        if m:
+            first = m.group("keys").split(",")[0]
+            name = _yarn_key_name(first)
+            current = None if name == "__metadata" else (name, i)
+            continue
+        v = _YARN_VERSION.match(raw)
+        if v and current is not None:
+            version = v.group("v")
+            d = _npm_dep(current[0], f"={version}", version, path, current[1], "lock")
+            if d:
+                out.append(d)
+            current = None
+    return out
+
+
+def _pnpm_key(key: str) -> tuple[str, str | None]:
+    key = key.lstrip("/").split("(", 1)[0]
+    at = key.find("@", 1)
+    if at <= 0:  # pnpm v5 used name/version
+        name, _, ver = key.rpartition("/")
+        return (name, ver or None) if name else (key, None)
+    return key[:at], key[at + 1 :] or None
+
+
+_YAML_SAFE: type[yaml.SafeLoader] = getattr(yaml, "CSafeLoader", yaml.SafeLoader)
+
+
+def _has_alias(text: str) -> bool:
+    """True when the YAML stream uses an alias; checked before any expansion."""
+    return any(isinstance(ev, yaml.AliasEvent) for ev in yaml.parse(text, Loader=_YAML_SAFE))
+
+
+def _pnpm_lock(text: str, path: str) -> list[Dependency]:
+    if _has_alias(text):
+        raise ManifestError("YAML aliases are not accepted in pnpm-lock.yaml")
+    if hasattr(yaml, "CSafeLoader"):  # libyaml-backed safe loader when built
+        data = yaml.load(text, Loader=yaml.CSafeLoader)
+    else:
+        data = yaml.safe_load(text)
+    if data is None:
+        return []
+    if not isinstance(data, dict):
+        raise ManifestError("top level is not a mapping")
+    packages = data.get("packages") or {}
+    if not isinstance(packages, dict):
+        raise ManifestError("packages is not a mapping")
+    keys = _key_lines(text)
+    out: list[Dependency] = []
+    for key in packages:
+        if not isinstance(key, str):
+            continue
+        name, version = _pnpm_key(key)
+        spec = f"={version}" if version else ""
+        d = _npm_dep(name, spec, version, path, keys.get(key, 1), "lock")
+        if d:
+            out.append(d)
+    return out
+
+
+NPM_MANIFESTS = frozenset(
+    {"package.json", "package-lock.json", "npm-shrinkwrap.json", "yarn.lock", "pnpm-lock.yaml"}
+)
+
+
 _REQ_FILE = re.compile(r"^requirements([-_.][\w.-]*)?\.(txt|in)$")
 
 
@@ -236,11 +416,20 @@ def parse_manifest(filename: str, content: bytes, path: str) -> list[Dependency]
             return _lockfile(text, path)
         if lname == "setup.cfg":
             return _setup_cfg(text, path)
+        if lname == "package.json":
+            return _package_json(text, path)
+        if lname in {"package-lock.json", "npm-shrinkwrap.json"}:
+            return _package_lock(text, path)
+        if lname == "yarn.lock":
+            return _yarn_lock(text, path)
+        if lname == "pnpm-lock.yaml":
+            return _pnpm_lock(text, path)
     except (
         UnicodeDecodeError,
         tomllib.TOMLDecodeError,
         json.JSONDecodeError,
         configparser.Error,
+        yaml.YAMLError,
     ) as exc:
         raise ManifestError(f"{path}: {exc}") from exc
     except (AttributeError, TypeError) as exc:  # structurally unexpected content

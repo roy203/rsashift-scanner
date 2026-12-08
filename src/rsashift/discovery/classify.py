@@ -30,6 +30,13 @@ PY_MANIFESTS = {
     "pyproject.toml", "pipfile", "pipfile.lock", "poetry.lock", "uv.lock",
     "setup.py", "setup.cfg", "pdm.lock",
 }  # fmt: skip
+NPM_MANIFESTS = {
+    "package.json",
+    "package-lock.json",
+    "npm-shrinkwrap.json",
+    "yarn.lock",
+    "pnpm-lock.yaml",
+}
 _REQ_RE = re.compile(r"^requirements([-_.][\w.-]*)?\.(txt|in)$")
 CERT_EXTS = {".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".jks", ".csr", ".p7b"}
 _PEM_RE = re.compile(rb"-----BEGIN [A-Z0-9 ]{1,40}-----")
@@ -114,6 +121,8 @@ def classify(path: str, head: bytes) -> Classification:
         return Classification("cert-or-key", None, tags)
     if lname in PY_MANIFESTS or _REQ_RE.match(lname):
         return Classification("manifest:python", "python", tags)
+    if lname in NPM_MANIFESTS:
+        return Classification("manifest:javascript", "javascript", tags)
     cfg = _config_kind(lname, tuple(x.lower() for x in parts), head)
     if cfg:
         return Classification(cfg, None, tags)

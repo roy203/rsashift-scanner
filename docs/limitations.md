@@ -26,9 +26,11 @@
 - **Resolution depth.** Constants, aliases, f-strings with constant parts,
   `**kwargs` dictionaries and one-hop wrappers are resolved. Deeper data flow
   across functions and modules is not.
-- **Dependencies.** Only declared direct dependencies are read. Transitive
-  dependencies are not resolved, and the library catalogue facts are still
-  being verified.
+- **Dependencies.** Manifests list declared dependencies; lock files also
+  list the transitive packages they pin. Nothing is resolved beyond what the
+  files state, npm workspaces are not followed, and the library catalogue
+  facts are still being verified. A `pnpm-lock.yaml` that uses YAML aliases
+  is reported as unparseable rather than expanded.
 - **Accuracy evidence.** The published benchmark covers synthetic cases
   written alongside the rules. Accuracy on real repositories has not been
   measured yet (Tier 3 is pending).

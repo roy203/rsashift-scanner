@@ -101,3 +101,53 @@ entries:
     pq_capable_from: null
     abandoned: false
     notes: ["Argon2 password hashing."]
+  # npm packages (step 29). Ids carry an "npm-" prefix so they never collide
+  # with a PyPI entry of the same project name.
+  - id: npm-node-forge
+    npm: [node-forge]
+    code_libraries: [node-forge]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Pure-JS TLS/PKI toolkit; no post-quantum algorithms known at catalogue date (verify)."]
+  - id: npm-jsonwebtoken
+    npm: [jsonwebtoken]
+    code_libraries: [jsonwebtoken]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["JWT signing with RS/ES/HS algorithms; no ML-DSA support known at catalogue date (verify)."]
+  - id: npm-bcrypt
+    npm: [bcrypt, bcryptjs]
+    code_libraries: [bcrypt]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Password hashing; not affected by quantum attacks in a way that requires migration."]
+  - id: npm-tweetnacl
+    npm: [tweetnacl]
+    code_libraries: [tweetnacl]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["X25519/Ed25519 port of NaCl; no post-quantum algorithms (verify)."]
+  - id: npm-noble-curves
+    npm: ["@noble/curves"]
+    code_libraries: [noble-curves]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Elliptic-curve library; post-quantum schemes live in @noble/post-quantum (verify)."]
+  - id: npm-noble-hashes
+    npm: ["@noble/hashes"]
+    code_libraries: [noble-hashes]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Hash functions and KDFs only; no public-key algorithms."]
+  - id: npm-noble-post-quantum
+    npm: ["@noble/post-quantum"]
+    code_libraries: [noble-post-quantum]
+    pq_capable_from: "0"
+    abandoned: false
+    notes: ["ML-KEM, ML-DSA and SLH-DSA in every released version (verify)."]
+  - id: npm-crypto-js
+    npm: [crypto-js]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: true
+    notes: ["Upstream README states active development is discontinued; prefer WebCrypto or node:crypto (verify)."]
