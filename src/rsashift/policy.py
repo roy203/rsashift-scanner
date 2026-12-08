@@ -42,6 +42,7 @@ from rsashift.models import (
     FindingDates,
     Severity,
 )
+from rsashift.suppressions import Suppressions, apply
 
 POLICY_SCHEMA_ID = "https://rsashift.com/schemas/policy-1.json"
 _SEMVER = re.compile(r"^\d+\.\d+\.\d+$")
@@ -415,14 +416,16 @@ def evaluate(
     inventory: Sequence[CryptoAsset],
     coverage: Coverage,
     policy: LoadedPolicy,
-    suppressions: Sequence[object] = (),
+    suppressions: Suppressions | None = None,
+    today: str = "9999-12-31",
 ) -> tuple[Finding, ...]:
     """Pure: same inputs give the same findings, sorted by (policy_id, asset_id).
 
-    ``coverage`` and ``suppressions`` are accepted for the stable signature;
-    suppressions are applied from step 11 and coverage drives scoring caps.
+    Suppressions are attached, never used to drop findings. ``today``
+    (YYYY-MM-DD, UTC) decides expiry. ``coverage`` is accepted for the stable
+    signature; it drives scoring caps, not findings.
     """
-    del coverage, suppressions
+    del coverage
     out: list[Finding] = []
     for entry in policy.policy.entries:
         pred = policy.predicates[entry.id]
@@ -442,6 +445,8 @@ def evaluate(
                     _finding(entry, a, FindingClass.INSUFFICIENT_EVIDENCE, Severity.INFO, msg)
                 )
     out.sort(key=lambda f: (f.policy_id, f.asset_id or "", f.finding_class.value))
+    if suppressions is not None:
+        return apply(out, suppressions, today)
     return tuple(out)
 
 

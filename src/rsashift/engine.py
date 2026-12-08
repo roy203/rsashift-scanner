@@ -35,6 +35,13 @@ from rsashift.providers.base import Snapshot
 from rsashift.providers.local import LocalDirProvider
 from rsashift.rules import Ruleset, load_ruleset
 from rsashift.serialize import SCHEMA_VERSION, finalize
+from rsashift.suppressions import (
+    CONFIG_FILE,
+    FileException,
+    Suppressions,
+    load_exceptions,
+    unapplied_notes,
+)
 
 BASE_LIMITATIONS = (
     "Static source assessment only. Not a security certification.",
@@ -120,8 +127,11 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     snapshot = LocalDirProvider().open(target, config.limits)
     try:
         h = hashlib.sha256()
+        exceptions: tuple[FileException, ...] = ()
         for entry in snapshot.iter_files():
             h.update(f"{entry.path}\0{entry.blob_sha or entry.size}\n".encode())
+            if entry.path == CONFIG_FILE:
+                exceptions = load_exceptions(snapshot.read(entry, config.limits.max_file_bytes))
         input_hash = h.hexdigest()
         units = discover(
             snapshot,
@@ -135,8 +145,9 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     finally:
         snapshot.close()
 
+    meta_date = _now(config)
     meta = Metadata(
-        generated_at=_now(config),
+        generated_at=meta_date,
         engine_version=__version__,
         ruleset_version=ruleset.version,
         policy=(
@@ -153,12 +164,26 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         limits=config.limits,
     )
     coverage = ledger.to_model()
-    findings = evaluate(inventory, coverage, policy) if policy is not None else ()
+    inline = tuple(dict.fromkeys(x for d in detections for x in d.suppress))
+    findings = (
+        evaluate(
+            inventory,
+            coverage,
+            policy,
+            Suppressions(inline=inline, exceptions=exceptions),
+            today=meta_date[:10],
+        )
+        if policy is not None
+        else ()
+    )
     body = ReportBody(
         coverage=coverage,
         inventory=inventory,
         findings=findings,
+        suppressed_count=sum(
+            1 for f in findings if f.suppression is not None and f.suppression.status == "accepted"
+        ),
         score=ScoreResult(state=ScoreState.NO_ASSETS_DETECTED),
-        limitations=BASE_LIMITATIONS,
+        limitations=BASE_LIMITATIONS + unapplied_notes(inline),
     )
     return finalize(Report(schema_version=SCHEMA_VERSION, metadata=meta, body=body))

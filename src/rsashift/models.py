@@ -247,6 +247,7 @@ class InlineSuppression(_Model):
     reason: str | None = None
     until: str | None = None
     line: int
+    path: str = ""
 
 
 # --------------------------------------------------------------------------- inventory

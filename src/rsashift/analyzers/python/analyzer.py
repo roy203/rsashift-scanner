@@ -40,6 +40,7 @@ from rsashift.models import (
     ScanUnit,
 )
 from rsashift.rules import Rule
+from rsashift.suppressions import inline_from_tree
 
 DYNAMIC_RULE_ID = "RS-PY-DYNAMIC-ACCESS"
 _DEF_TYPES = {"function_definition", "class_definition"}
@@ -260,6 +261,14 @@ class PythonAnalyzer:
         for node in iter_nodes(root):
             out.extend(self._match_node(node, scope, values, idx, unit, lines))
         out.extend(self._wrapper_sites(root, scope, values, idx, unit, lines))
+        sups = inline_from_tree(root, lines, unit.path)
+        if sups:
+            out = [
+                d.model_copy(
+                    update={"suppress": tuple(x for x in sups if x.line == d.location.line)}
+                )
+                for d in out
+            ]
         return AnalysisResult(detections=tuple(out), parse_errors=count_errors(root))
 
     # ------------------------------------------------------------------ direct
