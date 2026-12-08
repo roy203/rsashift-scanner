@@ -1,0 +1,41 @@
+# Rule authoring
+
+Detection rules live in `src/rsashift/ruleset/rules/<language>/<family>.yml`
+and are validated by `rsashift rules validate`. The schema is exported with
+`rsashift schema export rule`.
+
+```yaml
+- id: RS-PY-HASHLIB-MD5
+  title: MD5 via hashlib
+  analyzers: [python]
+  match:
+    calls: [hashlib.md5]          # fully qualified; aliases are resolved
+  asset:
+    asset_type: algorithm
+    primitive: MD5
+    functions: [hash]
+    library: python-stdlib
+  params:                          # optional argument extraction
+    - {name: key_size, position: 0, keyword: bits}
+    - {name: mode, position: 1, keyword: mode, map: {MODE_ECB: ECB}}
+    - {name: static_iv, position: 2, keyword: iv, presence: static}
+  cwe: [CWE-328]
+  tests:
+    positive: [tests/fixtures/rules/python/hashlib_pos.py]
+    negative: [tests/fixtures/rules/python/hashlib_neg.py]
+```
+
+- `presence: static` records that an argument is hard-coded without copying
+  its value into the report.
+- Calls on instances resolve to the class: `AESGCM(key).encrypt(...)` and
+  `aead = AESGCM(key); aead.encrypt(...)` both match
+  `...aead.AESGCM.encrypt`.
+- Positive fixtures mark each expected detection with a trailing comment
+  `# rsashift-expect: RULE-ID`. Negative fixtures must produce no detection
+  for the rule.
+- Regular expressions anywhere in the codebase must not contain nested
+  unbounded quantifiers. `tests/test_lints.py` enforces this.
+
+After changing rules, regenerate the benchmark (`uv run python -m bench run`)
+and, if report hashes change, the determinism golden file (see
+[bench/README.md](../bench/README.md)).

@@ -1,0 +1,51 @@
+# CLI reference
+
+```
+rsashift scan TARGET [options]
+rsashift explain POLICY_ID [--policy PROFILE|FILE]
+rsashift version [--json]
+rsashift rules list | show RULE_ID | validate
+rsashift schema export report|rule
+```
+
+`TARGET` is a local directory. Remote GitHub URLs are planned (P1) and are not
+accepted yet.
+
+## `scan` options
+
+| Option | Default | Meaning |
+|---|---|---|
+| `-f, --format` | `text` | `text`, `json` or `sarif` |
+| `-o, --output FILE` | stdout | Write the report to a file |
+| `--policy` | `nist-2026` | Policy profile name or path to a policy YAML file |
+| `--ruleset DIR` | built-in | Alternative ruleset directory |
+| `--max-file-size N` | 1 MiB | Skip larger files (recorded in coverage) |
+| `--timeout S` | 900 | Wall-clock limit. The report is partial after it |
+| `-j, --jobs N` | CPU-based | Parallel analyzer worker processes |
+| `--snippets` | off | Include source lines in the report |
+| `--no-ignore-defaults` | off | Scan default-ignored paths (e.g. `node_modules`) |
+| `--no-color`, `-q/--quiet` | off | Output styling |
+| `--log-level`, `--log-format` | `warning`, `console` | Structured logs on stderr. File contents are never logged |
+| `--fail-on` | none | Repeatable gates: `severity=high`, `grade=C`, `score=70` |
+
+## Exit codes
+
+| Code | Meaning |
+|---|---|
+| 0 | Scan complete, no gate failed |
+| 1 | A `--fail-on` gate failed |
+| 2 | Error (unreadable target, internal error) |
+| 3 | Usage error (bad option, invalid policy or ruleset) |
+| 4 | Partial scan: a limit was reached and the report says which |
+
+A failed gate takes precedence (exit 1). A partial scan with no failed gate
+exits with 4, not 0, so that CI cannot mistake incomplete results for a pass.
+
+## Suppressions
+
+Add an inline comment on the reported line:
+`# rsashift: ignore WK-005 reason="test vector only"` (several ids may be
+comma-separated; `until=YYYY-MM-DD` sets an expiry). A reason is required, and
+an ignore without one has no effect. File-level exceptions go
+in `.rsashift.yml` at the repository root. Suppressed findings stay in the
+report and are marked as suppressed.
