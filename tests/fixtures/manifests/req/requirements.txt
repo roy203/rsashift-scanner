@@ -1,0 +1,11 @@
+# crypto deps
+-r requirements-dev.txt
+-c ../../outside-constraints.txt
+--index-url https://example.invalid/simple
+cryptography==43.0.1  # pinned
+PyCryptodome>=3.20,<4
+pyjwt[crypto] >= 2.8 ; python_version >= "3.9"
+liboqs_python @ https://example.invalid/liboqs.tar.gz
+-e git+https://example.invalid/repo.git#egg=paramiko
+
+requests

@@ -1,0 +1,6 @@
+[packages]
+pycryptodomex = "==3.20.0"
+ecdsa = {version = ">=0.18"}
+
+[dev-packages]
+passlib = "*"

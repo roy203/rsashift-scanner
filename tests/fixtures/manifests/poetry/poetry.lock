@@ -1,0 +1,7 @@
+[[package]]
+name = "paramiko"
+version = "3.4.0"
+
+[[package]]
+name = "pyopenssl"
+version = "24.1.0"

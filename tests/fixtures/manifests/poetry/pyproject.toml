@@ -1,0 +1,10 @@
+[tool.poetry]
+name = "demo"
+
+[tool.poetry.dependencies]
+python = "^3.11"
+paramiko = "^3.4"
+pyOpenSSL = { version = "24.1.0", optional = true }
+
+[tool.poetry.group.dev.dependencies]
+argon2-cffi = "*"
