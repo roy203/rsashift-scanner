@@ -22,6 +22,17 @@ from rsashift.analyzers.python.parse import iter_nodes, string_value, text
 from rsashift.analyzers.python.resolve import _SCOPE_TYPES, ModuleScope, _enclosing_scope
 from rsashift.models import ParamResolution
 
+
+class Ref(str):
+    """A resolved qualified name (import, constructor or constant reference).
+
+    Distinct from a string literal: a reference is only meaningful through a
+    rule's canonical-name map, never as an algorithm-identifier string.
+    """
+
+    __slots__ = ()
+
+
 Value = str | int | float | bool | None
 Result = tuple[Value, ParamResolution]
 
@@ -184,8 +195,39 @@ class ValueResolver:
             res = self._scope.resolve(target)
             if res is None or res.dynamic:
                 return UNRESOLVED
-            return res.qualname, _L
+            return Ref(res.qualname), _L
         return UNRESOLVED
+
+    def dict_entries(self, node: ts.Node | None, depth: int = 0) -> dict[str, ts.Node] | None:
+        """Entries of a dict literal with string keys, directly or via a once-bound name."""
+        if node is None or depth > _MAX_DEPTH:
+            return None
+        if node.type == "parenthesized_expression":
+            inner = next((c for c in node.named_children if c.type != "comment"), None)
+            return self.dict_entries(inner, depth + 1)
+        if node.type == "identifier":
+            for sc in self._scopes_at(node.start_byte):
+                binds = self._binds.get((text(node), sc))
+                if not binds:
+                    continue
+                if len(binds) != 1 or binds[0].kind != "assign":
+                    return None
+                return self.dict_entries(binds[0].value, depth + 1)
+            return None
+        if node.type != "dictionary":
+            return None
+        out: dict[str, ts.Node] = {}
+        for pair in node.named_children:
+            if pair.type == "comment":
+                continue
+            if pair.type != "pair":
+                return None  # ** expansion inside the literal: unknown keys
+            key = string_value(pair.child_by_field_name("key"))
+            value = pair.child_by_field_name("value")
+            if key is None or value is None:
+                return None
+            out[key] = value
+        return out
 
     def _binop(self, node: ts.Node, depth: int, seen: frozenset[tuple[str, int]]) -> Result:
         lv, ls = self._eval(node.child_by_field_name("left"), depth + 1, seen)
@@ -194,6 +236,8 @@ class ValueResolver:
         if _U in (ls, rs):
             return UNRESOLVED
         status = worst(ls, rs)
+        if isinstance(lv, Ref) or isinstance(rv, Ref):
+            return UNRESOLVED
         if isinstance(lv, str) and isinstance(rv, str) and op == "+":
             joined = lv + rv
             return (joined, status) if len(joined) <= _MAX_STR else UNRESOLVED
@@ -236,7 +280,7 @@ class ValueResolver:
             return (v, _C) if s is not _U else UNRESOLVED
         res = self._scope.resolve(node)
         if res is not None and not res.dynamic:
-            return res.qualname, _L
+            return Ref(res.qualname), _L
         return UNRESOLVED
 
 
