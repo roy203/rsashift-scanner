@@ -182,3 +182,10 @@ def render(report: Report, color: bool = False, max_findings: int = 20) -> str:
     for lim in body.limitations:
         con.print(f"  - {escape(lim)}")
     return buf.getvalue()
+
+
+def render_summary(report: Report) -> str:
+    """One line for --quiet: grade or state plus counts."""
+    head = _banner(report).plain
+    n = len(report.body.findings)
+    return f"{head}  [{n} findings, {report.body.suppressed_count} suppressed]"

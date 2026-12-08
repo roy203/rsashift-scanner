@@ -5,7 +5,9 @@ from __future__ import annotations
 import datetime as _dt
 import hashlib
 import os
-from typing import Literal
+import time
+import uuid
+from typing import Any, Literal
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -16,8 +18,10 @@ from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.discovery import DiscoveryOptions, discover
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.inventory import normalize
+from rsashift.log import get_logger
 from rsashift.models import (
     AnalyzerInfo,
+    CryptoAsset,
     FileEntry,
     Limits,
     Metadata,
@@ -63,6 +67,9 @@ class ScanConfig(BaseModel):
     analyzers: tuple[str, ...] | None = None
     #: Explicit programmatic opt-in to extra analyzers: id -> "module:Class".
     analyzer_specs: dict[str, str] | None = None
+    #: Keep source line snippets in the report (off by default: snippets can
+    #: contain secrets). Fingerprints are computed before snippets are dropped.
+    snippets: bool = False
     now: str | None = None
 
 
@@ -85,6 +92,7 @@ def _analyze(
     guard: LimitGuard,
     ledger: CoverageLedger,
     cancel: CancellationToken | None,
+    log: Any,
 ) -> list[RawDetection]:
     kinds = supported_kinds(specs) if specs else frozenset()
     items: list[tuple[ScanUnit, bytes]] = []
@@ -101,6 +109,14 @@ def _analyze(
     )
     detections: list[RawDetection] = []
     for o in pool.run(items, cancel=cancel, should_continue=guard.time_ok):
+        log.debug(
+            "analysis.unit",
+            file=o.unit.path,
+            kind=o.unit.kind,
+            analyzer=",".join(o.analyzers) or None,
+            status=o.failure or "ok",
+            detections=len(o.detections),
+        )
         if o.failure == "cancelled":
             ledger.record_skip(o.unit.path, o.unit.size, "not-analyzed")
             ledger.mark_partial("cancelled" if cancel and cancel.cancelled else "wall-clock-limit")
@@ -115,6 +131,9 @@ def _analyze(
 
 
 def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = None) -> Report:
+    started = time.monotonic()
+    log = get_logger(scan_id=uuid.uuid4().hex[:16])
+    log.info("scan.start", policy=config.policy, jobs=config.jobs)
     ruleset = load_ruleset(config.ruleset)
     policy = load_policy(config.policy) if config.policy else None
     # analyzer_specs is an explicit injection hook; it replaces the default set.
@@ -140,7 +159,12 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
             ledger,
             DiscoveryOptions(no_ignore_defaults=config.no_ignore_defaults),
         )
-        detections = _analyze(snapshot, units, specs, ruleset, config, guard, ledger, cancel)
+        log.debug(
+            "discovery.done",
+            units=len(units),
+            duration_ms=round((time.monotonic() - started) * 1000),
+        )
+        detections = _analyze(snapshot, units, specs, ruleset, config, guard, ledger, cancel, log)
         inventory = normalize(detections)
         revision = snapshot.revision or f"worktree:{input_hash[:16]}"
     finally:
@@ -179,7 +203,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     )
     body = ReportBody(
         coverage=coverage,
-        inventory=inventory,
+        inventory=inventory if config.snippets else _without_snippets(inventory),
         findings=findings,
         suppressed_count=sum(
             1 for f in findings if f.suppression is not None and f.suppression.status == "accepted"
@@ -191,4 +215,28 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         ),
         limitations=BASE_LIMITATIONS + unapplied_notes(inline),
     )
-    return finalize(Report(schema_version=SCHEMA_VERSION, metadata=meta, body=body))
+    report = finalize(Report(schema_version=SCHEMA_VERSION, metadata=meta, body=body))
+    log.info(
+        "scan.done",
+        state=report.body.score.state.value,
+        findings=len(findings),
+        files_analyzed=coverage.files_analyzed,
+        duration_ms=round((time.monotonic() - started) * 1000),
+    )
+    return report
+
+
+def _without_snippets(inventory: tuple[CryptoAsset, ...]) -> tuple[CryptoAsset, ...]:
+    return tuple(
+        a.model_copy(
+            update={
+                "occurrences": tuple(
+                    o.model_copy(
+                        update={"evidence": o.evidence.model_copy(update={"snippet": None})}
+                    )
+                    for o in a.occurrences
+                )
+            }
+        )
+        for a in inventory
+    )

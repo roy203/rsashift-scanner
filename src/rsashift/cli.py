@@ -3,6 +3,8 @@
 from __future__ import annotations
 
 import json
+import os
+import sys
 from pathlib import Path
 from typing import Annotated
 
@@ -11,10 +13,32 @@ import typer
 from rsashift import __version__
 from rsashift.engine import ScanConfig, scan
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
+from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
+from rsashift.log import configure as configure_logging
+from rsashift.models import Limits
 from rsashift.policy import load_policy, policy_json_schema
+from rsashift.render.text import render as render_text
+from rsashift.render.text import render_summary
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
-from rsashift.serialize import canonical_json, report_json_schema
+from rsashift.serialize import SCHEMA_VERSION, canonical_json, report_json_schema
+
+
+def _map_usage_exit_code() -> None:
+    """Make option-parsing errors exit 3 (design 7.3) instead of Click's 2.
+
+    Exit 2 is reserved for errors such as an unreadable target. Typer >= 0.17
+    vendors Click as ``typer._click``; older releases use ``click``. The CLI
+    test matrix (``--bogus-flag``, ``--jobs 0``) guards this across upgrades.
+    """
+    try:
+        from typer._click.exceptions import UsageError
+    except ImportError:  # pragma: no cover - older Typer with external Click
+        from click.exceptions import UsageError  # type: ignore[import-not-found,no-redef]
+    UsageError.exit_code = EXIT_USAGE
+
+
+_map_usage_exit_code()
 
 app = typer.Typer(
     name="rsashift",
@@ -68,29 +92,117 @@ def schema_export(
         output.write_text(text, encoding="utf-8")
 
 
+FORMATS = ("text", "json")
+LOG_LEVELS = ("debug", "info", "warning", "error")
+LOG_FORMATS = ("json", "console")
+
+
 @app.command("scan")
 def scan_cmd(
     target: Annotated[str, typer.Argument(help="Path of the repository to scan.")],
     output_format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: json.")
-    ] = "json",
+        str, typer.Option("--format", "-f", help="Output format: text or json.")
+    ] = "text",
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write the report to FILE.")
     ] = None,
+    policy: Annotated[
+        str, typer.Option("--policy", help="Policy profile name or path to a policy file.")
+    ] = "nist-2026",
+    ruleset: Annotated[
+        Path | None, typer.Option("--ruleset", help="Directory of an alternative ruleset.")
+    ] = None,
+    max_file_size: Annotated[
+        int | None, typer.Option("--max-file-size", min=1, help="Skip files larger than N bytes.")
+    ] = None,
+    timeout: Annotated[
+        float | None,
+        typer.Option("--timeout", min=0.001, help="Wall-clock limit in seconds (partial after)."),
+    ] = None,
+    jobs: Annotated[
+        int | None, typer.Option("--jobs", "-j", min=1, help="Parallel analyzer processes.")
+    ] = None,
+    snippets: Annotated[
+        bool, typer.Option("--snippets", help="Include source line snippets in the report.")
+    ] = False,
+    no_ignore_defaults: Annotated[
+        bool, typer.Option("--no-ignore-defaults", help="Do not apply the default ignore list.")
+    ] = False,
+    no_color: Annotated[bool, typer.Option("--no-color", help="Disable colour output.")] = False,
+    quiet: Annotated[
+        bool, typer.Option("--quiet", "-q", help="Print only the one-line result.")
+    ] = False,
+    log_level: Annotated[
+        str, typer.Option("--log-level", help="debug, info, warning or error (stderr).")
+    ] = "warning",
+    log_format: Annotated[
+        str, typer.Option("--log-format", help="Log format: json or console.")
+    ] = "console",
 ) -> None:
     """Scan a repository and report its cryptographic inventory and resilience."""
-    if output_format != "json":
-        raise _usage(f"unsupported --format '{output_format}' (available: json)")
+    if output_format not in FORMATS:
+        raise _usage(f"unsupported --format '{output_format}' (available: {', '.join(FORMATS)})")
+    if log_level not in LOG_LEVELS:
+        raise _usage(f"unsupported --log-level '{log_level}' (available: {', '.join(LOG_LEVELS)})")
+    if log_format not in LOG_FORMATS:
+        raise _usage(f"unsupported --log-format '{log_format}' (available: json, console)")
+    configure_logging("error" if quiet else log_level, log_format)  # type: ignore[arg-type]
+    limits = Limits()
+    updates: dict[str, object] = {}
+    if max_file_size is not None:
+        updates["max_file_bytes"] = max_file_size
+    if timeout is not None:
+        updates["wall_clock_seconds"] = timeout
+    if updates:
+        limits = Limits.model_validate({**limits.model_dump(), **updates})
+    config = ScanConfig(
+        output_format=output_format,
+        policy=policy,
+        ruleset=str(ruleset) if ruleset else None,
+        limits=limits,
+        jobs=jobs,
+        snippets=snippets,
+        no_ignore_defaults=no_ignore_defaults,
+    )
     try:
-        report = scan(target, ScanConfig(output_format="json"))
+        report = scan(target, config)
     except RSAShiftError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(exc.exit_code) from exc
-    text = canonical_json(report)
+    if output_format == "json":
+        text = canonical_json(report)
+    else:
+        color = not no_color and output is None and "NO_COLOR" not in os.environ
+        color = color and sys.stdout.isatty()
+        text = render_summary(report) + "\n" if quiet else render_text(report, color=color)
     if output is None:
         typer.echo(text, nl=False)
     else:
         output.write_text(text, encoding="utf-8")
+
+
+@app.command("version")
+def version_cmd(
+    as_json: Annotated[bool, typer.Option("--json", help="Print machine-readable JSON.")] = False,
+) -> None:
+    """Print engine, ruleset, policy, schema and fingerprint versions."""
+    pol = load_policy("nist-2026")
+    info = {
+        "engine": __version__,
+        "ruleset": load_ruleset().version,
+        "policy": {"profile": pol.profile, "version": pol.version},
+        "report_schema": SCHEMA_VERSION,
+        "fingerprint_algo_version": FINGERPRINT_ALGO_VERSION,
+        "methodology": "CRS v1",
+    }
+    if as_json:
+        typer.echo(json.dumps(info, indent=2, sort_keys=True))
+        return
+    typer.echo(
+        f"rsashift {info['engine']} (ruleset {info['ruleset']}, policy "
+        f"{pol.profile} {pol.version}, report schema {SCHEMA_VERSION}, "
+        f"fingerprint v{FINGERPRINT_ALGO_VERSION})"
+    )
 
 
 @app.command("explain")
