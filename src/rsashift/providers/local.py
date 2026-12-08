@@ -145,6 +145,12 @@ class LocalSnapshot:
             self._entries = self._walk()
         return iter(self._entries)
 
+    def skipped_after_walk(self) -> list[tuple[str, int, str]]:
+        """Walk if needed and return the entries the provider refused to expose."""
+        if self._entries is None:
+            self._entries = self._walk()
+        return list(self.skipped)
+
     def read(self, entry: FileEntry, max_bytes: int) -> bytes:
         path = (self.root / entry.path).resolve()
         if not _within(path, self.root):

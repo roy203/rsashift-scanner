@@ -9,7 +9,9 @@ from typing import Annotated
 import typer
 
 from rsashift import __version__
-from rsashift.serialize import report_json_schema
+from rsashift.engine import ScanConfig, scan
+from rsashift.errors import EXIT_USAGE, RSAShiftError
+from rsashift.serialize import canonical_json, report_json_schema
 
 app = typer.Typer(
     name="rsashift",
@@ -53,6 +55,36 @@ def schema_export(
         typer.echo(text, nl=False)
     else:
         output.write_text(text, encoding="utf-8")
+
+
+@app.command("scan")
+def scan_cmd(
+    target: Annotated[str, typer.Argument(help="Path of the repository to scan.")],
+    output_format: Annotated[
+        str, typer.Option("--format", "-f", help="Output format: json.")
+    ] = "json",
+    output: Annotated[
+        Path | None, typer.Option("--output", "-o", help="Write the report to FILE.")
+    ] = None,
+) -> None:
+    """Scan a repository and report its cryptographic inventory and resilience."""
+    if output_format != "json":
+        raise _usage(f"unsupported --format '{output_format}' (available: json)")
+    try:
+        report = scan(target, ScanConfig(output_format="json"))
+    except RSAShiftError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(exc.exit_code) from exc
+    text = canonical_json(report)
+    if output is None:
+        typer.echo(text, nl=False)
+    else:
+        output.write_text(text, encoding="utf-8")
+
+
+def _usage(message: str) -> typer.Exit:
+    typer.echo(f"usage error: {message}", err=True)
+    return typer.Exit(EXIT_USAGE)
 
 
 def main() -> None:
