@@ -12,6 +12,8 @@ from typing import Literal
 
 from rsashift.analyzers.pool import CancellationToken
 from rsashift.cache import Cache
+from rsashift.diff import DiffResult
+from rsashift.diff import diff as _diff
 from rsashift.engine import ScanConfig
 from rsashift.engine import scan as _engine_scan
 from rsashift.models import Limits, Report
@@ -72,9 +74,11 @@ def render(
     raise ValueError(f"unknown format {format!r}; expected text, json or sarif")
 
 
-def diff(old: Report, new: Report) -> object:
-    """Compare two reports (planned: CLI ``rsashift diff``, P1).
+def diff(old: Report, new: Report, policy: str | None = None) -> DiffResult:
+    """Pair findings across two reports and attribute each change.
 
-    Not implemented in this release; calling it raises ``NotImplementedError``.
+    States: new, unchanged, updated, absent, reclassified. Causes:
+    code-change, ruleset-change, policy-change, or unknown when ``policy``
+    (the policy that produced ``new``) cannot be determined.
     """
-    raise NotImplementedError("rsashift.diff is planned for a later release")
+    return _diff(old, new, policy)

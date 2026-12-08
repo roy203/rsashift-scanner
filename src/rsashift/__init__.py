@@ -18,6 +18,7 @@ except PackageNotFoundError:  # pragma: no cover - running from a source tree wi
 from rsashift.analyzers.pool import CancellationToken
 from rsashift.api import diff, render, scan
 from rsashift.cache import Cache, FsCache, MemoryCache
+from rsashift.diff import DiffResult
 from rsashift.errors import (
     AnalyzerError,
     InternalError,
@@ -47,6 +48,7 @@ __all__ = [
     "CancellationToken",
     "Confidence",
     "CryptoAsset",
+    "DiffResult",
     "Finding",
     "FindingClass",
     "FsCache",

@@ -3,6 +3,7 @@
 ```
 rsashift scan TARGET [options]
 rsashift rescore REPORT.json [--policy PROFILE|FILE] [--exceptions .rsashift.yml] [-f FORMAT] [-o FILE] [--fail-on GATE]
+rsashift diff OLD.json NEW.json [-f text|json] [-o FILE] [--policy PROFILE|FILE]
 rsashift explain POLICY_ID [--policy PROFILE|FILE]
 rsashift version [--json]
 rsashift rules list | show RULE_ID | validate
@@ -28,6 +29,7 @@ accepted yet.
 | `--no-color`, `-q/--quiet` | off | Output styling |
 | `--log-level`, `--log-format` | `warning`, `console` | Structured logs on stderr. File contents are never logged |
 | `--fail-on` | none | Repeatable gates: `severity=high`, `grade=C`, `score=70` |
+| `--baseline REPORT.json` | none | Mark each finding `new`, `unchanged` or `updated` relative to an earlier report (JSON `baseline_state`, SARIF `baselineState`) |
 | `--cache/--no-cache` | `--no-cache` | Reuse results for unchanged files. The cache lives in the user cache directory, is private to the user (0700) and holds source lines of scanned files |
 
 ## `rescore`
@@ -38,6 +40,21 @@ recomputed, and stored inline ignores (schema 1.1 and later) are re-applied.
 Pass `--exceptions` to apply the current `.rsashift.yml`. The report records
 `metadata.rescored_from` and a note. A report whose `report_hash` does not
 match its body is rejected.
+
+## `diff`
+
+Pairs findings across two reports, first by the `rsashift/v1` fingerprint and
+then by the path-independent fingerprint (a renamed file pairs as `updated`).
+Each change has a state (`new`, `unchanged`, `updated`, `absent`,
+`reclassified`) and a cause:
+
+- `policy-change`: the old code rescored under the new policy shows the same
+  change.
+- `ruleset-change`: the files involved are byte-identical, so the rules or
+  analyzers changed.
+- `code-change`: the scanned files changed.
+- `unknown`: the new report used a policy file that is not available. Pass
+  `--policy` to attribute policy effects.
 
 ## Exit codes
 

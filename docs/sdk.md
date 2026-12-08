@@ -25,7 +25,7 @@ True
 | `render(report, format="text", *, color, quiet)` | Render as `text`, `json` (canonical) or `sarif` |
 | `load_policy(name_or_path)` | Load and validate a policy profile |
 | `score(assets, findings, coverage, policy, today)` | Low-level CRS scorer used by `scan` |
-| `diff(old, new)` | Planned. Currently raises `NotImplementedError` |
+| `diff(old, new)` | Pair findings and attribute changes (`DiffResult`) |
 | `Limits`, `CancellationToken` | Resource limits and cooperative cancellation |
 | `Report`, `CryptoAsset`, `Finding`, `ScoreResult`, enums | Report models |
 | `RSAShiftError` and subclasses | Errors with CLI exit codes |

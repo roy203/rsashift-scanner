@@ -3,6 +3,7 @@ class Cache(*args, **kwargs)
 class CancellationToken() -> 'None'
 enum Confidence(VERY_HIGH, HIGH, MEDIUM, LOW)
 class CryptoAsset(asset_id, asset_type, classical_level, confidence, functions, library, occurrences, params, primitive, quantum_exposure)
+class DiffResult(deltas, new_report_hash, old_report_hash, score, versions)
 class Finding(asset_id, baseline_state, category, confidence, context_tags, cwe, dates, finding_class, finding_id, fingerprints, limitations, locations, message, policy_id, rationale, remediation, rule_ids, severity, standards, suppression, title)
 enum FindingClass(WEAKNESS, POTENTIAL_MISUSE, PQ_MIGRATION, INFORMATIONAL, INSUFFICIENT_EVIDENCE)
 class FsCache(root: 'Path | str | None' = None, max_bytes: 'int' = 268435456) -> 'None'
@@ -20,7 +21,7 @@ enum Severity(CRITICAL, HIGH, MEDIUM, LOW, INFO)
 exception TargetError(RSAShiftError)
 exception UsageError(RSAShiftError)
 __version__: str
-def diff(old: 'Report', new: 'Report') -> 'object'
+def diff(old: 'Report', new: 'Report', policy: 'str | None' = None) -> 'DiffResult'
 def load_policy(path: 'Path | str') -> 'LoadedPolicy'
 def render(report: 'Report', format: 'Format' = 'text', *, color: 'bool' = False, quiet: 'bool' = False) -> 'str'
 def scan(target: 'str', *, policy: 'str | None' = 'nist-2026', ruleset: 'str | None' = None, limits: 'Limits | None' = None, analyzers: 'Sequence[str] | None' = None, jobs: 'int | None' = None, snippets: 'bool' = False, no_ignore_defaults: 'bool' = False, cancel: 'CancellationToken | None' = None, now: 'str | None' = None, cache: 'Cache | None' = None) -> 'Report'

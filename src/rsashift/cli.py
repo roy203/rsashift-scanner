@@ -13,6 +13,7 @@ import typer
 from rsashift import __version__
 from rsashift import api as sdk
 from rsashift.cache import FsCache
+from rsashift.diff import diff_json, diff_text, with_baseline
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
@@ -146,6 +147,12 @@ def scan_cmd(
             help="Exit 1 when severity=LEVEL, grade=LETTER or score=N is not met (repeatable).",
         ),
     ] = None,
+    baseline: Annotated[
+        Path | None,
+        typer.Option(
+            "--baseline", help="Earlier JSON report: mark findings new/unchanged/updated."
+        ),
+    ] = None,
     use_cache: Annotated[
         bool,
         typer.Option(
@@ -185,6 +192,10 @@ def scan_cmd(
             no_ignore_defaults=no_ignore_defaults,
             cache=FsCache() if use_cache else None,
         )
+        if baseline is not None:
+            report = with_baseline(report, Report.load(baseline))
+    except OSError as exc:
+        raise _usage(f"cannot read baseline: {exc}") from exc
     except RSAShiftError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(exc.exit_code) from exc
@@ -243,6 +254,36 @@ def rescore_cmd(
         typer.echo(msg, err=True)
     if result.exit_code:
         raise typer.Exit(result.exit_code)
+
+
+@app.command("diff")
+def diff_cmd(
+    old: Annotated[Path, typer.Argument(help="Earlier JSON report.")],
+    new: Annotated[Path, typer.Argument(help="Later JSON report.")],
+    output_format: Annotated[
+        str, typer.Option("--format", "-f", help="Output format: text or json.")
+    ] = "text",
+    output: Annotated[Path | None, typer.Option("--output", "-o", help="Write to FILE.")] = None,
+    policy: Annotated[
+        str | None,
+        typer.Option("--policy", help="Policy that produced NEW, if not the built-in profile."),
+    ] = None,
+) -> None:
+    """Compare two reports: pair findings and attribute changes to code, ruleset or policy."""
+    if output_format not in ("text", "json"):
+        raise _usage(f"unsupported --format '{output_format}' (available: text, json)")
+    try:
+        result = sdk.diff(Report.load(old), Report.load(new), policy)
+    except OSError as exc:
+        raise _usage(f"cannot read input: {exc}") from exc
+    except RSAShiftError as exc:
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(exc.exit_code) from exc
+    text = diff_json(result) if output_format == "json" else diff_text(result)
+    if output is None:
+        typer.echo(text, nl=False)
+    else:
+        output.write_text(text, encoding="utf-8")
 
 
 @app.command("version")

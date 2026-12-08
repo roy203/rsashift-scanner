@@ -73,10 +73,10 @@ def test_render_formats_and_rejects_unknown() -> None:
         rsashift.render(rep, "xml")  # type: ignore[arg-type]
 
 
-def test_diff_is_a_documented_placeholder() -> None:
+def test_diff_same_report_all_unchanged() -> None:
     rep = rsashift.scan(FIXTURE, jobs=1)
-    with pytest.raises(NotImplementedError):
-        rsashift.diff(rep, rep)
+    result = rsashift.diff(rep, rep)
+    assert result.counts() == {"unchanged": len(rep.body.findings)}
 
 
 def test_deprecation_helper() -> None:
