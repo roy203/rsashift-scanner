@@ -15,7 +15,6 @@ import multiprocessing as mp
 import time
 from collections.abc import Callable, Sequence
 from dataclasses import dataclass
-from multiprocessing.connection import Connection
 from pathlib import Path
 from typing import Any, Literal
 
@@ -105,7 +104,7 @@ def parse_jobs(text: str) -> list[tuple[int, BatchJob | None, str | None]]:
     return out
 
 
-def _run_job(job_data: dict[str, Any], out_dir: str, conn: Connection) -> None:
+def _run_job(job_data: dict[str, Any], out_dir: str, conn: Any) -> None:
     """Child process: run one scan, write outputs and a log, send a summary dict."""
     import sys
 
@@ -151,7 +150,7 @@ class _Running:
     index: int
     job: BatchJob
     proc: Any
-    conn: Connection
+    conn: Any  # Connection on POSIX, PipeConnection on Windows
     started: float
     deadline: float
 

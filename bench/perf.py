@@ -82,16 +82,16 @@ def generate(root: Path, lines: int = 50_000, seed: int = SEED) -> tuple[int, in
 
 
 def _peak_mib() -> float | None:
-    try:
-        import resource
-    except ImportError:  # Windows
+    if sys.platform == "win32":  # no resource module; also narrows for mypy
         return None
+    import resource
+
     unit = 1024 * 1024 if sys.platform == "darwin" else 1024  # bytes vs KiB
     peak = max(
         resource.getrusage(resource.RUSAGE_SELF).ru_maxrss,
         resource.getrusage(resource.RUSAGE_CHILDREN).ru_maxrss,
     )
-    return peak / unit
+    return float(peak) / unit
 
 
 def platform_key(jobs: int) -> str:
