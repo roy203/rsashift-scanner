@@ -1,0 +1,41 @@
+name: Benchmark
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: bench-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: benchmark tiers 1, 2 and 4
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          python-version: "3.13"
+      - run: uv sync --locked
+      # Tier 3 needs pinned repositories and human labels; it is never fetched in CI.
+      - run: uv run python -m bench run --tier tier1 --tier tier2 --tier tier4 --out bench-out
+      - name: Fail if the committed report is stale
+        run: |
+          python3 - <<'PY'
+          import json, pathlib, sys
+          fresh = json.loads(pathlib.Path("bench-out/results.json").read_text())
+          committed = json.loads(pathlib.Path("bench/results.json").read_text())
+          committed["tiers"] = {k: v for k, v in committed["tiers"].items() if k in fresh["tiers"]}
+          committed["pending"] = fresh["pending"]
+          if fresh != committed:
+              sys.exit("bench/results.json is stale: run `uv run python -m bench run`")
+          PY

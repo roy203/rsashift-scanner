@@ -228,12 +228,18 @@ def _f(v: float | None) -> str:
 
 
 LIMITATIONS = (
+    "Cases were written by the scanner's developers alongside the rules, and "
+    "detection gaps found while writing them were fixed before this report. "
+    "Scores here show that rules cover the written patterns; they must not be "
+    "read as accuracy on real code.",
     "Tier 1, 2 and 4 cases are synthetic or ported patterns written for this "
     "project; they measure rule behaviour, not accuracy on real repositories.",
     "Tier 3 (pinned real repositories) requires independent dual labelling and "
     "is reported as pending until that labelling exists.",
     "Confidence-tier probabilities are declared hypotheses; ECE and Brier show "
-    "how far observed accuracy departs from them.",
+    "how far observed accuracy departs from them. On synthetic cases where every "
+    "prediction is correct, a non-zero ECE indicates under-confidence, not "
+    "calibration on real code.",
     "Matching uses exact policy id, path and line (tolerance shown above); "
     "findings marked ambiguous in a case are excluded from all metrics.",
 )
