@@ -11,7 +11,7 @@ from typing import Annotated
 import typer
 
 from rsashift import __version__
-from rsashift.engine import ScanConfig, scan
+from rsashift import api as sdk
 from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
@@ -19,11 +19,8 @@ from rsashift.gate import evaluate_gates, parse_fail_on
 from rsashift.log import configure as configure_logging
 from rsashift.models import Limits
 from rsashift.policy import load_policy, policy_json_schema
-from rsashift.render.sarif import render as render_sarif
-from rsashift.render.text import render as render_text
-from rsashift.render.text import render_summary
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
-from rsashift.serialize import SCHEMA_VERSION, canonical_json, report_json_schema
+from rsashift.serialize import SCHEMA_VERSION, report_json_schema
 
 
 def _map_usage_exit_code() -> None:
@@ -168,28 +165,22 @@ def scan_cmd(
         updates["wall_clock_seconds"] = timeout
     if updates:
         limits = Limits.model_validate({**limits.model_dump(), **updates})
-    config = ScanConfig(
-        output_format=output_format,
-        policy=policy,
-        ruleset=str(ruleset) if ruleset else None,
-        limits=limits,
-        jobs=jobs,
-        snippets=snippets,
-        no_ignore_defaults=no_ignore_defaults,
-    )
     try:
-        report = scan(target, config)
+        report = sdk.scan(
+            target,
+            policy=policy,
+            ruleset=str(ruleset) if ruleset else None,
+            limits=limits,
+            jobs=jobs,
+            snippets=snippets,
+            no_ignore_defaults=no_ignore_defaults,
+        )
     except RSAShiftError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(exc.exit_code) from exc
-    if output_format == "json":
-        text = canonical_json(report)
-    elif output_format == "sarif":
-        text = render_sarif(report)
-    else:
-        color = not no_color and output is None and "NO_COLOR" not in os.environ
-        color = color and sys.stdout.isatty()
-        text = render_summary(report) + "\n" if quiet else render_text(report, color=color)
+    color = not no_color and output is None and "NO_COLOR" not in os.environ
+    color = color and sys.stdout.isatty()
+    text = sdk.render(report, output_format, color=color, quiet=quiet)  # type: ignore[arg-type]
     if output is None:
         typer.echo(text, nl=False)
     else:

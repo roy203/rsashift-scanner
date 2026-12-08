@@ -13,7 +13,7 @@ _SKIP_DIRS = {".git", ".venv", "node_modules", ".agents", ".windsurf", ".claude"
 
 REQUIRED = [
     "README.md", "METHODOLOGY.md", "SECURITY.md", "CONTRIBUTING.md", "TRADEMARK.md",
-    "docs/cli.md", "docs/report-schema.md", "docs/policy-authoring.md",
+    "docs/cli.md", "docs/sdk.md", "docs/report-schema.md", "docs/policy-authoring.md",
     "docs/rule-authoring.md", "docs/limitations.md", "docs/security-model.md",
     "docs/best-practices.md",
 ]  # fmt: skip

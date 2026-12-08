@@ -72,9 +72,9 @@ The state is decided in this order:
 1. `insufficient-coverage` when the supported share is below 0.3
 2. `no-assets-detected` when no assets exist apart from dependency-only ones
 3. `insufficient-coverage` when fewer than two categories are applicable
-4. otherwise `scored`, with composite and grade
+4. otherwise `graded`, with composite and grade
 
-Only `scored` reports have a grade.
+Only `graded` reports have a grade.
 
 ## Versioning
 

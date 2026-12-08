@@ -1,0 +1,76 @@
+"""Public SDK: the stable entry points behind the CLI (design 4.9).
+
+>>> from rsashift import scan, render
+>>> report = scan(FIXTURE, jobs=1)          # doctest: +SKIP
+>>> print(render(report, "text"))           # doctest: +SKIP
+"""
+
+from __future__ import annotations
+
+from collections.abc import Sequence
+from typing import Literal
+
+from rsashift.analyzers.pool import CancellationToken
+from rsashift.engine import ScanConfig
+from rsashift.engine import scan as _engine_scan
+from rsashift.models import Limits, Report
+from rsashift.render.sarif import render as _render_sarif
+from rsashift.render.text import render as _render_text
+from rsashift.render.text import render_summary as _render_summary
+from rsashift.serialize import canonical_json
+
+Format = Literal["text", "json", "sarif"]
+
+
+def scan(
+    target: str,
+    *,
+    policy: str | None = "nist-2026",
+    ruleset: str | None = None,
+    limits: Limits | None = None,
+    analyzers: Sequence[str] | None = None,
+    jobs: int | None = None,
+    snippets: bool = False,
+    no_ignore_defaults: bool = False,
+    cancel: CancellationToken | None = None,
+    now: str | None = None,
+) -> Report:
+    """Scan a local repository and return a frozen, finalised report.
+
+    ``policy`` is a profile name or a path to a policy YAML file; ``None``
+    produces an inventory without findings or score. ``now`` (ISO 8601) fixes
+    the scan time for reproducible output; it does not affect ``report_hash``
+    except through date-dependent policy decisions.
+    """
+    config = ScanConfig(
+        policy=policy,
+        ruleset=ruleset,
+        limits=limits or Limits(),
+        analyzers=tuple(analyzers) if analyzers is not None else None,
+        jobs=jobs,
+        snippets=snippets,
+        no_ignore_defaults=no_ignore_defaults,
+        now=now,
+    )
+    return _engine_scan(target, config, cancel)
+
+
+def render(
+    report: Report, format: Format = "text", *, color: bool = False, quiet: bool = False
+) -> str:
+    """Render a report as text, canonical JSON or SARIF 2.1.0."""
+    if format == "json":
+        return canonical_json(report)
+    if format == "sarif":
+        return _render_sarif(report)
+    if format == "text":
+        return _render_summary(report) + "\n" if quiet else _render_text(report, color=color)
+    raise ValueError(f"unknown format {format!r}; expected text, json or sarif")
+
+
+def diff(old: Report, new: Report) -> object:
+    """Compare two reports (planned: CLI ``rsashift diff``, P1).
+
+    Not implemented in this release; calling it raises ``NotImplementedError``.
+    """
+    raise NotImplementedError("rsashift.diff is planned for a later release")

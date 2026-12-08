@@ -71,6 +71,7 @@ See [docs/limitations.md](docs/limitations.md) and
 ## Documentation
 
 - [CLI reference](docs/cli.md)
+- [Python SDK](docs/sdk.md)
 - [Report schema](docs/report-schema.md)
 - [Policy authoring](docs/policy-authoring.md)
 - [Rule authoring](docs/rule-authoring.md)

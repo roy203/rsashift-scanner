@@ -1,0 +1,24 @@
+exception AnalyzerError(RSAShiftError)
+class CancellationToken() -> 'None'
+enum Confidence(VERY_HIGH, HIGH, MEDIUM, LOW)
+class CryptoAsset(asset_id, asset_type, classical_level, confidence, functions, library, occurrences, params, primitive, quantum_exposure)
+class Finding(asset_id, baseline_state, category, confidence, context_tags, cwe, dates, finding_class, finding_id, fingerprints, limitations, locations, message, policy_id, rationale, remediation, rule_ids, severity, standards, suppression, title)
+enum FindingClass(WEAKNESS, POTENTIAL_MISUSE, PQ_MIGRATION, INFORMATIONAL, INSUFFICIENT_EVIDENCE)
+exception InternalError(RSAShiftError)
+exception LimitExceeded(RSAShiftError)
+class Limits(max_depth, max_file_bytes, max_files, max_total_bytes, per_file_seconds, wall_clock_seconds)
+class LoadedPolicy(policy: 'Policy', predicates: 'Mapping[str, Predicate]') -> None
+exception PolicyError(RSAShiftError)
+exception RSAShiftError(Exception)
+class Report(body, metadata, schema_version)
+class ScoreResult(caps_applied, categories, composite, confidence, explanation, grade, state, would_cap)
+enum ScoreState(GRADED, INSUFFICIENT_COVERAGE, NO_ASSETS_DETECTED)
+enum Severity(CRITICAL, HIGH, MEDIUM, LOW, INFO)
+exception TargetError(RSAShiftError)
+exception UsageError(RSAShiftError)
+__version__: str
+def diff(old: 'Report', new: 'Report') -> 'object'
+def load_policy(path: 'Path | str') -> 'LoadedPolicy'
+def render(report: 'Report', format: 'Format' = 'text', *, color: 'bool' = False, quiet: 'bool' = False) -> 'str'
+def scan(target: 'str', *, policy: 'str | None' = 'nist-2026', ruleset: 'str | None' = None, limits: 'Limits | None' = None, analyzers: 'Sequence[str] | None' = None, jobs: 'int | None' = None, snippets: 'bool' = False, no_ignore_defaults: 'bool' = False, cancel: 'CancellationToken | None' = None, now: 'str | None' = None) -> 'Report'
+def score(assets: 'Sequence[CryptoAsset]', findings: 'Sequence[Finding]', coverage: 'Coverage', policy: 'LoadedPolicy', today: 'str') -> 'ScoreResult'
