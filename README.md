@@ -100,6 +100,7 @@ See [docs/limitations.md](docs/limitations.md) and
 - [Troubleshooting](docs/troubleshooting.md)
 - [Security model](docs/security-model.md)
 - [OpenSSF Best Practices notes](docs/best-practices.md)
+- [Test coverage](docs/test-coverage.md)
 - [Release checklist](docs/release-checklist.md)
 
 ## Licence

@@ -56,6 +56,7 @@ dev = [
   "jsonschema>=4.22",
   "types-PyYAML",
   "cyclonedx-python-lib[json-validation]>=8",
+  "coverage>=7.10",
 ]
 
 [tool.hatch.build.targets.wheel]
@@ -84,6 +85,21 @@ plugins = ["pydantic.mypy"]
 [[tool.mypy.overrides]]
 module = ["tree_sitter_python.*", "tree_sitter_java.*", "tree_sitter_javascript.*", "tree_sitter_typescript.*", "pathspec.*", "defusedxml.*"]
 ignore_missing_imports = true
+
+[tool.coverage.run]
+# `uv run coverage run -m pytest && uv run coverage combine && uv run coverage report`
+branch = true
+source_pkgs = ["rsashift"]
+parallel = true
+# Analyzer workers are spawned processes; collect their data as well.
+concurrency = ["multiprocessing", "thread"]
+patch = ["subprocess"]
+sigterm = true
+
+[tool.coverage.report]
+show_missing = true
+skip_empty = true
+precision = 1
 
 [tool.pytest.ini_options]
 testpaths = ["tests"]

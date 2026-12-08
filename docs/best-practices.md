@@ -24,7 +24,8 @@ repository today.
 | `vulnerability_report_private` | **Unmet until enabled** | Founder: enable GitHub private vulnerability reporting (SECURITY.md links to it) |
 | `vulnerability_report_response` | Met (policy) | SECURITY.md: acknowledgement within 5 business days |
 | `build`, `build_common_tools`, `build_floss_tools` | Met | `uv build` (hatchling) |
-| `test`, `test_invocation`, `test_most`, `test_continuous_integration` | Met | `uv run pytest`, more than 970 tests, `ci.yml` on Linux, macOS and Windows |
+| `test`, `test_invocation`, `test_continuous_integration` | Met | `uv run pytest` (1,010 tests), `ci.yml` on Linux, macOS and Windows |
+| `test_most` | Met | coverage.py 7.18 with branch coverage, measured 2026-12-08 on macOS / Python 3.13 including the analyzer worker processes: 93.9% of statements (6,092 of 6,489), 85.2% of branches (2,058 of 2,416), 91.5% combined. Every CLI command is exercised; 20 of 23 CLI options are passed in tests, and the remaining three (`--kind`, `--exceptions`, `--respect-opt-out`) are covered only through the SDK or default values. See [test-coverage.md](test-coverage.md) |
 | `test_policy`, `tests_are_added`, `tests_documented_added` | Met | CONTRIBUTING.md; regression tests accompany fixes |
 | `warnings`, `warnings_fixed`, `warnings_strict` | Met | ruff (including security rules), mypy `strict = true` |
 | `know_secure_design`, `know_common_errors` | Met | docs/security-model.md (threats T1–T10), `tests/test_security_threats.py` |
