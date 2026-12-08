@@ -245,4 +245,6 @@ def parse_manifest(filename: str, content: bytes, path: str) -> list[Dependency]
         raise ManifestError(f"{path}: {exc}") from exc
     except (AttributeError, TypeError) as exc:  # structurally unexpected content
         raise ManifestError(f"{path}: unexpected structure ({exc})") from exc
+    except RecursionError:  # deeply nested arrays/tables exhaust the stdlib parsers
+        raise ManifestError(f"{path}: nesting too deep") from None
     return []

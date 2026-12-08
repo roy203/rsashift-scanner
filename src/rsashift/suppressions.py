@@ -112,6 +112,8 @@ def load_exceptions(content: bytes) -> tuple[FileException, ...]:
         return ExceptionsFile.model_validate(data).exceptions
     except (yaml.YAMLError, UnicodeDecodeError, ValidationError, ValueError) as exc:
         raise PolicyError(f"{CONFIG_FILE}: {exc}") from exc
+    except RecursionError:
+        raise PolicyError(f"{CONFIG_FILE}: nesting too deep") from None
 
 
 # --------------------------------------------------------------------------- apply
