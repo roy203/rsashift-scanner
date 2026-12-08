@@ -1,0 +1,49 @@
+name: action-selftest
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  selftest:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Scan a fixture without gates
+        id: pass
+        uses: ./
+        with:
+          path: tests/fixtures/misuse
+          upload-sarif: "false"
+          output: selftest.sarif
+
+      - name: Scan the same fixture with a failing gate
+        id: gated
+        continue-on-error: true
+        uses: ./
+        with:
+          path: tests/fixtures/misuse
+          fail-on: severity=low
+          upload-sarif: "false"
+          output: gated.sarif
+
+      - name: Check results
+        shell: bash
+        env:
+          PASS_EXIT: ${{ steps.pass.outputs.exit-code }}
+          GATED_EXIT: ${{ steps.gated.outputs.exit-code }}
+          GATED_OUTCOME: ${{ steps.gated.outcome }}
+        run: |
+          set -euo pipefail
+          test "$PASS_EXIT" = "0"
+          test "$GATED_EXIT" = "1"
+          test "$GATED_OUTCOME" = "failure"
+          python3 -c 'import json,sys; d=json.load(open("selftest.sarif")); assert d["version"]=="2.1.0" and d["runs"][0]["results"], "empty SARIF"'

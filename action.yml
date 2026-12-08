@@ -1,0 +1,110 @@
+name: RSAShift scan
+description: Static cryptographic inventory and post-quantum readiness scan, with SARIF upload to code scanning.
+author: RSAShift contributors
+branding:
+  icon: shield
+  color: blue
+
+inputs:
+  path:
+    description: Directory to scan, relative to the workspace.
+    default: "."
+  policy:
+    description: Policy profile name or path to a policy YAML file.
+    default: nist-2026
+  fail-on:
+    description: Gates separated by commas or spaces, e.g. "severity=high grade=C". Empty means never fail.
+    default: ""
+  format:
+    description: Report format written to `output` (sarif, json or text).
+    default: sarif
+  output:
+    description: Report file path.
+    default: rsashift.sarif
+  version:
+    description: rsashift version to install. Empty means the version matching this action's tag, or the action's own source when it is not run from a release tag.
+    default: ""
+  upload-sarif:
+    description: Upload SARIF to GitHub code scanning (needs `security-events write`). Skipped for pull requests from forks.
+    default: "true"
+
+outputs:
+  exit-code:
+    description: rsashift exit code (0 ok, 1 gate failed, 2 error, 3 usage, 4 partial).
+    value: ${{ steps.scan.outputs.exit-code }}
+  report:
+    description: Path of the report file.
+    value: ${{ steps.scan.outputs.report }}
+
+runs:
+  using: composite
+  steps:
+    - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+
+    - name: Install rsashift
+      shell: bash
+      env:
+        INPUT_VERSION: ${{ inputs.version }}
+        ACTION_REF: ${{ github.action_ref }}
+        ACTION_PATH: ${{ github.action_path }}
+      run: |
+        set -euo pipefail
+        semver='^[0-9]+\.[0-9]+\.[0-9]+([a-z0-9.+-]*)?$'
+        version="${INPUT_VERSION:-}"
+        if [[ -z "$version" && "${ACTION_REF:-}" =~ ^v[0-9] ]]; then
+          version="${ACTION_REF#v}"
+        fi
+        if [[ -n "$version" ]]; then
+          if [[ ! "$version" =~ $semver ]]; then
+            echo "::error::invalid rsashift version input"
+            exit 3
+          fi
+          uv tool install "rsashift==${version}"
+        else
+          uv tool install "$ACTION_PATH"
+        fi
+        rsashift version
+
+    - name: Scan
+      id: scan
+      shell: bash
+      env:
+        INPUT_PATH: ${{ inputs.path }}
+        INPUT_POLICY: ${{ inputs.policy }}
+        INPUT_FAIL_ON: ${{ inputs.fail-on }}
+        INPUT_FORMAT: ${{ inputs.format }}
+        INPUT_OUTPUT: ${{ inputs.output }}
+      run: |
+        set -uo pipefail
+        # --cache lets the summary scan below reuse the analysis.
+        args=(scan "$INPUT_PATH" --cache --policy "$INPUT_POLICY" --format "$INPUT_FORMAT" --output "$INPUT_OUTPUT")
+        for gate in ${INPUT_FAIL_ON//,/ }; do
+          args+=(--fail-on "$gate")
+        done
+        rsashift "${args[@]}"
+        code=$?
+        {
+          echo "exit-code=$code"
+          echo "report=$INPUT_OUTPUT"
+        } >> "$GITHUB_OUTPUT"
+        rsashift scan "$INPUT_PATH" --cache --policy "$INPUT_POLICY" --format markdown-summary >> "$GITHUB_STEP_SUMMARY" || true
+
+    - name: Upload SARIF
+      if: >-
+        inputs.upload-sarif == 'true' && inputs.format == 'sarif' &&
+        (github.event_name != 'pull_request' ||
+         github.event.pull_request.head.repo.full_name == github.repository)
+      uses: github/codeql-action/upload-sarif@915412ff23e8b7659517e607487dbeae018f2934 # v4.39.5
+      with:
+        sarif_file: ${{ steps.scan.outputs.report }}
+        category: rsashift
+
+    - name: Apply gates
+      shell: bash
+      env:
+        SCAN_EXIT: ${{ steps.scan.outputs.exit-code }}
+      run: |
+        if [[ "$SCAN_EXIT" != "0" ]]; then
+          echo "::error::rsashift exited with code $SCAN_EXIT"
+          exit "$SCAN_EXIT"
+        fi

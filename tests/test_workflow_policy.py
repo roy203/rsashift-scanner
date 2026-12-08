@@ -72,3 +72,65 @@ def test_no_untrusted_interpolation_in_run(path: pathlib.Path) -> None:
     text = path.read_text()
     risky = re.findall(r"run:.*\$\{\{\s*(github\.event\.[^}]*|inputs\.[^}]*)\}\}", text)
     assert not risky, f"{path.name}: interpolate untrusted values via env, found {risky}"
+
+
+# --------------------------------------------------------------------------- action and examples
+EXPR = re.compile(r"\$\{\{")
+UNTRUSTED_FILES = [
+    p
+    for p in FILES
+    if p.name == "action.yml" or p.parent.name == "examples" or p.parent.parent.name == "examples"
+]
+
+
+def _runs(node: object) -> list[str]:
+    found: list[str] = []
+    if isinstance(node, dict):
+        for k, v in node.items():
+            if k == "run" and isinstance(v, str):
+                found.append(v)
+            else:
+                found.extend(_runs(v))
+    elif isinstance(node, list):
+        for item in node:
+            found.extend(_runs(item))
+    return found
+
+
+@pytest.mark.parametrize("path", UNTRUSTED_FILES, ids=lambda p: p.name)
+def test_no_expression_interpolation_in_run(path: pathlib.Path) -> None:
+    """Inputs reach shell only through env vars, never via ${{ }} in run scripts."""
+    for script in _runs(yaml.safe_load(path.read_text())):
+        assert not EXPR.search(script), f"{path.name}: ${{{{ }}}} inside a run script:\n{script}"
+
+
+def test_action_is_composite_with_expected_inputs() -> None:
+    doc = yaml.safe_load((ROOT / "action.yml").read_text())
+    assert doc["runs"]["using"] == "composite"
+    assert {"path", "policy", "fail-on", "format", "version", "upload-sarif"} <= set(doc["inputs"])
+    uses = _uses(doc)
+    assert any(u.startswith("github/codeql-action/upload-sarif@") for u in uses)
+    assert any(u.startswith("astral-sh/setup-uv@") for u in uses)
+    for step in doc["runs"]["steps"]:
+        if "run" in step:
+            assert step.get("shell") == "bash"
+
+
+def test_action_selftest_workflow_runs_local_action() -> None:
+    doc = yaml.safe_load((ROOT / ".github" / "workflows" / "action-selftest.yml").read_text())
+    assert "./" in _uses(doc)
+
+
+def test_comment_workflow_never_checks_out_pr_code() -> None:
+    comment = ROOT / "examples" / "workflows" / "rsashift-comment.yml"
+    doc = yaml.safe_load(comment.read_text())
+    assert set(_triggers(doc)) == {"workflow_run"}  # type: ignore[arg-type]
+    assert not any(u.startswith("actions/checkout@") for u in _uses(doc))
+    text = comment.read_text()
+    assert "head_sha" in text and "pull_request.head" not in text
+
+
+def test_pr_workflow_is_unprivileged() -> None:
+    doc = yaml.safe_load((ROOT / "examples" / "workflows" / "rsashift.yml").read_text())
+    assert set(_triggers(doc)) == {"pull_request"}  # type: ignore[arg-type]
+    assert doc["permissions"] == {"contents": "read"}
