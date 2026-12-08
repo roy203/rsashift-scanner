@@ -193,3 +193,30 @@ def test_unreadable_baseline_still_named(tmp_path: Path) -> None:
     r = CliRunner().invoke(app, ["scan", str(fixture), "--baseline", str(tmp_path / "nope.json")])
     assert r.exit_code == 3
     assert "baseline" in r.output
+
+
+@pytest.mark.parametrize("kind", ["report", "rule", "policy", "batch-job"])
+def test_schema_export_kind_option(kind: str, tmp_path: Path) -> None:
+    out = tmp_path / f"{kind}.json"
+    r = CliRunner().invoke(app, ["schema", "export", "--kind", kind, "-o", str(out)])
+    assert r.exit_code == 0, r.output
+    schema = json.loads(out.read_text())
+    assert schema["$schema"].startswith("https://json-schema.org/")
+
+
+def test_schema_export_unknown_kind_is_usage_error() -> None:
+    r = CliRunner().invoke(app, ["schema", "export", "--kind", "nope"])
+    assert r.exit_code == 3 and "unknown schema kind" in r.output
+
+
+def test_scan_respect_opt_out_option(tmp_path: Path) -> None:
+    """Without the flag an opted-out repository is scanned; with it, exit 2 and no report."""
+    (tmp_path / ".rsashift.yml").write_text("opt_out: true\n")
+    (tmp_path / "app.py").write_text("import hashlib\nhashlib.md5()\n")
+    plain = CliRunner().invoke(app, ["scan", str(tmp_path), "-f", "json", "--jobs", "1"])
+    assert plain.exit_code == 0, plain.output
+    honoured = CliRunner().invoke(
+        app, ["scan", str(tmp_path), "--respect-opt-out", "-f", "json", "--jobs", "1"]
+    )
+    assert honoured.exit_code == 2
+    assert "opted out" in honoured.output and '"body"' not in honoured.stdout
