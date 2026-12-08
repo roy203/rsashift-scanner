@@ -164,10 +164,12 @@ def _caps(
 ) -> tuple[list[CapApplied], list[CapApplied]]:
     applied: dict[str, CapApplied] = {}
     would: dict[str, CapApplied] = {}
-    # A hybrid exempts only findings in the same file (e.g. a classical fallback
-    # group listed beside X25519MLKEM768), never unrelated key exchange elsewhere.
-    hybrid_paths = {
-        o.location.path
+    # A hybrid exempts a finding only when the association is established: every
+    # location of the finding is a statement that also holds the hybrid (a
+    # classical fallback group listed beside X25519MLKEM768). Anything else,
+    # including other lines of the same file, keeps the cap.
+    hybrid_sites = {
+        (o.location.path, o.location.line)
         for a in assets
         if a.quantum_exposure is QuantumExposure.HYBRID
         for o in a.occurrences
@@ -178,7 +180,11 @@ def _caps(
             continue
         if f.context_tags:
             continue  # caps apply to production context only
-        if e.cap_unless_hybrid and any(loc.path in hybrid_paths for loc in f.locations):
+        if (
+            e.cap_unless_hybrid
+            and f.locations
+            and all((loc.path, loc.line) in hybrid_sites for loc in f.locations)
+        ):
             continue
         cap = CapApplied(policy_id=e.id, cap=e.caps, reason=e.title)
         strong = confidence_rank(f.confidence) >= confidence_rank(Confidence.HIGH)

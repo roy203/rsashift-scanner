@@ -28,10 +28,13 @@ scanned code.
   reports the documented key-exchange groups (PQ-010 for the `-PQ-` policies,
   TLS-003 for classical-only ones). Unknown names are unresolved. The
   `SecP384r1MLKEM1024` hybrid group is now recognised.
-- The PQ-001 cap exemption for hybrid key establishment is scoped to the file:
-  a hybrid now exempts only PQ-001 findings located in a file that also
-  contains it. Previously one hybrid anywhere in the repository waived the cap
-  for all quantum-vulnerable key establishment.
+- The PQ-001 cap exemption for hybrid key establishment now needs an
+  established association: a finding is exempt only when every one of its
+  locations is a statement (same file and line) that also holds the hybrid,
+  such as the classical fallback in `Groups = X25519MLKEM768:X25519`.
+  Previously one hybrid anywhere in the repository waived the cap for all
+  quantum-vulnerable key establishment. Other key exchanges, including those
+  on other lines of the same file, keep the cap.
 - Policy `nist-2026` and the ruleset are in development and have
   not been published. Ruleset versions: 2026.12.1 added the Java rules,
   2026.12.2 the JavaScript/TypeScript rules and 2026.12.3 the npm library

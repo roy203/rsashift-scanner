@@ -269,6 +269,73 @@ def test_hybrid_exempts_only_findings_in_the_same_file() -> None:
     assert [(c.policy_id, c.cap) for c in r.caps_applied] == [("PQ-001", "B")]
 
 
+def test_hybrid_in_same_file_does_not_exempt_unrelated_key_exchange() -> None:
+    """Only a classical group listed in the same statement as the hybrid is exempt.
+
+    A hybrid on another line of the same file has no established association
+    with the finding, so the finding keeps its cap.
+    """
+    f = _finding(
+        "PQ-001", "rsa", cat="pq-readiness", sev=Severity.LOW, cls=FindingClass.PQ_MIGRATION
+    )
+    hyb = _asset(
+        "h",
+        Primitive.HYBRID_KEM,
+        (CryptoFunction.KEY_ESTABLISHMENT,),
+        exposure=QuantumExposure.HYBRID,
+    )
+    other_line = hyb.model_copy(
+        update={
+            "occurrences": tuple(
+                o.model_copy(update={"location": Location(path="a.py", line=40)})
+                for o in hyb.occurrences
+            )
+        }
+    )
+    r = score((RSA, AES, other_line), (f,), COV, POL, today="2027-01-01")
+    assert [(c.policy_id, c.cap) for c in r.caps_applied] == [("PQ-001", "B")]
+
+
+def test_tls_group_list_with_hybrid_and_classical_fallback_is_exempt(tmp_path: Path) -> None:
+    """End to end: `X25519MLKEM768:X25519` on one line is a transition posture,
+    while an RSA key exchange in code in the same directory keeps PQ-001's cap."""
+    from rsashift.engine import ScanConfig, scan
+
+    (tmp_path / "openssl.cnf").write_text("[system_default_sect]\nGroups = X25519MLKEM768:X25519\n")
+    (tmp_path / "app.py").write_text(
+        "from cryptography.hazmat.primitives.asymmetric import dh\n"
+        "params = dh.generate_parameters(generator=2, key_size=3072)\n"
+    )
+    rep = scan(str(tmp_path), ScanConfig(jobs=1, now="2027-06-01T00:00:00Z"))
+    pq1 = [f for f in rep.body.findings if f.policy_id == "PQ-001"]
+    assert {loc.path for f in pq1 for loc in f.locations} >= {"app.py", "openssl.cnf"}
+    capped = [c.policy_id for c in rep.body.score.caps_applied + rep.body.score.would_cap]
+    assert "PQ-001" in capped  # from app.py; the openssl.cnf fallback alone is exempt
+    only_cnf = tmp_path / "cnf-only"
+    only_cnf.mkdir()
+    (only_cnf / "openssl.cnf").write_text((tmp_path / "openssl.cnf").read_text())
+    rep2 = scan(str(only_cnf), ScanConfig(jobs=1, now="2027-06-01T00:00:00Z"))
+    assert [f.policy_id for f in rep2.body.findings if f.policy_id == "PQ-001"] == ["PQ-001"]
+    assert "PQ-001" not in [
+        c.policy_id for c in rep2.body.score.caps_applied + rep2.body.score.would_cap
+    ]
+
+
+def test_merged_asset_with_an_occurrence_away_from_the_hybrid_keeps_the_cap() -> None:
+    """A finding is exempt only if every one of its locations sits on a hybrid statement."""
+    f = _finding(
+        "PQ-001", "rsa", cat="pq-readiness", sev=Severity.LOW, cls=FindingClass.PQ_MIGRATION, n=2
+    )  # locations a.py:1 and a.py:2
+    hyb = _asset(
+        "h",
+        Primitive.HYBRID_KEM,
+        (CryptoFunction.KEY_ESTABLISHMENT,),
+        exposure=QuantumExposure.HYBRID,
+    )  # a.py:1 only
+    r = score((RSA, AES, hyb), (f,), COV, POL, today="2027-01-01")
+    assert [(c.policy_id, c.cap) for c in r.caps_applied] == [("PQ-001", "B")]
+
+
 def test_coverage_cap_between_threshold_and_half() -> None:
     cov = Coverage(files_total=10, files_analyzed=4, supported_share=0.4)
     r = score((AES,), (), cov, POL, today=TODAY)
