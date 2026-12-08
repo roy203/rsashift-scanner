@@ -18,6 +18,7 @@ from rsashift.fixtures import run_rule_fixtures
 from rsashift.log import configure as configure_logging
 from rsashift.models import Limits
 from rsashift.policy import load_policy, policy_json_schema
+from rsashift.render.sarif import render as render_sarif
 from rsashift.render.text import render as render_text
 from rsashift.render.text import render_summary
 from rsashift.rules import Ruleset, load_ruleset, rule_json_schema, validate_ruleset
@@ -92,7 +93,7 @@ def schema_export(
         output.write_text(text, encoding="utf-8")
 
 
-FORMATS = ("text", "json")
+FORMATS = ("text", "json", "sarif")
 LOG_LEVELS = ("debug", "info", "warning", "error")
 LOG_FORMATS = ("json", "console")
 
@@ -101,7 +102,7 @@ LOG_FORMATS = ("json", "console")
 def scan_cmd(
     target: Annotated[str, typer.Argument(help="Path of the repository to scan.")],
     output_format: Annotated[
-        str, typer.Option("--format", "-f", help="Output format: text or json.")
+        str, typer.Option("--format", "-f", help="Output format: text, json or sarif.")
     ] = "text",
     output: Annotated[
         Path | None, typer.Option("--output", "-o", help="Write the report to FILE.")
@@ -171,6 +172,8 @@ def scan_cmd(
         raise typer.Exit(exc.exit_code) from exc
     if output_format == "json":
         text = canonical_json(report)
+    elif output_format == "sarif":
+        text = render_sarif(report)
     else:
         color = not no_color and output is None and "NO_COLOR" not in os.environ
         color = color and sys.stdout.isatty()
