@@ -41,3 +41,13 @@ uv run mypy
   repository.
 - Methodology changes (weights, caps, thresholds) require a policy version bump
   and an entry in `CHANGELOG-METHODOLOGY.md`.
+- Any change to detection rules or `libraries.yml` bumps
+  `src/rsashift/ruleset/VERSION`. Then regenerate the committed outputs and
+  review the diff:
+
+  ```bash
+  uv run python -m bench run                                  # bench/REPORT.md, results.json
+  RSASHIFT_UPDATE_GOLDEN=1 uv run python -m bench.determinism --write
+  RSASHIFT_UPDATE_SNAPSHOTS=1 uv run pytest tests/test_render_text.py
+  ```
+- Library catalogue facts need a source and a check date in their `notes`.

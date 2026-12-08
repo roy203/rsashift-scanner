@@ -24,6 +24,19 @@ elliptic curves is not, by that fact alone, vulnerable today. Exposure to
 future quantum computers is a migration-planning concern and is reported as
 such, never as a present-day vulnerability.
 
+## What to include
+
+The RSAShift version (`rsashift version --json`), the command you ran, and a
+minimal repository or file that reproduces the problem. Do not send real
+private keys or secrets. Use synthetic material.
+
+## Safe harbour
+
+Good-faith research on your own copies of RSAShift, within this policy, is
+welcome. We will not pursue or support legal action against it. Do not test
+against repositories or systems you are not authorised to use.
+
 ## Supported versions
 
-Until version 1.0.0, only the latest release receives security fixes.
+Only the latest release receives security fixes. No release has been
+published yet.

@@ -97,6 +97,7 @@ See [docs/limitations.md](docs/limitations.md) and
 - [Limitations](docs/limitations.md)
 - [GitHub Action](docs/github-action.md)
 - [Container image](docs/docker.md)
+- [Troubleshooting](docs/troubleshooting.md)
 - [Security model](docs/security-model.md)
 - [OpenSSF Best Practices notes](docs/best-practices.md)
 - [Release checklist](docs/release-checklist.md)
