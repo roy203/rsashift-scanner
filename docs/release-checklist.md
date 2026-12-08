@@ -16,11 +16,11 @@ BLOCKED.
 | 4 | Clean wheel install without compilers on three OSes | PASSED locally, CI job prepared | `ci.yml` wheel job |
 | 5 | Security suite T1–T9, lints, fuzz smoke | PASSED | `tests/test_security_threats.py`, `tests/test_lints.py`, `fuzz/` |
 | 6 | Benchmark report with limitations published | PASSED (synthetic tiers only) | `bench/REPORT.md` |
-| 7 | Benchmark Tier 3 on real repositories, dual-labelled | BLOCKED | Needs pinned SHAs and two human labellers (DQ-012) |
+| 7 | Benchmark Tier 3 on real repositories, dual-labelled | BLOCKED | Commits pinned and procedure ready (`bench/TIER3.md`); needs founder approval of the repositories and two independent human labellers (DQ-002, DQ-012) |
 | 8 | Documentation describes only implemented behaviour | PASSED | `docs/`, `tests/test_docs.py` |
 | 9 | Release workflow: tag-only, protected environment, OIDC only in publish job | PREPARED | `.github/workflows/release.yml`, `tests/test_release.py` |
 | 10 | Reproducible distributions (publish job re-verifies hashes) | PASSED locally | `SOURCE_DATE_EPOCH` build gives identical wheel hashes |
-| 11 | Exact version pins for `pypi-attestations` and `cyclonedx-bom` | PASSED | `pypi-attestations==0.0.32`, `cyclonedx-bom==7.6.0`; both run locally, SBOM generated; `tests/test_release.py` |
+| 11 | Release tools pinned exactly | PASSED | `pypa/gh-action-pypi-publish` v1.14.3 pinned to commit `7245906fb61fa33a13554f9d5fb856fe61758086` (verified with the GitHub API) with PEP 740 attestations; `cyclonedx-bom==7.6.0` run locally; `tests/test_release.py` |
 | 12 | PyPI project and trusted publisher configured | BLOCKED | Founder: create the PyPI project and register this workflow as trusted publisher |
 | 13 | GitHub `pypi` environment with required reviewers | BLOCKED | Founder: repository settings → Environments |
 | 14 | Trademark clearance and formal TRADEMARK.md | BLOCKED | Founder action (DQ-001) |
@@ -33,6 +33,7 @@ BLOCKED.
 | 21 | GitHub Action listed on the Marketplace | BLOCKED | Founder action; needs a published release |
 | 22 | Create the v1.0.0 release on GitHub (tag and notes) | BLOCKED | Founder authorisation (gate 16) |
 | 23 | Library catalogue facts checked upstream | PASSED | Checked 2026-12-08 against upstream changelogs, READMEs and PyPI/npm metadata; dates in `libraries.yml`; re-check before each ruleset release |
+| 24 | Policy citations re-read by a human standards reviewer | BLOCKED | NIST IR 8547 final checked against the October 2026 PDF; the remaining NIST/RFC sections need a human reviewer (DQ-006) |
 
 ## Dry run (no publishing)
 

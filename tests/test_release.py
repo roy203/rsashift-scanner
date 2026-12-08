@@ -43,12 +43,23 @@ def test_id_token_only_in_publish_job_with_protected_environment() -> None:
             assert "id-token" not in perms, name
 
 
+PYPA_PUBLISH = "pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086"  # v1.14.3
+
+
 def test_publish_verifies_build_hashes_and_attests() -> None:
-    steps = " ".join(str(s.get("run", "")) for s in _wf()["jobs"]["publish"]["steps"])
-    assert "WHEEL_SHA256" in steps and "sha256sum" in steps
-    assert "pypi-attestations" in steps and "sign" in steps
-    assert "--trusted-publishing always" in steps
-    assert "password" not in WF.read_text().lower() and "PYPI_TOKEN" not in WF.read_text()
+    """DQ-014: official publisher pinned by SHA; the rebuilt files must equal the tested build."""
+    job = _wf()["jobs"]["publish"]
+    runs = " ".join(str(s.get("run", "")) for s in job["steps"])
+    assert "WHEEL_SHA256" in runs and "sha256sum" in runs
+    uses = [s for s in job["steps"] if "gh-action-pypi-publish" in str(s.get("uses", ""))]
+    assert len(uses) == 1 and uses[0]["uses"] == PYPA_PUBLISH
+    assert uses[0].get("with", {}).get("attestations") is True
+    names = [str(s.get("name", s.get("run", s.get("uses")))) for s in job["steps"]]
+    assert names.index("Rebuilt distributions match the verified build") < job["steps"].index(
+        uses[0]
+    )
+    text = WF.read_text()
+    assert "password" not in text.lower() and "PYPI_TOKEN" not in text and "uv publish" not in text
 
 
 def test_sbom_attached() -> None:

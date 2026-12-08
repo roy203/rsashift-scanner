@@ -1,7 +1,7 @@
 name: Release
 
-# Publishes to PyPI with trusted publishing (OIDC), PEP 740 attestations and a
-# CycloneDX SBOM. Runs only for version tags. Publishing waits for approval in
+# Publishes to PyPI with the official PyPA action: trusted publishing (OIDC),
+# PEP 740 attestations and a CycloneDX SBOM. Runs only for version tags. Publishing waits for approval in
 # the protected `pypi` environment. See docs/release-checklist.md: no release
 # is made until the BLOCKED founder gates are cleared.
 
@@ -76,10 +76,14 @@ jobs:
         run: |
           test "$(sha256sum dist/*.whl | cut -d' ' -f1)" = "$WHEEL_SHA256"
           test "$(sha256sum dist/*.tar.gz | cut -d' ' -f1)" = "$SDIST_SHA256"
-      - name: Sign PEP 740 attestations (Sigstore, ambient OIDC)
-        run: uvx --from "pypi-attestations==0.0.32" pypi-attestations sign dist/*
-      - name: Publish with trusted publishing
-        run: uv publish --trusted-publishing always dist/*.whl dist/*.tar.gz
+      # Official PyPA publisher: trusted publishing (OIDC, no token) and PEP 740
+      # attestations signed with Sigstore. Pinned to the v1.14.3 commit,
+      # verified with the GitHub API on 2026-12-08.
+      - name: Publish to PyPI with attestations
+        uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086 # v1.14.3
+        with:
+          packages-dir: dist/
+          attestations: true
 
   sbom:
     name: attach SBOM to the GitHub release
