@@ -22,6 +22,7 @@ ENTRY_POINT_GROUP = "rsashift.analyzers"
 BUILTIN: dict[str, str] = {
     "python": "rsashift.analyzers.python.analyzer:PythonAnalyzer",
     "java": "rsashift.analyzers.java.analyzer:JavaAnalyzer",
+    "javascript": "rsashift.analyzers.javascript.analyzer:JsAnalyzer",
     "manifest": "rsashift.analyzers.manifest:ManifestAnalyzer",
     "x509": "rsashift.analyzers.x509:X509Analyzer",
     "openssl-cnf": "rsashift.analyzers.tls:OpenSSLCnfAnalyzer",

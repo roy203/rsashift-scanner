@@ -129,7 +129,11 @@ def category_scores(
         if not _applicable(cat, assets):
             out.append(CategoryScore(id=cat, score=None, weight=weight, applicable=False))
             continue
-        total = sum(penalty(f, policy) for f in findings if f.category == cat)
+        # fsum is correctly rounded on every Python version (sum() changed in
+        # 3.12). An empty total stays the int 0, as sum() gives, so the
+        # explanation text and report hashes are unchanged.
+        penalties = [penalty(f, policy) for f in findings if f.category == cat]
+        total: float = math.fsum(penalties) if penalties else 0
         base = max(0.0, 100.0 - total)
         inputs: dict[str, str | int | float | bool | None] = {
             "penalty_total": round(total, 4),
@@ -267,8 +271,8 @@ def score(
     composite: int | None = None
     grade: str | None = None
     if state is ScoreState.GRADED:
-        wsum = sum(c.weight for c in applicable)
-        raw = sum(c.weight * (c.score or 0) for c in applicable) / wsum
+        wsum = math.fsum(c.weight for c in applicable)
+        raw = math.fsum(c.weight * (c.score or 0) for c in applicable) / wsum
         composite = _round(raw)
         terms = " + ".join(f"{c.weight:g} x {c.score}" for c in applicable)
         expl.append(f"composite = ({terms}) / {wsum:g} = {raw:.4f} -> {composite}")

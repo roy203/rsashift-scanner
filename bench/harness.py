@@ -11,6 +11,7 @@ precision, recall and calibration.
 from __future__ import annotations
 
 import json
+import math
 import re
 from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, field
@@ -180,7 +181,7 @@ def _summary(r: CaseResult, cases: int, coverage: list[float]) -> dict[str, Any]
         "location_exact": r.location_exact,
         "ece": ece(r.pairs),
         "brier": brier(r.pairs),
-        "coverage_mean": sum(coverage) / len(coverage) if coverage else None,
+        "coverage_mean": math.fsum(coverage) / len(coverage) if coverage else None,
     }
 
 

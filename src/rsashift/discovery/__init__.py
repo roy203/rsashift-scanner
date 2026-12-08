@@ -16,6 +16,20 @@ P0_SUPPORTED_KINDS = frozenset(
     {"source:python", "manifest:python", "cert-or-key", "config:openssl", "config:nginx"}
 )
 _IGNORE_FILE_MAX = 256 * 1024
+_MINIFIABLE = frozenset({"javascript", "typescript"})
+
+
+def looks_minified(head: bytes) -> bool:
+    """Generated bundles: long lines and few line breaks in the first bytes.
+
+    ``*.min.js`` is already a default ignore; this catches bundles without the
+    suffix. Analysing them would duplicate findings from their sources and
+    from dependencies.
+    """
+    if len(head) < 2048:
+        return False
+    lines = head.count(b"\n") + 1
+    return len(head) / lines > 300 or max(len(x) for x in head.split(b"\n")) > 5000
 
 
 @dataclass(frozen=True)
@@ -90,6 +104,10 @@ def discover(
                 else f"unsupported-kind:{c.kind}"
             )
             ledger.record_skip(e.path, e.size, detail)
+            continue
+        if c.language in _MINIFIABLE and looks_minified(head):
+            ledger.record_file(e.path, e.size, "other")
+            ledger.record_skip(e.path, e.size, "minified")
             continue
         ledger.record_file(e.path, e.size, c.kind)
         if e.size > max_file:

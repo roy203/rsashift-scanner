@@ -50,6 +50,11 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   `SecureRandom`), JSSE `SSLContext` and BouncyCastle providers. It parses
   transformation strings such as `AES/ECB/PKCS5Padding` and resolves imports,
   `final` constants and key sizes set via `initialize`.
+- **JavaScript and TypeScript source** (`.js .mjs .cjs .jsx .ts .mts .cts
+  .tsx`): Node `crypto` and `tls`, WebCrypto `subtle`, jsonwebtoken,
+  bcrypt, node-forge, tweetnacl and the @noble libraries. It resolves
+  `require` and `import`, constants, template strings and option objects.
+  Minified bundles are skipped.
 - **Dependency manifests**: reads `requirements*.txt`, `pyproject.toml`,
   Pipfile, lock files and `setup.cfg` as data, and parses `setup.py` without
   running it.
@@ -67,8 +72,8 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   fetches anything during a local scan.
 - It does not observe runtime behaviour or deployed configuration. Findings
   describe what the repository contains.
-- It covers Python and Java source only. Other languages are counted as
-  unsupported in the coverage section.
+- It covers Python, Java, JavaScript and TypeScript source only. Other
+  languages are counted as unsupported in the coverage section.
 - It does not certify compliance or "quantum safety".
 
 See [docs/limitations.md](docs/limitations.md) and

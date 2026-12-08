@@ -58,6 +58,17 @@ ECGenParameterSpec("secp256r1"))` fills `curve`, not `key_size`. Java fixtures
 mark expectations with `// rsashift-expect: RULE-ID`, and inline ignores use
 `// rsashift: ignore ID reason="..."`.
 
+## JavaScript and TypeScript rules
+
+JS rules (`analyzers: [javascript]`) name an API by module plus member path:
+`crypto.createCipheriv`, `crypto.subtle.generateKey`,
+`node-forge.pki.rsa.generateKeyPair` or `@noble/curves/ed25519.ed25519.sign`.
+Module names drop a `node:` prefix and a `.js` suffix. `window.`,
+`globalThis.` and `self.` prefixes are dropped. In an argument slot
+`(position, keyword)`, if the argument is an object literal, `keyword` names
+its property. Otherwise the argument itself is the value. A property whose
+value is `{name: ...}` evaluates to that name (WebCrypto `hash`).
+
 After changing rules, regenerate the benchmark (`uv run python -m bench run`)
 and, if report hashes change, the determinism golden file (see
 [bench/README.md](../bench/README.md)).

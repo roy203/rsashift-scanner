@@ -1,0 +1,378 @@
+# JavaScript / TypeScript rules (step 29). Module-qualified names; see docs/rule-authoring.md.
+rules:
+- id: RS-JS-JSONWEBTOKEN
+  title: JWT signing or verification via jsonwebtoken
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - jsonwebtoken.sign
+    - jsonwebtoken.verify
+  asset:
+    asset_type: protocol
+    primitive: JWT
+    functions: &id001
+    - sign
+    - verify
+    library: jsonwebtoken
+  params:
+  - name: jwt_alg
+    position: 2
+    keyword: algorithm
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-BCRYPT
+  title: bcrypt password hashing
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - bcrypt.hash
+    - bcrypt.hashSync
+    - bcrypt.genSalt
+    - bcrypt.genSaltSync
+    - bcryptjs.hash
+    - bcryptjs.hashSync
+    - bcryptjs.genSalt
+    - bcryptjs.genSaltSync
+  asset:
+    asset_type: algorithm
+    primitive: bcrypt
+    functions:
+    - password-hash
+    library: bcrypt
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-FORGE-CIPHER
+  title: Cipher via node-forge
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - node-forge.cipher.createCipher
+    - node-forge.cipher.createDecipher
+    arg_values:
+      position: 0
+      values:
+        AES-ECB:
+          primitive: AES
+          params:
+            mode: ECB
+        AES-CBC:
+          primitive: AES
+          params:
+            mode: CBC
+        AES-CFB:
+          primitive: AES
+          params:
+            mode: CFB
+        AES-OFB:
+          primitive: AES
+          params:
+            mode: OFB
+        AES-CTR:
+          primitive: AES
+          params:
+            mode: CTR
+        AES-GCM:
+          primitive: AES
+          params:
+            mode: GCM
+        DES-ECB:
+          primitive: DES
+          params:
+            mode: ECB
+        DES-CBC:
+          primitive: DES
+          params:
+            mode: CBC
+        3DES-ECB:
+          primitive: 3DES
+          params:
+            mode: ECB
+        3DES-CBC:
+          primitive: 3DES
+          params:
+            mode: CBC
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - encrypt
+    - decrypt
+    library: node-forge
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-FORGE-RSA
+  title: RSA key generation via node-forge
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - node-forge.pki.rsa.generateKeyPair
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - keygen
+    library: node-forge
+  params:
+  - name: key_size
+    position: 0
+    keyword: bits
+  cwe:
+  - CWE-326
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-FORGE-MD5
+  title: MD5 via node-forge
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - node-forge.md.md5.create
+  asset:
+    asset_type: algorithm
+    primitive: MD5
+    functions:
+    - hash
+    library: node-forge
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-FORGE-SHA1
+  title: SHA-1 via node-forge
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - node-forge.md.sha1.create
+  asset:
+    asset_type: algorithm
+    primitive: SHA-1
+    functions:
+    - hash
+    library: node-forge
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-TWEETNACL-BOX
+  title: X25519 box via tweetnacl
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - tweetnacl.box
+    - tweetnacl.box.keyPair
+    - tweetnacl.box.before
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions:
+    - key-establishment
+    library: tweetnacl
+    params:
+      curve: X25519
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-TWEETNACL-SIGN
+  title: Ed25519 signatures via tweetnacl
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - tweetnacl.sign
+    - tweetnacl.sign.keyPair
+    - tweetnacl.sign.detached
+    - tweetnacl.sign.detached.verify
+  asset:
+    asset_type: algorithm
+    primitive: EdDSA
+    functions: *id001
+    library: tweetnacl
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-EC
+  title: Elliptic-curve signatures via @noble/curves
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/curves/secp256k1.secp256k1.sign'
+    - '@noble/curves/secp256k1.secp256k1.verify'
+    - '@noble/curves/secp256k1.secp256k1.getPublicKey'
+    - '@noble/curves/p256.p256.sign'
+    - '@noble/curves/p256.p256.verify'
+    - '@noble/curves/p256.p256.getPublicKey'
+    - '@noble/curves/nist.p256.sign'
+    - '@noble/curves/nist.p256.verify'
+    - '@noble/curves/nist.p256.getPublicKey'
+    - '@noble/curves/p384.p384.sign'
+    - '@noble/curves/p384.p384.verify'
+    - '@noble/curves/p384.p384.getPublicKey'
+    - '@noble/curves/nist.p384.sign'
+    - '@noble/curves/nist.p384.verify'
+    - '@noble/curves/nist.p384.getPublicKey'
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions: *id001
+    library: noble-curves
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-ED25519
+  title: Ed25519 via @noble/curves
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/curves/ed25519.ed25519.sign'
+    - '@noble/curves/ed25519.ed25519.verify'
+    - '@noble/curves/ed25519.ed25519.getPublicKey'
+    - '@noble/ed25519.sign'
+    - '@noble/ed25519.signAsync'
+  asset:
+    asset_type: algorithm
+    primitive: EdDSA
+    functions: *id001
+    library: noble-curves
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-X25519
+  title: X25519 via @noble/curves
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/curves/ed25519.x25519.getSharedSecret'
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions:
+    - key-establishment
+    library: noble-curves
+    params:
+      curve: X25519
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-MLKEM
+  title: ML-KEM via @noble/post-quantum
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/post-quantum/ml-kem.ml_kem512.keygen'
+    - '@noble/post-quantum/ml-kem.ml_kem512.encapsulate'
+    - '@noble/post-quantum/ml-kem.ml_kem512.decapsulate'
+    - '@noble/post-quantum/ml-kem.ml_kem768.keygen'
+    - '@noble/post-quantum/ml-kem.ml_kem768.encapsulate'
+    - '@noble/post-quantum/ml-kem.ml_kem768.decapsulate'
+    - '@noble/post-quantum/ml-kem.ml_kem1024.keygen'
+    - '@noble/post-quantum/ml-kem.ml_kem1024.encapsulate'
+    - '@noble/post-quantum/ml-kem.ml_kem1024.decapsulate'
+  asset:
+    asset_type: algorithm
+    primitive: ML-KEM
+    functions:
+    - key-establishment
+    library: noble-post-quantum
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-MLDSA
+  title: ML-DSA via @noble/post-quantum
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/post-quantum/ml-dsa.ml_dsa44.keygen'
+    - '@noble/post-quantum/ml-dsa.ml_dsa44.sign'
+    - '@noble/post-quantum/ml-dsa.ml_dsa44.verify'
+    - '@noble/post-quantum/ml-dsa.ml_dsa65.keygen'
+    - '@noble/post-quantum/ml-dsa.ml_dsa65.sign'
+    - '@noble/post-quantum/ml-dsa.ml_dsa65.verify'
+    - '@noble/post-quantum/ml-dsa.ml_dsa87.keygen'
+    - '@noble/post-quantum/ml-dsa.ml_dsa87.sign'
+    - '@noble/post-quantum/ml-dsa.ml_dsa87.verify'
+  asset:
+    asset_type: algorithm
+    primitive: ML-DSA
+    functions: *id001
+    library: noble-post-quantum
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-LEGACY-HASH
+  title: Legacy hash via @noble/hashes
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/hashes/legacy.sha1'
+    - '@noble/hashes/sha1.sha1'
+  asset:
+    asset_type: algorithm
+    primitive: SHA-1
+    functions:
+    - hash
+    library: noble-hashes
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js
+- id: RS-JS-NOBLE-MD5
+  title: MD5 via @noble/hashes
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - '@noble/hashes/legacy.md5'
+  asset:
+    asset_type: algorithm
+    primitive: MD5
+    functions:
+    - hash
+    library: noble-hashes
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/libs_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/libs_neg.js

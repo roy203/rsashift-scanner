@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import math
 from collections.abc import Sequence
 from dataclasses import dataclass
 
@@ -60,7 +61,7 @@ Pair = tuple[float, int]
 def brier(pairs: Sequence[Pair]) -> float | None:
     if not pairs:
         return None
-    return sum((p - y) ** 2 for p, y in pairs) / len(pairs)
+    return math.fsum((p - y) ** 2 for p, y in pairs) / len(pairs)
 
 
 def ece(pairs: Sequence[Pair]) -> float | None:
@@ -71,4 +72,4 @@ def ece(pairs: Sequence[Pair]) -> float | None:
     for p, y in pairs:
         bins.setdefault(p, []).append(y)
     n = len(pairs)
-    return sum(abs(sum(ys) / len(ys) - p) * len(ys) / n for p, ys in bins.items())
+    return math.fsum(abs(math.fsum(ys) / len(ys) - p) * len(ys) / n for p, ys in bins.items())

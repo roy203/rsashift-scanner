@@ -1,0 +1,186 @@
+# JavaScript / TypeScript rules (step 29). Module-qualified names; see docs/rule-authoring.md.
+rules:
+- id: RS-JS-WEBCRYPTO
+  title: WebCrypto SubtleCrypto operation
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.subtle.generateKey
+    - crypto.subtle.encrypt
+    - crypto.subtle.decrypt
+    - crypto.subtle.sign
+    - crypto.subtle.verify
+    - crypto.subtle.digest
+    - crypto.subtle.deriveKey
+    - crypto.subtle.deriveBits
+    arg_values:
+      position: 0
+      keyword: name
+      values: &id004
+        RSA-OAEP:
+          primitive: RSA
+          functions:
+          - encrypt
+          - decrypt
+          - key-establishment
+        RSAES-PKCS1-v1_5:
+          primitive: RSA
+          functions:
+          - encrypt
+          - decrypt
+          - key-establishment
+        RSASSA-PKCS1-v1_5:
+          primitive: RSA
+          functions: &id001
+          - sign
+          - verify
+        RSA-PSS:
+          primitive: RSA
+          functions: *id001
+        ECDSA:
+          primitive: EC
+          functions: *id001
+        ECDH:
+          primitive: EC
+          functions: &id002
+          - key-establishment
+        Ed25519:
+          primitive: EdDSA
+          functions: *id001
+        Ed448:
+          primitive: EdDSA
+          functions: *id001
+        X25519:
+          primitive: EC
+          functions: *id002
+        X448:
+          primitive: EC
+          functions: *id002
+        AES-CBC:
+          primitive: AES
+          functions: &id003
+          - encrypt
+          - decrypt
+          params:
+            mode: CBC
+        AES-CTR:
+          primitive: AES
+          functions: *id003
+          params:
+            mode: CTR
+        AES-GCM:
+          primitive: AES
+          functions: *id003
+          params:
+            mode: GCM
+        AES-KW:
+          primitive: AES
+          functions:
+          - encrypt
+          - decrypt
+          params:
+            mode: KW
+        HMAC:
+          primitive: HMAC
+          functions:
+          - mac
+        PBKDF2:
+          primitive: PBKDF2
+          functions:
+          - kdf
+        HKDF:
+          primitive: HKDF
+          functions:
+          - kdf
+        SHA-1:
+          primitive: SHA-1
+          functions:
+          - hash
+        SHA-256:
+          primitive: SHA-2
+          functions:
+          - hash
+        SHA-384:
+          primitive: SHA-2
+          functions:
+          - hash
+        SHA-512:
+          primitive: SHA-2
+          functions:
+          - hash
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions: []
+    library: webcrypto
+  params:
+  - name: key_size
+    position: 0
+    keyword: modulusLength
+  - name: curve
+    position: 0
+    keyword: namedCurve
+  - name: hash
+    position: 0
+    keyword: hash
+    map:
+      SHA-1: SHA-1
+      SHA-256: SHA-2
+      SHA-384: SHA-2
+      SHA-512: SHA-2
+  - name: iterations
+    position: 0
+    keyword: iterations
+  - name: static_iv
+    position: 0
+    keyword: iv
+    presence: static
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/webcrypto_pos.ts
+    negative:
+    - tests/fixtures/rules/javascript/webcrypto_neg.ts
+- id: RS-JS-WEBCRYPTO-IMPORT
+  title: WebCrypto key import
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.subtle.importKey
+    arg_values:
+      position: 2
+      keyword: name
+      values: *id004
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions: []
+    library: webcrypto
+  params:
+  - name: key_size
+    position: 2
+    keyword: modulusLength
+  - name: curve
+    position: 2
+    keyword: namedCurve
+  - name: hash
+    position: 2
+    keyword: hash
+    map:
+      SHA-1: SHA-1
+      SHA-256: SHA-2
+      SHA-384: SHA-2
+      SHA-512: SHA-2
+  - name: iterations
+    position: 2
+    keyword: iterations
+  - name: static_iv
+    position: 2
+    keyword: iv
+    presence: static
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/webcrypto_pos.ts
+    negative:
+    - tests/fixtures/rules/javascript/webcrypto_neg.ts

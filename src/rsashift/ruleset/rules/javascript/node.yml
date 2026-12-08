@@ -1,0 +1,1010 @@
+# JavaScript / TypeScript rules (step 29). Module-qualified names; see docs/rule-authoring.md.
+rules:
+- id: RS-JS-NODE-CIPHER
+  title: Cipher via Node crypto createCipheriv
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createCipheriv
+    - crypto.createDecipheriv
+    - crypto.createCipher
+    - crypto.createDecipher
+    arg_values:
+      position: 0
+      values:
+        aes-128-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 128
+        id-aes128-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 128
+        aes-128-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 128
+        id-aes128-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 128
+        aes-128-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        id-aes128-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        aes-128-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        id-aes128-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        aes-128-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        id-aes128-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 128
+        aes-128-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 128
+        id-aes128-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 128
+        aes-128-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 128
+        id-aes128-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 128
+        aes-128-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 128
+        id-aes128-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 128
+        aes-128-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 128
+        id-aes128-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 128
+        aes-128-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 128
+        id-aes128-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 128
+        aes-128-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 128
+        id-aes128-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 128
+        aes-128-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 128
+        id-aes128-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 128
+        aes128:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 128
+        aes-192-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 192
+        id-aes192-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 192
+        aes-192-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 192
+        id-aes192-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 192
+        aes-192-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        id-aes192-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        aes-192-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        id-aes192-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        aes-192-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        id-aes192-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 192
+        aes-192-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 192
+        id-aes192-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 192
+        aes-192-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 192
+        id-aes192-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 192
+        aes-192-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 192
+        id-aes192-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 192
+        aes-192-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 192
+        id-aes192-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 192
+        aes-192-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 192
+        id-aes192-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 192
+        aes-192-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 192
+        id-aes192-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 192
+        aes-192-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 192
+        id-aes192-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 192
+        aes192:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 192
+        aes-256-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 256
+        id-aes256-ecb:
+          primitive: AES
+          params:
+            mode: ECB
+            key_size: 256
+        aes-256-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 256
+        id-aes256-cbc:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 256
+        aes-256-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        id-aes256-cfb:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        aes-256-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        id-aes256-cfb1:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        aes-256-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        id-aes256-cfb8:
+          primitive: AES
+          params:
+            mode: CFB
+            key_size: 256
+        aes-256-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 256
+        id-aes256-ofb:
+          primitive: AES
+          params:
+            mode: OFB
+            key_size: 256
+        aes-256-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 256
+        id-aes256-ctr:
+          primitive: AES
+          params:
+            mode: CTR
+            key_size: 256
+        aes-256-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 256
+        id-aes256-gcm:
+          primitive: AES
+          params:
+            mode: GCM
+            key_size: 256
+        aes-256-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 256
+        id-aes256-ccm:
+          primitive: AES
+          params:
+            mode: CCM
+            key_size: 256
+        aes-256-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 256
+        id-aes256-ocb:
+          primitive: AES
+          params:
+            mode: OCB
+            key_size: 256
+        aes-256-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 256
+        id-aes256-xts:
+          primitive: AES
+          params:
+            mode: XTS
+            key_size: 256
+        aes-256-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 256
+        id-aes256-wrap:
+          primitive: AES
+          params:
+            mode: WRAP
+            key_size: 256
+        aes256:
+          primitive: AES
+          params:
+            mode: CBC
+            key_size: 256
+        des:
+          primitive: DES
+          params:
+            mode: CBC
+        des-cbc:
+          primitive: DES
+          params:
+            mode: CBC
+        des-ecb:
+          primitive: DES
+          params:
+            mode: ECB
+        des-cfb:
+          primitive: DES
+          params:
+            mode: CFB
+        des-ofb:
+          primitive: DES
+          params:
+            mode: OFB
+        des-ede:
+          primitive: 3DES
+          params:
+            mode: ECB
+        des-ede-cbc:
+          primitive: 3DES
+          params:
+            mode: CBC
+        des-ede-ecb:
+          primitive: 3DES
+          params:
+            mode: ECB
+        des-ede3:
+          primitive: 3DES
+          params:
+            mode: ECB
+        des-ede3-cbc:
+          primitive: 3DES
+          params:
+            mode: CBC
+        des-ede3-ecb:
+          primitive: 3DES
+          params:
+            mode: ECB
+        des3:
+          primitive: 3DES
+          params:
+            mode: CBC
+        des-ede3-cfb:
+          primitive: 3DES
+          params:
+            mode: CFB
+        bf:
+          primitive: Blowfish
+          params:
+            mode: CBC
+        bf-cbc:
+          primitive: Blowfish
+          params:
+            mode: CBC
+        bf-ecb:
+          primitive: Blowfish
+          params:
+            mode: ECB
+        blowfish:
+          primitive: Blowfish
+          params:
+            mode: CBC
+        rc4:
+          primitive: RC4
+        rc4-40:
+          primitive: RC4
+        rc4-hmac-md5:
+          primitive: RC4
+        chacha20:
+          primitive: ChaCha20
+        chacha20-poly1305:
+          primitive: ChaCha20
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - encrypt
+    - decrypt
+    library: node-crypto
+  params:
+  - name: static_iv
+    position: 2
+    presence: static
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-HASH
+  title: Hash via Node crypto createHash
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createHash
+    - crypto.hash
+    arg_values:
+      position: 0
+      values:
+        md4:
+          primitive: MD4
+        md5:
+          primitive: MD5
+        sha1:
+          primitive: SHA-1
+        sha-1:
+          primitive: SHA-1
+        sha224:
+          primitive: SHA-2
+        sha256:
+          primitive: SHA-2
+        sha-256:
+          primitive: SHA-2
+        sha384:
+          primitive: SHA-2
+        sha512:
+          primitive: SHA-2
+        sha512-256:
+          primitive: SHA-2
+        sha3-256:
+          primitive: SHA-3
+        sha3-384:
+          primitive: SHA-3
+        sha3-512:
+          primitive: SHA-3
+        shake256:
+          primitive: SHA-3
+        blake2b512:
+          primitive: BLAKE2
+        blake2s256:
+          primitive: BLAKE2
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - hash
+    library: node-crypto
+  cwe:
+  - CWE-328
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-HMAC
+  title: HMAC via Node crypto createHmac
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createHmac
+    arg_values:
+      position: 0
+      values:
+        md4:
+          params:
+            hash: MD4
+        md5:
+          params:
+            hash: MD5
+        sha1:
+          params:
+            hash: SHA-1
+        sha-1:
+          params:
+            hash: SHA-1
+        sha224:
+          params:
+            hash: SHA-2
+        sha256:
+          params:
+            hash: SHA-2
+        sha-256:
+          params:
+            hash: SHA-2
+        sha384:
+          params:
+            hash: SHA-2
+        sha512:
+          params:
+            hash: SHA-2
+        sha512-256:
+          params:
+            hash: SHA-2
+        sha3-256:
+          params:
+            hash: SHA-3
+        sha3-384:
+          params:
+            hash: SHA-3
+        sha3-512:
+          params:
+            hash: SHA-3
+        shake256:
+          params:
+            hash: SHA-3
+        blake2b512:
+          params:
+            hash: BLAKE2
+        blake2s256:
+          params:
+            hash: BLAKE2
+  asset:
+    asset_type: algorithm
+    primitive: HMAC
+    functions:
+    - mac
+    library: node-crypto
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-KEYPAIR
+  title: Key pair generation via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.generateKeyPair
+    - crypto.generateKeyPairSync
+    arg_values:
+      position: 0
+      values:
+        rsa:
+          primitive: RSA
+        rsa-pss:
+          primitive: RSA
+          functions:
+          - keygen
+          - sign
+        dsa:
+          primitive: DSA
+        ec:
+          primitive: EC
+        ed25519:
+          primitive: EdDSA
+        ed448:
+          primitive: EdDSA
+        x25519:
+          primitive: EC
+          functions:
+          - keygen
+          - key-establishment
+        x448:
+          primitive: EC
+          functions:
+          - keygen
+          - key-establishment
+        dh:
+          primitive: DH
+          functions:
+          - keygen
+          - key-establishment
+        ml-kem-768:
+          primitive: ML-KEM
+          functions:
+          - keygen
+          - key-establishment
+        ml-dsa-65:
+          primitive: ML-DSA
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - keygen
+    library: node-crypto
+  params:
+  - name: key_size
+    position: 1
+    keyword: modulusLength
+  - name: curve
+    position: 1
+    keyword: namedCurve
+  cwe:
+  - CWE-326
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-DH
+  title: Diffie-Hellman via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createDiffieHellman
+    - crypto.getDiffieHellman
+  asset:
+    asset_type: algorithm
+    primitive: DH
+    functions:
+    - key-establishment
+    library: node-crypto
+  params:
+  - name: key_size
+    position: 0
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-ECDH
+  title: ECDH via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createECDH
+  asset:
+    asset_type: algorithm
+    primitive: EC
+    functions:
+    - key-establishment
+    library: node-crypto
+  params:
+  - name: curve
+    position: 0
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-SIGN
+  title: Signature via Node crypto createSign
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.createSign
+    - crypto.createVerify
+    - crypto.sign
+    - crypto.verify
+    arg_values:
+      position: 0
+      values:
+        md4:
+          params:
+            hash: MD4
+        md5:
+          params:
+            hash: MD5
+        sha1:
+          params:
+            hash: SHA-1
+        sha-1:
+          params:
+            hash: SHA-1
+        rsa-sha1:
+          primitive: RSA
+          params:
+            hash: SHA-1
+        sha224:
+          params:
+            hash: SHA-2
+        sha256:
+          params:
+            hash: SHA-2
+        sha-256:
+          params:
+            hash: SHA-2
+        sha384:
+          params:
+            hash: SHA-2
+        sha512:
+          params:
+            hash: SHA-2
+        sha512-256:
+          params:
+            hash: SHA-2
+        sha3-256:
+          params:
+            hash: SHA-3
+        sha3-384:
+          params:
+            hash: SHA-3
+        sha3-512:
+          params:
+            hash: SHA-3
+        shake256:
+          params:
+            hash: SHA-3
+        blake2b512:
+          params:
+            hash: BLAKE2
+        blake2s256:
+          params:
+            hash: BLAKE2
+        rsa-md5:
+          primitive: RSA
+          params:
+            hash: MD5
+        rsa-sha256:
+          primitive: RSA
+          params:
+            hash: SHA-2
+        RSA-SHA224:
+          primitive: RSA
+          params:
+            hash: SHA-2
+        RSA-SHA384:
+          primitive: RSA
+          params:
+            hash: SHA-2
+        RSA-SHA512:
+          primitive: RSA
+          params:
+            hash: SHA-2
+        ecdsa-with-SHA1:
+          primitive: EC
+          params:
+            hash: SHA-1
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - sign
+    - verify
+    library: node-crypto
+  cwe:
+  - CWE-327
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-RSA-ENCRYPT
+  title: RSA encryption via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.publicEncrypt
+    - crypto.privateDecrypt
+    - crypto.privateEncrypt
+    - crypto.publicDecrypt
+  asset:
+    asset_type: algorithm
+    primitive: RSA
+    functions:
+    - encrypt
+    - decrypt
+    - key-establishment
+    library: node-crypto
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-PBKDF2
+  title: PBKDF2 via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.pbkdf2
+    - crypto.pbkdf2Sync
+  asset:
+    asset_type: algorithm
+    primitive: PBKDF2
+    functions:
+    - kdf
+    library: node-crypto
+  params:
+  - name: iterations
+    position: 2
+  - name: hash
+    position: 4
+    map:
+      md4: MD4
+      md5: MD5
+      sha1: SHA-1
+      sha-1: SHA-1
+      rsa-sha1: SHA-1
+      sha224: SHA-2
+      sha256: SHA-2
+      sha-256: SHA-2
+      sha384: SHA-2
+      sha512: SHA-2
+      sha512-256: SHA-2
+      sha3-256: SHA-3
+      sha3-384: SHA-3
+      sha3-512: SHA-3
+      shake256: SHA-3
+      blake2b512: BLAKE2
+      blake2s256: BLAKE2
+      rsa-md5: MD5
+      rsa-sha256: SHA-2
+      SHA-1: SHA-1
+      SHA-256: SHA-2
+      SHA-384: SHA-2
+      SHA-512: SHA-2
+  cwe:
+  - CWE-916
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-SCRYPT
+  title: scrypt via Node crypto
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.scrypt
+    - crypto.scryptSync
+  asset:
+    asset_type: algorithm
+    primitive: scrypt
+    functions:
+    - kdf
+    library: node-crypto
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-RANDOM
+  title: Cryptographic random values
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - crypto.randomBytes
+    - crypto.randomFillSync
+    - crypto.randomFill
+    - crypto.randomInt
+    - crypto.randomUUID
+    - crypto.getRandomValues
+  asset:
+    asset_type: algorithm
+    primitive: CSPRNG
+    functions:
+    - random
+    library: node-crypto
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-MATH-RANDOM
+  title: Non-cryptographic random (Math.random)
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - Math.random
+  asset:
+    asset_type: algorithm
+    primitive: PRNG
+    functions:
+    - random
+    library: js-builtin
+  cwe:
+  - CWE-338
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
+- id: RS-JS-NODE-TLS
+  title: TLS via Node tls
+  analyzers:
+  - javascript
+  match:
+    calls:
+    - tls.connect
+    - tls.createSecureContext
+    - tls.createServer
+    - https.createServer
+    - https.Agent
+  asset:
+    asset_type: protocol
+    primitive: TLS
+    functions:
+    - key-establishment
+    library: node-tls
+  params:
+  - name: protocol_version
+    position: 0
+    keyword: minVersion
+    map: &id001
+      TLSv1: legacy
+      TLSv1.1: legacy
+      SSLv3: legacy
+      TLSv1.2: current
+      TLSv1.3: current
+  - name: protocol_version
+    position: 0
+    keyword: secureProtocol
+    map:
+      SSLv3_method: legacy
+      TLSv1_method: legacy
+      TLSv1_1_method: legacy
+      SSLv23_method: current
+      TLS_method: current
+      TLSv1_2_method: current
+  - name: protocol_version
+    position: 1
+    keyword: minVersion
+    map: *id001
+  cwe:
+  - CWE-327
+  references:
+  - RFC 8996
+  tests:
+    positive:
+    - tests/fixtures/rules/javascript/node_pos.js
+    negative:
+    - tests/fixtures/rules/javascript/node_neg.js
