@@ -231,3 +231,12 @@ def test_opt_out_stops_before_analysis(
 def test_local_targets_still_use_local_provider(tmp_path: Path) -> None:
     (tmp_path / "a.py").write_text("x = 1\n")
     assert scan(str(tmp_path), ScanConfig()).metadata.target.kind == "local"
+
+
+@pytest.mark.parametrize("target", ["gh:not-a-target", "gh:owner", "https://github.com/owner"])
+def test_malformed_github_target_has_clear_error(target: str) -> None:
+    from rsashift.engine import ScanConfig, scan
+    from rsashift.errors import TargetError
+
+    with pytest.raises(TargetError, match="GitHub target"):
+        scan(target, ScanConfig(jobs=1))

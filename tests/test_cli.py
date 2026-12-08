@@ -172,3 +172,24 @@ def test_logging_survives_closed_stream_after_cli_run() -> None:
 
     run("scan", str(FIX / "misuse"), "--log-level", "debug", "--format", "json")
     assert scan(str(FIX / "basic"), ScanConfig(jobs=1)).body is not None
+
+
+def test_os_error_during_scan_is_not_blamed_on_baseline(monkeypatch: pytest.MonkeyPatch) -> None:
+    """QA: a read-only container without /tmp used to report 'cannot read baseline'."""
+    from rsashift import api as sdk
+
+    def boom(*_a: object, **_k: object) -> None:
+        raise OSError("No usable temporary directory found")
+
+    monkeypatch.setattr(sdk, "scan", boom)
+    r = CliRunner().invoke(app, ["scan", "gh:o/r@main"])
+    assert r.exit_code == 2
+    assert "baseline" not in r.output
+    assert "temporary directory" in r.output
+
+
+def test_unreadable_baseline_still_named(tmp_path: Path) -> None:
+    fixture = Path(__file__).parent / "fixtures" / "basic"
+    r = CliRunner().invoke(app, ["scan", str(fixture), "--baseline", str(tmp_path / "nope.json")])
+    assert r.exit_code == 3
+    assert "baseline" in r.output

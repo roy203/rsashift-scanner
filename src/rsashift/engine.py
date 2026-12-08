@@ -183,6 +183,11 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     ledger = CoverageLedger()
     guard = LimitGuard(config.limits, ledger)
     remote = parse_github_target(target) is not None
+    if not remote and target.lower().startswith(("gh:", "https://github.com/")):
+        raise TargetError(
+            f"not a valid GitHub target: {target!r} "
+            "(expected gh:owner/repo[@ref] or https://github.com/owner/repo[@ref])"
+        )
     snapshot: Snapshot = (
         default_github_provider().open(target, config.limits)
         if remote

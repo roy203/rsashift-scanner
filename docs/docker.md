@@ -18,7 +18,12 @@ docker run --rm --network none --read-only \
   (`--read-only`). Mount the target read-only (`:ro`). Write reports to
   stdout, or mount a separate writable directory for `--output`.
 - Scanning a remote GitHub target (`gh:owner/repo@ref`) needs network
-  access. Leave out `--network none` for that case only.
+  access and a writable temporary directory for the downloaded archive:
+
+  ```sh
+  docker run --rm --read-only --tmpfs /tmp:size=512m \
+    rsashift:local scan gh:owner/repo@main --format json
+  ```
 
 The `docker` workflow builds the image and runs a smoke scan on every pull
 request. It never pushes the image.

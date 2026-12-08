@@ -15,7 +15,7 @@ from rsashift import api as sdk
 from rsashift.batch import SUMMARY, batch_exit_code, batch_job_json_schema, run_batch
 from rsashift.cache import FsCache
 from rsashift.diff import diff_json, diff_text, with_baseline
-from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError
+from rsashift.errors import EXIT_USAGE, PolicyError, RSAShiftError, TargetError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.fixtures import run_rule_fixtures
 from rsashift.gate import evaluate_gates, parse_fail_on
@@ -212,13 +212,20 @@ def scan_cmd(
             cache=FsCache() if use_cache else None,
             respect_opt_out=respect_opt_out,
         )
-        if baseline is not None:
-            report = with_baseline(report, Report.load(baseline))
-    except OSError as exc:
-        raise _usage(f"cannot read baseline: {exc}") from exc
     except RSAShiftError as exc:
         typer.echo(f"error: {exc}", err=True)
         raise typer.Exit(exc.exit_code) from exc
+    except OSError as exc:  # unreadable target or no writable temporary directory
+        typer.echo(f"error: {exc}", err=True)
+        raise typer.Exit(TargetError.exit_code) from exc
+    if baseline is not None:
+        try:
+            report = with_baseline(report, Report.load(baseline))
+        except OSError as exc:
+            raise _usage(f"cannot read baseline: {exc}") from exc
+        except RSAShiftError as exc:
+            typer.echo(f"error: {exc}", err=True)
+            raise typer.Exit(exc.exit_code) from exc
     color = not no_color and output is None and "NO_COLOR" not in os.environ
     color = color and sys.stdout.isatty()
     text = sdk.render(report, output_format, color=color, quiet=quiet)  # type: ignore[arg-type]
