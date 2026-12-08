@@ -8,19 +8,21 @@ from dataclasses import dataclass
 import tree_sitter as ts
 
 from rsashift.analyzers.base import AnalysisContext, AnalysisResult
-from rsashift.analyzers.python.parse import count_errors, iter_nodes, parse, string_value, text
+from rsashift.analyzers.python.parse import count_errors, iter_nodes, parse, text
 from rsashift.analyzers.python.resolve import ModuleScope, Resolved
+from rsashift.analyzers.python.values import UNRESOLVED, Value, ValueResolver, worst
 from rsashift.models import (
     CryptoFunction,
     Evidence,
     EvidenceKind,
     Location,
     ParamResolution,
+    ParamValue,
     Primitive,
     RawDetection,
     ScanUnit,
 )
-from rsashift.rules import ArgValues, Rule
+from rsashift.rules import Rule
 
 DYNAMIC_RULE_ID = "RS-PY-DYNAMIC-ACCESS"
 _DEF_TYPES = {"function_definition", "class_definition"}
@@ -68,20 +70,47 @@ def _symbol(node: ts.Node) -> str | None:
     return ".".join(reversed(names)) or None
 
 
-def _arg(call: ts.Node, spec: ArgValues) -> ts.Node | None:
+def _arg(call: ts.Node, position: int | None, keyword: str | None) -> ts.Node | None:
     args = call.child_by_field_name("arguments")
     if args is None:
         return None
     positional: list[ts.Node] = []
     for a in args.named_children:
         if a.type == "keyword_argument":
-            if spec.keyword and text(a.child_by_field_name("name")) == spec.keyword:
+            if keyword and text(a.child_by_field_name("name")) == keyword:
                 return a.child_by_field_name("value")
-        elif a.type not in {"comment", "list_splat", "dictionary_splat"}:
+        elif a.type in {"list_splat", "dictionary_splat"}:
+            # *args/**kwargs make later positions unknowable.
+            break
+        elif a.type != "comment":
             positional.append(a)
-    if spec.position is not None and spec.position < len(positional):
-        return positional[spec.position]
+    if position is not None and position < len(positional):
+        return positional[position]
     return None
+
+
+def _apply_map(value: Value, mapping: dict[str, ParamValue]) -> ParamValue | None:
+    """Map a resolved value through a rule's canonical-name table.
+
+    Keys match a qualified name on its trailing dotted segments
+    (``hashes.SHA1`` matches ``cryptography...hashes.SHA1``) or a literal
+    string case-insensitively.
+    """
+    if not isinstance(value, str):
+        return None
+    low = value.lower()
+    for key, out in mapping.items():
+        k = key.lower()
+        if low == k or low.endswith("." + k):
+            return out
+    return None
+
+
+_EVIDENCE_FOR = {
+    ParamResolution.LITERAL: EvidenceKind.RESOLVED_CALL_LITERAL,
+    ParamResolution.CONSTANT: EvidenceKind.RESOLVED_CALL_CONSTANT,
+    ParamResolution.UNRESOLVED: EvidenceKind.RESOLVED_CALL_UNRESOLVED,
+}
 
 
 class PythonAnalyzer:
@@ -94,16 +123,18 @@ class PythonAnalyzer:
         root = tree.root_node
         scope = ModuleScope.build(root)
         idx = _index(ctx.ruleset.for_analyzer(self.id))
+        values = ValueResolver(root, scope)
         lines = content.splitlines()
         out: list[RawDetection] = []
         for node in iter_nodes(root):
-            out.extend(self._match_node(node, scope, idx, unit, lines))
+            out.extend(self._match_node(node, scope, values, idx, unit, lines))
         return AnalysisResult(detections=tuple(out), parse_errors=count_errors(root))
 
     def _match_node(
         self,
         node: ts.Node,
         scope: ModuleScope,
+        values: ValueResolver,
         idx: _Index,
         unit: ScanUnit,
         lines: list[bytes],
@@ -121,7 +152,7 @@ class PythonAnalyzer:
                     )
                 return
             for rule in idx.calls.get(res.qualname, ()):
-                det = self._call_detection(rule, node, res, unit, lines)
+                det = self._call_detection(rule, node, res, values, unit, lines)
                 if det is not None:
                     yield det
         elif node.type in {"attribute", "identifier"} and idx.attributes:
@@ -153,31 +184,58 @@ class PythonAnalyzer:
                 )
 
     def _call_detection(
-        self, rule: Rule, call: ts.Node, res: Resolved, unit: ScanUnit, lines: list[bytes]
+        self,
+        rule: Rule,
+        call: ts.Node,
+        res: Resolved,
+        values: ValueResolver,
+        unit: ScanUnit,
+        lines: list[bytes],
     ) -> RawDetection | None:
+        params: dict[str, ParamValue] = {}
+        resolution: dict[str, ParamResolution] = {}
+        primitive = None
+        functions = None
         spec = rule.match.arg_values
-        if spec is None:
-            return self._detect(rule, call, res, unit, lines, EvidenceKind.RESOLVED_CALL_UNRESOLVED)
-        arg = _arg(call, spec)
-        lit = string_value(arg) if arg is not None else None
-        if lit is None:
-            # Selector is not a literal: report the call without guessing the primitive.
-            return self._detect(rule, call, res, unit, lines, EvidenceKind.RESOLVED_CALL_UNRESOLVED)
-        lowered = {k.lower(): v for k, v in spec.values.items()}
-        ov = lowered.get(lit.lower())
-        if ov is None:
-            return None
+        if spec is not None:
+            sel_val, sel_status = values.resolve(_arg(call, spec.position, spec.keyword))
+            if sel_status is ParamResolution.UNRESOLVED or not isinstance(sel_val, str):
+                # Selector unknown: report the call without guessing the primitive.
+                resolution["selector"] = ParamResolution.UNRESOLVED
+            else:
+                ov = {k.lower(): v for k, v in spec.values.items()}.get(sel_val.lower())
+                if ov is None:
+                    return None
+                primitive, functions = ov.primitive, ov.functions
+                params.update(ov.params)
+                resolution["selector"] = sel_status
+        for ps in rule.params:
+            node = _arg(call, ps.position, ps.keyword)
+            if node is None:
+                continue
+            value, status = values.resolve(node)
+            if status is not ParamResolution.UNRESOLVED and ps.map:
+                mapped = _apply_map(value, ps.map)
+                value, status = (mapped, status) if mapped is not None else UNRESOLVED
+            resolution[ps.name] = status
+            if status is not ParamResolution.UNRESOLVED:
+                params[ps.name] = value
+        kind = (
+            _EVIDENCE_FOR[worst(*resolution.values())]
+            if resolution
+            else EvidenceKind.RESOLVED_CALL_UNRESOLVED
+        )
         return self._detect(
             rule,
             call,
             res,
             unit,
             lines,
-            EvidenceKind.RESOLVED_CALL_LITERAL,
-            primitive=ov.primitive,
-            functions=ov.functions,
-            extra_params=dict(ov.params),
-            resolution={"selector": ParamResolution.LITERAL},
+            kind,
+            primitive=primitive,
+            functions=functions,
+            extra_params=params,
+            resolution=resolution,
         )
 
     def _detect(
@@ -191,7 +249,7 @@ class PythonAnalyzer:
         *,
         primitive: Primitive | None = None,
         functions: tuple[CryptoFunction, ...] | None = None,
-        extra_params: dict[str, str | int | float | bool | None] | None = None,
+        extra_params: dict[str, ParamValue] | None = None,
         resolution: dict[str, ParamResolution] | None = None,
     ) -> RawDetection:
         line = node.start_point[0] + 1

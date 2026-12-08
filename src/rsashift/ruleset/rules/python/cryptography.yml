@@ -12,7 +12,14 @@ rules:
     functions:
     - keygen
     library: cryptography
-  tests:
+  params:
+  - name: public_exponent
+    position: 0
+    keyword: public_exponent
+  - name: key_size
+    position: 1
+    keyword: key_size
+  tests: &id001
     positive:
     - tests/fixtures/rules/python/cryptography_pos.py
     negative:
@@ -30,6 +37,18 @@ rules:
     functions:
     - keygen
     library: cryptography
+  params:
+  - name: curve
+    position: 0
+    keyword: curve
+    map:
+      ec.SECP192R1: P-192
+      ec.SECP224R1: P-224
+      ec.SECP256R1: P-256
+      ec.SECP384R1: P-384
+      ec.SECP521R1: P-521
+      ec.SECP256K1: secp256k1
+      ec.BrainpoolP256R1: brainpoolP256r1
   tests:
     positive:
     - tests/fixtures/rules/python/cryptography_pos.py
@@ -67,6 +86,13 @@ rules:
     functions:
     - key-establishment
     library: cryptography
+  params:
+  - name: generator
+    position: 0
+    keyword: generator
+  - name: key_size
+    position: 1
+    keyword: key_size
   tests:
     positive:
     - tests/fixtures/rules/python/cryptography_pos.py
@@ -133,3 +159,35 @@ rules:
     - tests/fixtures/rules/python/cryptography_pos.py
     negative:
     - tests/fixtures/rules/python/cryptography_neg.py
+- id: RS-PY-CRYPTOGRAPHY-PBKDF2
+  title: PBKDF2 key derivation via cryptography
+  analyzers:
+  - python
+  match:
+    calls:
+    - cryptography.hazmat.primitives.kdf.pbkdf2.PBKDF2HMAC
+  asset:
+    asset_type: algorithm
+    primitive: PBKDF2
+    functions:
+    - kdf
+    library: cryptography
+  params:
+  - name: hash
+    position: 0
+    keyword: algorithm
+    map:
+      hashes.MD5: MD5
+      hashes.SHA1: SHA-1
+      hashes.SHA224: SHA-224
+      hashes.SHA256: SHA-256
+      hashes.SHA384: SHA-384
+      hashes.SHA512: SHA-512
+      hashes.SHA3_256: SHA3-256
+      hashes.SHA3_512: SHA3-512
+  - name: iterations
+    position: 3
+    keyword: iterations
+  references:
+  - NIST SP 800-132
+  tests: *id001

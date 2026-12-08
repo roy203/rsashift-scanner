@@ -15,6 +15,10 @@ rules:
     functions:
     - keygen
     library: pycryptodome
+  params:
+  - name: key_size
+    position: 0
+    keyword: bits
   tests:
     positive:
     - tests/fixtures/rules/python/pycryptodome_pos.py

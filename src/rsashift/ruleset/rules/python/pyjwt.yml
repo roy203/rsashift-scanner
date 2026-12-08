@@ -14,6 +14,10 @@ rules:
     - sign
     - verify
     library: pyjwt
+  params:
+  - name: jwt_alg
+    position: 2
+    keyword: algorithm
   tests:
     positive:
     - tests/fixtures/rules/python/pyjwt_pos.py
