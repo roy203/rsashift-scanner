@@ -159,3 +159,12 @@ def test_deterministic() -> None:
 
 
 _ = (Finding, FindingClass)
+
+
+def test_vendored_oasis_schema_keeps_its_notice() -> None:
+    """DQ-010: the OASIS Notices section travels with the unmodified schema."""
+    data = Path(__file__).parent / "data"
+    notice = (data / "OASIS-SARIF-NOTICE.txt").read_text(encoding="utf-8")
+    assert "Copyright © OASIS Open 2023. All Rights Reserved." in notice
+    assert "may be copied and furnished to others" in notice
+    assert "OASIS-SARIF-NOTICE.txt" in (data / "README.md").read_text(encoding="utf-8")
