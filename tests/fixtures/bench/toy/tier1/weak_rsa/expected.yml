@@ -1,0 +1,6 @@
+findings:
+  - {policy_id: WK-001, path: app.py, line: 4}
+  - {policy_id: WK-006, path: app.py, line: 9}
+ambiguous:
+  - {policy_id: PQ-001}
+  - {policy_id: PQ-004}
