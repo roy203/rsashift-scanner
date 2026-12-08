@@ -4,23 +4,24 @@ target: <fixtures>/mixed @ worktree:1d9981e366d9485a
 generated: 2026-12-08T00:00:00Z
 
 No grade: no cryptographic assets detected in supported files.
+  confidence: low
 
 Categories
 category              weight  score  status        
 pq-readiness            0.35      -  not applicable
 classical-security      0.25      -  not applicable
 crypto-agility          0.20      -  not applicable
-dependency-readiness    0.10      -  not applicable
+dependency-readiness    0.10    100  applicable    
 key-management          0.10      -  not applicable
 
 Findings (0, 0 suppressed)
   none
 
 Inventory
-  0 assets, 0 quantum-vulnerable
+  2 assets, 0 quantum-vulnerable
 
 Coverage
-  files analysed 2/5, bytes 124, supported share 53%
+  files analysed 3/5, bytes 164, supported share 70%
   skipped 1 file(s): unsupported-language:go
 
 Limitations

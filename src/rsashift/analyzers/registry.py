@@ -21,6 +21,7 @@ ENTRY_POINT_GROUP = "rsashift.analyzers"
 #: id -> "module:Class"
 BUILTIN: dict[str, str] = {
     "python": "rsashift.analyzers.python.analyzer:PythonAnalyzer",
+    "manifest": "rsashift.analyzers.manifest:ManifestAnalyzer",
 }
 
 

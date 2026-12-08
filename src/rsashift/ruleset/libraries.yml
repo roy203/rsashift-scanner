@@ -1,0 +1,103 @@
+# Cryptographic library catalogue (design section 4.5, step 15).
+#
+# pq_capable_from: first version with a usable post-quantum API (ML-KEM /
+#   ML-DSA / SLH-DSA or equivalent); null when none is known. "0" means every
+#   released version.
+# abandoned: no maintained releases; prefer the listed alternative.
+# code_libraries: values of `library` in detection rules that count as usage
+#   of this package. Packages without detection rules are reported as
+#   dependency-only because no usage can be observed.
+# Every factual claim carries a note; entries marked "verify" must be checked
+# against upstream release notes before a public release (see DQ-011).
+version: 1
+entries:
+  - id: cryptography
+    pypi: [cryptography]
+    code_libraries: [cryptography]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["pyca/cryptography; no stable ML-KEM/ML-DSA API known at catalogue date (verify)."]
+  - id: pycryptodome
+    pypi: [pycryptodome, pycryptodomex]
+    code_libraries: [pycryptodome]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Maintained fork of PyCrypto; no post-quantum algorithms (verify)."]
+  - id: pycrypto
+    pypi: [pycrypto]
+    code_libraries: [pycryptodome]
+    pq_capable_from: null
+    abandoned: true
+    notes: ["Last release 2.6.1 in 2013; superseded by pycryptodome."]
+  - id: pyopenssl
+    pypi: [pyopenssl]
+    code_libraries: [pyopenssl]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["PQ support depends on the linked OpenSSL (ML-KEM from OpenSSL 3.5), not the binding version."]
+  - id: paramiko
+    pypi: [paramiko]
+    code_libraries: [paramiko]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["No post-quantum key exchange known at catalogue date (verify)."]
+  - id: pyjwt
+    pypi: [pyjwt]
+    code_libraries: [pyjwt]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["JOSE post-quantum algorithms are not yet standardised."]
+  - id: authlib
+    pypi: [authlib]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: false
+    notes: ["JOSE/OAuth library; no post-quantum algorithms."]
+  - id: pynacl
+    pypi: [pynacl]
+    code_libraries: [pynacl]
+    pq_capable_from: null
+    abandoned: false
+    notes: ["libsodium binding; no post-quantum primitives."]
+  - id: liboqs-python
+    pypi: [liboqs-python]
+    code_libraries: [liboqs-python]
+    pq_capable_from: "0"
+    abandoned: false
+    notes: ["Open Quantum Safe binding; provides ML-KEM, ML-DSA and SLH-DSA."]
+  - id: pqcrypto
+    pypi: [pqcrypto]
+    code_libraries: []
+    pq_capable_from: "0"
+    abandoned: false
+    notes: ["Post-quantum algorithm bindings (verify maintenance status)."]
+  - id: ecdsa
+    pypi: [ecdsa]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Pure-Python ECDSA; upstream documents it is not side-channel resistant."]
+  - id: python-rsa
+    pypi: [rsa]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Pure-Python RSA; upstream documents timing side-channel limitations (verify maintenance)."]
+  - id: passlib
+    pypi: [passlib]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: true
+    notes: ["No release since 1.7.4 (2020-10) (verify); consider argon2-cffi or bcrypt directly."]
+  - id: bcrypt
+    pypi: [bcrypt]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Password hashing; not affected by quantum attacks in a way that requires migration."]
+  - id: argon2-cffi
+    pypi: [argon2-cffi]
+    code_libraries: []
+    pq_capable_from: null
+    abandoned: false
+    notes: ["Argon2 password hashing."]

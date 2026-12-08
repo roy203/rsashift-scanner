@@ -1,0 +1,15 @@
+positive:
+- primitive: unknown
+  asset_type: library
+  params:
+    package: x
+    abandoned: false
+    pq_support: false
+    pq_upgrade_available: true
+negative:
+- primitive: unknown
+  asset_type: library
+  params:
+    package: x
+    abandoned: false
+    pq_support: true

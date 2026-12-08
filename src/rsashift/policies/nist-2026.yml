@@ -403,3 +403,31 @@ entries:
         - {field: asset_type, op: "==", value: library}
         - {field: params.pq_support, op: "==", value: true}
         - {field: contexts, op: contains, value: dependency-only}
+
+  # ------------------------------------------------------------------ dependencies
+  - id: DEP-001
+    class: potential-misuse
+    severity: low
+    category: dependency-readiness
+    title: Unmaintained cryptographic library
+    message: This cryptographic library no longer receives maintained releases, so fixes and new algorithms will not arrive.
+    rationale: Unmaintained crypto libraries do not receive security fixes or post-quantum support.
+    remediation: Migrate to the maintained alternative named in the library catalogue.
+    standards: ["NIST SP 800-218 (SSDF) v1.1, Section 3, practice PW.4.1"]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: library}
+        - {field: params.abandoned, op: "==", value: true}
+  - id: DEP-002
+    class: informational
+    severity: info
+    category: dependency-readiness
+    title: Library version predates its post-quantum support
+    message: A newer version of this library provides post-quantum algorithms.
+    rationale: Upgrading the declared version is a prerequisite for migrating call sites.
+    remediation: Upgrade to a version that provides ML-KEM / ML-DSA, then migrate usage.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: library}
+        - {field: params.pq_upgrade_available, op: "==", value: true}

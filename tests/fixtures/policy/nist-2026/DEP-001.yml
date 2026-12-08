@@ -1,0 +1,12 @@
+positive:
+- primitive: unknown
+  asset_type: library
+  params:
+    package: passlib
+    abandoned: true
+negative:
+- primitive: unknown
+  asset_type: library
+  params:
+    package: bcrypt
+    abandoned: false

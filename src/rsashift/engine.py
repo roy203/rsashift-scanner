@@ -15,6 +15,7 @@ from rsashift import __version__
 from rsashift.analyzers.pool import AnalyzerPool, CancellationToken
 from rsashift.analyzers.registry import load_analyzer, resolve_analyzers, supported_kinds
 from rsashift.coverage import CoverageLedger, LimitGuard
+from rsashift.dependencies import tag_dependency_only
 from rsashift.discovery import DiscoveryOptions, discover
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.inventory import normalize
@@ -165,6 +166,7 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
             duration_ms=round((time.monotonic() - started) * 1000),
         )
         detections = _analyze(snapshot, units, specs, ruleset, config, guard, ledger, cancel, log)
+        detections = tag_dependency_only(detections)
         inventory = normalize(detections)
         revision = snapshot.revision or f"worktree:{input_hash[:16]}"
     finally:
