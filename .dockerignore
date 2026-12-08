@@ -1,0 +1,24 @@
+# Keep the build context to what the wheel needs; never send private or
+# local-only material to the Docker daemon.
+.agents
+.windsurf
+.claude
+.serena
+.git
+.github
+.venv
+.env*
+.mypy_cache
+.pytest_cache
+.ruff_cache
+**/__pycache__
+dist
+build
+tests
+bench
+fuzz
+docs
+examples
+schemas
+*.pem
+*.key

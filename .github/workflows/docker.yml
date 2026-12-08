@@ -1,0 +1,41 @@
+name: docker
+
+# Builds the container image and runs a smoke scan. The image is never pushed:
+# publishing to a registry is a release gate that needs founder authorisation.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  build-and-smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Build image (local only)
+        run: docker build -t rsashift:ci .
+
+      - name: Image runs as a non-root user
+        run: test "$(docker run --rm --entrypoint id rsashift:ci -u)" != "0"
+
+      - name: Smoke scan of a read-only fixture mount, no network
+        run: |
+          docker run --rm --network none --read-only \
+            -v "$PWD/tests/fixtures/misuse:/src:ro" \
+            rsashift:ci scan /src --format json > report.json
+          python3 - <<'PY'
+          import json
+          r = json.load(open("report.json"))
+          assert r["schema_version"].startswith("1."), r["schema_version"]
+          assert r["body"]["inventory"], "empty inventory"
+          assert r["metadata"]["report_hash"]
+          print("smoke ok:", len(r["body"]["inventory"]), "assets")
+          PY
