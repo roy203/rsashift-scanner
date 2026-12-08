@@ -41,3 +41,11 @@ def test_cli_scan_json(tmp_path: pathlib.Path) -> None:
 def test_cli_scan_missing_target() -> None:
     res = CliRunner().invoke(app, ["scan", "/definitely/not/here", "--format", "json"])
     assert res.exit_code == 2
+
+
+def test_mixed_fixture_coverage_by_class() -> None:
+    cov = scan(str(FIXTURES / "mixed"), ScanConfig()).body.coverage
+    assert cov.by_class["source:python"].files == 2
+    assert cov.by_class["unsupported"].files == 1
+    assert cov.by_class["manifest:python"].files == 1
+    assert cov.by_class["binary"].files == 1

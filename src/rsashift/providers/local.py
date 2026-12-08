@@ -94,7 +94,7 @@ class LocalSnapshot:
         self.limits = limits
         self.revision = resolve_revision(root)
         self.skipped: list[tuple[str, int, str]] = []
-        self._entries: list[FileEntry] | None = None
+        self._entries: list[FileEntry] | None = self._walk()
 
     def _walk(self) -> list[FileEntry]:
         entries: list[FileEntry] = []
@@ -144,12 +144,6 @@ class LocalSnapshot:
         if self._entries is None:
             self._entries = self._walk()
         return iter(self._entries)
-
-    def skipped_after_walk(self) -> list[tuple[str, int, str]]:
-        """Walk if needed and return the entries the provider refused to expose."""
-        if self._entries is None:
-            self._entries = self._walk()
-        return list(self.skipped)
 
     def read(self, entry: FileEntry, max_bytes: int) -> bytes:
         path = (self.root / entry.path).resolve()

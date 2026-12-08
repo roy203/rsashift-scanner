@@ -10,6 +10,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from rsashift import __version__
 from rsashift.coverage import CoverageLedger, LimitGuard
+from rsashift.discovery import DiscoveryOptions, discover
 from rsashift.models import (
     Limits,
     Metadata,
@@ -35,6 +36,7 @@ class ScanConfig(BaseModel):
 
     limits: Limits = Field(default_factory=Limits)
     output_format: Literal["text", "json", "sarif"] = "text"
+    no_ignore_defaults: bool = False
     now: str | None = None
 
 
@@ -50,15 +52,16 @@ def scan(target: str, config: ScanConfig) -> Report:
     snapshot = LocalDirProvider().open(target, config.limits)
     try:
         h = hashlib.sha256()
-        for path, size, reason in snapshot.skipped_after_walk():
-            ledger.record_skip(path, size, reason)
         for entry in snapshot.iter_files():
             h.update(f"{entry.path}\0{entry.blob_sha or entry.size}\n".encode())
-            if not guard.admit(entry.size):
-                ledger.record_skip(entry.path, entry.size, "limit")
-                continue
-            ledger.record_file(entry.path, entry.size, "unclassified")
         input_hash = h.hexdigest()
+        units = discover(
+            snapshot,
+            guard,
+            ledger,
+            DiscoveryOptions(no_ignore_defaults=config.no_ignore_defaults),
+        )
+        del units  # analyzers are wired in step 5
         revision = snapshot.revision or f"worktree:{input_hash[:16]}"
     finally:
         snapshot.close()
