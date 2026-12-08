@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import email
+import os
 import re
 import shutil
 import subprocess
@@ -69,8 +70,11 @@ def test_dry_run_build_install_and_scan(tmp_path: Path) -> None:
     """Build, check metadata, install in a clean venv and scan a sample. Never publishes."""
     env = {
         "SOURCE_DATE_EPOCH": "1700000000",
-        "PATH": str(Path(sys.executable).parent) + ":/usr/bin:/bin",
+        "PATH": os.pathsep.join([str(Path(sys.executable).parent), "/usr/bin", "/bin"]),
     }
+    if sys.platform == "win32":  # Python and uv need these to start on Windows
+        keep = ("SYSTEMROOT", "WINDIR", "TEMP", "TMP", "USERPROFILE", "LOCALAPPDATA", "APPDATA")
+        env |= {k: os.environ[k] for k in keep if k in os.environ}
     uv = shutil.which("uv") or "uv"
     dist = tmp_path / "dist"
     subprocess.run([uv, "build", "--wheel", "--out-dir", str(dist)], cwd=ROOT, check=True,

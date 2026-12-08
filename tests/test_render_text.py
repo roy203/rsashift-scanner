@@ -69,6 +69,6 @@ def test_snapshot(name: str) -> None:
     out = _stable(render(_report(name), color=False, max_findings=20), name)
     snap = SNAP / f"{name}.txt"
     if os.environ.get("RSASHIFT_UPDATE_SNAPSHOTS") == "1":
-        snap.write_text(out)
+        snap.write_text(out, encoding="utf-8")
     assert snap.is_file(), "run with RSASHIFT_UPDATE_SNAPSHOTS=1 and review the snapshot"
-    assert out == snap.read_text()
+    assert out == snap.read_text(encoding="utf-8")
