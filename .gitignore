@@ -221,3 +221,9 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Agent planning and local tool state (private; never publish)
+.agents/
+.serena/
+.windsurf/
+.claude/
