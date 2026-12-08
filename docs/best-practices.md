@@ -21,7 +21,7 @@ repository today.
 | `release_notes`, `release_notes_vulns` | Met | CHANGELOG.md, CHANGELOG-METHODOLOGY.md |
 | `report_process`, `report_tracker`, `report_responses` | Met | GitHub issues |
 | `vulnerability_report_process` | Met | SECURITY.md |
-| `vulnerability_report_private` | **Unmet until enabled** | Founder: enable GitHub private vulnerability reporting (SECURITY.md links to it) |
+| `vulnerability_report_private` | Met | GitHub private vulnerability reporting is enabled (checked through the GitHub API on 2026-12-08); SECURITY.md links to it |
 | `vulnerability_report_response` | Met (policy) | SECURITY.md: acknowledgement within 5 business days |
 | `build`, `build_common_tools`, `build_floss_tools` | Met | `uv build` (hatchling) |
 | `test`, `test_invocation`, `test_continuous_integration` | Met | `uv run pytest` (1,025 tests), `ci.yml` on Linux, macOS and Windows |
