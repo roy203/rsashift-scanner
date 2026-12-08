@@ -124,7 +124,7 @@ def test_version_json() -> None:
     assert code == 0
     v = json.loads(out)
     assert set(v) >= {"engine", "ruleset", "policy", "report_schema", "fingerprint_algo_version"}
-    assert v["policy"] == {"profile": "nist-2026", "version": "0.1.0"}
+    assert v["policy"] == {"profile": "nist-2026", "version": "0.2.0"}
     assert v["fingerprint_algo_version"] == 1
 
 

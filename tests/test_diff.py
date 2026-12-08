@@ -35,7 +35,7 @@ def _repo(root: Path, files: dict[str, str]) -> str:
 
 def _bumped_policy(tmp: Path) -> str:
     data = yaml.safe_load((default_policy_dir() / "nist-2026.yml").read_text())
-    data["version"] = "0.2.0"
+    data["version"] = "9.9.0"
     for e in data["entries"]:
         if e["id"] == "WK-001":
             e["severity"] = "critical"

@@ -1,0 +1,8 @@
+{
+ "policy:nist-2026": {
+  "0.2.0": "75b5d00edb7ffbe6cf998b634cdc4162465af223145abba3bb46da4f05da81d6"
+ },
+ "ruleset": {
+  "2026.12.6": "6aa1235437d7e55c7c7278d8d0d57ee51774eacc5cdd21762a4c7c89003c2954"
+ }
+}

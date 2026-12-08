@@ -278,7 +278,8 @@ class PolicyEntry(_M):
     caps: str | None = Field(default=None, pattern=r"^[A-F]$")
     #: Before this date (YYYY-MM-DD) the cap is reported as would-cap only.
     cap_effective: str | None = None
-    #: The cap does not apply when any hybrid PQ key establishment is present.
+    #: The cap does not apply to a finding located in a file that also holds a
+    #: hybrid PQ key establishment (scoring._caps); hybrids elsewhere do not count.
     cap_unless_hybrid: bool = False
     requires: tuple[str, ...] = ()
     when: dict[str, Any]

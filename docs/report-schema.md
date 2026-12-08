@@ -1,11 +1,12 @@
 # Report schema
 
 `rsashift scan -f json` produces canonical JSON described by
-[`schemas/report-1.1.json`](../schemas/report-1.1.json). Export the schema with
+[`schemas/report-1.2.json`](../schemas/report-1.2.json). Export the schema with
 `rsashift schema export --kind report`.
 
 - **`metadata`**: generation time, engine, ruleset and policy versions,
-  analyzers, target and revision, input hash, limits, and `report_hash`.
+  analyzers, target and revision, input hash, limits, `report_hash` and
+  `provenance_hash` (schema 1.2).
 - **`body`**: deterministic content, hashed into `report_hash`.
   - `inventory`: crypto assets (`asset_type`, `primitive`, `functions`,
     `params`, `library`, classical security level, quantum exposure,
@@ -24,6 +25,22 @@
 
 The body has stable ordering and no timestamps, so the same input and versions
 always give the same `report_hash` (checked in CI on three operating systems).
+
+### Hashes and what they prove
+
+- `report_hash`: SHA-256 of the canonical JSON of `body` (keys sorted, no
+  insignificant whitespace, UTF-8). It identifies the findings and inventory.
+- `provenance_hash` (schema 1.2): SHA-256 of the canonical JSON of
+  `schema_version` together with `report_hash`, `engine_version`,
+  `ruleset_version`, `policy`, `fingerprint_algo_version`, `analyzers`,
+  `target` (including the scanned revision), `input_hash`, `limits` and
+  `rescored_from`. `generated_at` and `notes` are excluded, so identical scans
+  give identical values. It binds the findings to what produced them.
+- Neither hash is a signature. Anyone who edits a report can recompute both,
+  so they detect accidental or naive edits, not forgery. Authenticity needs a
+  signature over the report, such as a Sigstore attestation made in CI.
+- Reports written with schema 1.0 or 1.1 load with an empty
+  `provenance_hash`; it is not invented for them.
 Changing the body after the scan changes the hash.
 
 SARIF output follows OASIS SARIF 2.1.0. It contains one run, rules from policy

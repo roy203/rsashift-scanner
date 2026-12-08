@@ -246,6 +246,29 @@ def test_pq_cap_effective_date_and_hybrid_exemption() -> None:
     assert score((RSA, AES, hyb), (f,), COV, POL, today="2027-01-01").caps_applied == ()
 
 
+def test_hybrid_exempts_only_findings_in_the_same_file() -> None:
+    """DQ-008: one hybrid must not conceal unrelated quantum-vulnerable key exchange."""
+    f = _finding(
+        "PQ-001", "rsa", cat="pq-readiness", sev=Severity.LOW, cls=FindingClass.PQ_MIGRATION
+    )
+    hyb = _asset(
+        "h",
+        Primitive.HYBRID_KEM,
+        (CryptoFunction.KEY_ESTABLISHMENT,),
+        exposure=QuantumExposure.HYBRID,
+    )
+    elsewhere = hyb.model_copy(
+        update={
+            "occurrences": tuple(
+                o.model_copy(update={"location": Location(path="other/tls.conf", line=1)})
+                for o in hyb.occurrences
+            )
+        }
+    )
+    r = score((RSA, AES, elsewhere), (f,), COV, POL, today="2027-01-01")
+    assert [(c.policy_id, c.cap) for c in r.caps_applied] == [("PQ-001", "B")]
+
+
 def test_coverage_cap_between_threshold_and_half() -> None:
     cov = Coverage(files_total=10, files_analyzed=4, supported_share=0.4)
     r = score((AES,), (), cov, POL, today=TODAY)

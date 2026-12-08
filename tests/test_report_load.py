@@ -15,12 +15,19 @@ D = Path(__file__).parent / "fixtures" / "reports"
 
 
 def test_current_minor_round_trips() -> None:
-    raw = (D / "v1.1.json").read_text()
+    raw = (D / "v1.2.json").read_text()
     rep = Report.load(raw)
     assert rep.schema_version == SCHEMA_VERSION and not rep.metadata.notes
     assert json.loads(canonical_json(rep)) == json.loads(raw)
-    assert Report.load(D / "v1.1.json") == rep
+    assert Report.load(D / "v1.2.json") == rep
     assert Report.load(json.loads(raw)) == rep
+    assert len(rep.metadata.provenance_hash) == 64
+
+
+def test_previous_minor_loads_as_written_without_inventing_provenance() -> None:
+    rep = Report.load(D / "v1.1.json")
+    assert rep.schema_version == "1.1.0" and rep.metadata.provenance_hash == ""
+    assert not rep.metadata.notes
 
 
 def test_older_minor_loads_with_new_fields_defaulted() -> None:

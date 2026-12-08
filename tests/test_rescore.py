@@ -22,7 +22,7 @@ NOW = "2026-01-01T00:00:00Z"
 
 def _modified_policy(tmp: Path) -> Path:
     data = yaml.safe_load((default_policy_dir() / "nist-2026.yml").read_text())
-    data["version"] = "0.2.0"
+    data["version"] = "9.9.0"
     for e in data["entries"]:
         if e["id"] == "WK-005":
             e["severity"] = "critical"
@@ -56,7 +56,7 @@ def test_rescore_reflects_new_policy_and_keeps_inventory(stored: Path, tmp_path:
     sev = {f.policy_id: f.severity.value for f in new.body.findings}
     assert sev["WK-005"] == "critical"
     assert "MU-003" not in sev and "MU-003" in {f.policy_id for f in old.body.findings}
-    assert new.metadata.policy.version == "0.2.0"
+    assert new.metadata.policy.version == "9.9.0"
     assert new.metadata.rescored_from == old.metadata.policy
     assert any("rescored" in n for n in new.metadata.notes)
 
@@ -98,7 +98,7 @@ def test_cli_rescore(stored: Path, tmp_path: Path) -> None:
     res = CliRunner().invoke(app, ["rescore", str(stored), "--policy", str(pol), "-f", "json"])
     assert res.exit_code == 0, res.output
     data = json.loads(res.stdout)
-    assert data["metadata"]["rescored_from"]["version"] == "0.1.0"
+    assert data["metadata"]["rescored_from"]["version"] == "0.2.0"
     res2 = CliRunner().invoke(app, ["rescore", str(stored), "--fail-on", "severity=critical",
                                     "--policy", str(pol)])  # fmt: skip
     assert res2.exit_code == 1

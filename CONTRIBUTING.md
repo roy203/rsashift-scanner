@@ -41,9 +41,13 @@ uv run mypy
   repository.
 - Methodology changes (weights, caps, thresholds) require a policy version bump
   and an entry in `CHANGELOG-METHODOLOGY.md`.
-- Any change to detection rules or `libraries.yml` bumps
-  `src/rsashift/ruleset/VERSION`. Then regenerate the committed outputs and
-  review the diff:
+- Any change to the content of a ruleset YAML file (rules, `algorithms.yml`,
+  `libraries.yml`, `aws-elb-policies.yml`, `ignores.yml`) bumps
+  `src/rsashift/ruleset/VERSION`, and any change to a policy profile bumps its
+  `version`. `tests/test_methodology_versions.py` enforces this. Comments and
+  formatting do not count. Record the new version's digest with
+  `RSASHIFT_UPDATE_METHODOLOGY_DIGESTS=1 uv run pytest tests/test_methodology_versions.py`,
+  then regenerate the committed outputs and review the diff:
 
   ```bash
   uv run python -m bench run                                  # bench/REPORT.md, results.json

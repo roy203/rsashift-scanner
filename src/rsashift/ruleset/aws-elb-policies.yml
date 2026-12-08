@@ -1,0 +1,210 @@
+# AWS Elastic Load Balancing predefined security policies (DQ-020).
+#
+# Generated from the protocol and key-exchange-group tables of the official
+# AWS documentation, retrieved 2026-12-08:
+#   ALB:     https://docs.aws.amazon.com/elasticloadbalancing/latest/application/describe-ssl-policies.html
+#   NLB:     https://docs.aws.amazon.com/elasticloadbalancing/latest/network/describe-ssl-policies.html
+#   Classic: https://docs.aws.amazon.com/elasticloadbalancing/latest/classic/elb-security-policy-table.html
+# protocols: TLS versions the policy enables. groups: key-exchange groups the
+# AWS pages list for the policy (empty for Classic, which lists none).
+# A policy name not listed here is reported as unresolved, never guessed.
+# Bump `version` and the ruleset VERSION whenever this table changes.
+version: 1
+retrieved: "2026-12-08"
+policies:
+  ELBSecurityPolicy-2015-02:
+    load_balancers: [classic]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2]
+    groups: []
+  ELBSecurityPolicy-2015-03:
+    load_balancers: [classic]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2]
+    groups: []
+  ELBSecurityPolicy-2015-05:
+    load_balancers: [nlb, classic]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2]
+    groups: []
+  ELBSecurityPolicy-2016-08:
+    load_balancers: [alb, nlb, classic]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-FS-1-1-2019-08:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.1, TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-FS-1-2-2019-08:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-FS-1-2-Res-2019-08:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-FS-1-2-Res-2020-10:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-FS-2018-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS-1-1-2017-01:
+    load_balancers: [alb, nlb, classic]
+    protocols: [TLSv1.1, TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS-1-2-2017-01:
+    load_balancers: [alb, nlb, classic]
+    protocols: [TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS-1-2-Ext-2018-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-0-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-0-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-0-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-0-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1, TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-1-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-1-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.1, TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-CNSA2-INTEROP2-FIPS-PQ-2026-07:
+    load_balancers: [alb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [MLKEM1024, secp384r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext0-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext0-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext0-RFC9151-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp384r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext1-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext1-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext1-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-Ext2-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext2-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Ext2-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-RFC9151-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp384r1]
+  ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP1-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP2-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP3-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-RFC9151-INTEROP4-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Res-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-2-Res-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Res-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.2, TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-3-2021-06:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-3-CNSA2-INTEROP1-FIPS-PQ-2026-07:
+    load_balancers: [alb]
+    protocols: [TLSv1.3]
+    groups: [MLKEM1024, secp384r1]
+  ELBSecurityPolicy-TLS13-1-3-FIPS-2023-04:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.3]
+    groups: [secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-3-FIPS-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1]
+  ELBSecurityPolicy-TLS13-1-3-PQ-2025-09:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.3]
+    groups: [SecP256r1MLKEM768, SecP384r1MLKEM1024, X25519MLKEM768, secp256r1, secp384r1, secp521r1, x25519]
+  ELBSecurityPolicy-TLS13-1-3-RFC9151-FIPS-2023-07:
+    load_balancers: [alb, nlb]
+    protocols: [TLSv1.3]
+    groups: [secp384r1]

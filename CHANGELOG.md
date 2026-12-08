@@ -13,6 +13,12 @@ release exists until the BLOCKED gates in `docs/release-checklist.md` are
 cleared.
 
 ### Added
+- Report schema 1.2 (additive): `metadata.provenance_hash` binds `report_hash`
+  to the engine, ruleset and policy versions, analyzers, scanned revision,
+  input hash and limits. It is an integrity check, not a signature.
+- AWS ELB `ssl_policy` values are assessed with a table of the predefined
+  policies from the AWS documentation; unknown names are reported as
+  unresolved.
 - Static analysis without code execution for Python, Java (JCA, JSSE,
   BouncyCastle) and JavaScript/TypeScript (Node `crypto`, WebCrypto,
   `node:tls`, jsonwebtoken, bcrypt, node-forge, tweetnacl, @noble).

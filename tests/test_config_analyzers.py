@@ -179,6 +179,42 @@ def test_terraform_tls_attributes(tmp_path: Path) -> None:
     assert sorted(ids["TLS-001"]) == [("main.tf", 2), ("main.tf", 10), ("main.tf", 17)]
 
 
+def test_aws_elb_policies_follow_the_documented_table(tmp_path: Path) -> None:
+    """DQ-020: legacy protocols and PQ groups come from the AWS tables, not names."""
+    lines = [
+        "ELBSecurityPolicy-FS-2018-06",  # 1: TLS 1.0, name has no "1-0"
+        "ELBSecurityPolicy-FS-1-2-Res-2020-10",  # 2: TLS 1.2 only, classical groups
+        "ELBSecurityPolicy-TLS13-1-2-Res-PQ-2025-09",  # 3: hybrid ML-KEM groups
+        "ELBSecurityPolicy-TLS13-1-0-PQ-2025-09",  # 4: hybrid, but allows TLS 1.0
+        "ELBSecurityPolicy-Made-Up-2099-01",  # 5: unknown
+    ]
+    (tmp_path / "lb.tf").write_text("".join(f'ssl_policy = "{n}"\n' for n in lines))
+    rep = _scan(tmp_path)
+    ids = _ids(rep)
+    assert sorted(ids["TLS-001"]) == [("lb.tf", 1), ("lb.tf", 4)]
+    assert ("lb.tf", 3) in ids["PQ-010"] and ("lb.tf", 4) in ids["PQ-010"]
+    assert ("lb.tf", 2) in ids["TLS-003"] and ("lb.tf", 3) not in ids.get("TLS-003", [])
+    unknown = [
+        a
+        for a in rep.body.inventory
+        for o in a.occurrences
+        if o.location.line == 5 and a.params.get("setting") == "protocols"
+    ]
+    assert unknown and unknown[0].params.get("policy_resolved") is False
+    assert "legacy_protocol" not in unknown[0].params
+    assert all(("lb.tf", 5) not in v for k, v in ids.items() if k.startswith("TLS-"))
+
+
+def test_aws_elb_table_is_versioned_and_sourced() -> None:
+    from rsashift.analyzers.config import load_elb_policies
+
+    table = load_elb_policies()
+    assert table["ELBSecurityPolicy-2016-08"].protocols == ("TLSv1", "TLSv1.1", "TLSv1.2")
+    assert all(n.startswith("ELBSecurityPolicy-") for n in table)
+    text = (Path(__file__).parents[1] / "src/rsashift/ruleset/aws-elb-policies.yml").read_text()
+    assert "docs.aws.amazon.com/elasticloadbalancing" in text and "retrieved:" in text
+
+
 # --------------------------------------------------------------------------- Kubernetes
 def test_kubernetes_tls_attributes(tmp_path: Path) -> None:
     (tmp_path / "ingress-nginx.yaml").write_text(

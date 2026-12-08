@@ -164,14 +164,21 @@ def _caps(
 ) -> tuple[list[CapApplied], list[CapApplied]]:
     applied: dict[str, CapApplied] = {}
     would: dict[str, CapApplied] = {}
-    hybrid = any(a.quantum_exposure is QuantumExposure.HYBRID for a in assets)
+    # A hybrid exempts only findings in the same file (e.g. a classical fallback
+    # group listed beside X25519MLKEM768), never unrelated key exchange elsewhere.
+    hybrid_paths = {
+        o.location.path
+        for a in assets
+        if a.quantum_exposure is QuantumExposure.HYBRID
+        for o in a.occurrences
+    }
     for f in findings:
         e = _entry(policy, f.policy_id)
         if e is None or e.caps is None or f.finding_class not in PENALISED or _is_accepted(f):
             continue
         if f.context_tags:
             continue  # caps apply to production context only
-        if e.cap_unless_hybrid and hybrid:
+        if e.cap_unless_hybrid and any(loc.path in hybrid_paths for loc in f.locations):
             continue
         cap = CapApplied(policy_id=e.id, cap=e.caps, reason=e.title)
         strong = confidence_rank(f.confidence) >= confidence_rank(Confidence.HIGH)

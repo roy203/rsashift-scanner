@@ -31,7 +31,7 @@ def test_sections_present(name: str) -> None:
     out = render(_report(name), color=False, max_findings=20)
     for heading in ("RSAShift", "Categories", "Findings", "Coverage", "Limitations"):
         assert heading in out, heading
-    assert "nist-2026 0.1.0" in out
+    assert "nist-2026 0.2.0" in out
     assert f"ruleset {(_report(name)).metadata.ruleset_version}" in out
 
 

@@ -16,13 +16,13 @@ from rsashift.serialize import (
 from tests.test_models import _finding, _report
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
-COMMITTED = ROOT / "schemas" / "report-1.1.json"
+COMMITTED = ROOT / "schemas" / "report-1.2.json"
 
 
 def test_committed_schema_matches_generated() -> None:
     generated = json.dumps(report_json_schema(), indent=2, sort_keys=True) + "\n"
     assert COMMITTED.read_text() == generated, (
-        "run: uv run rsashift schema export -o schemas/report-1.1.json"
+        "run: uv run rsashift schema export -o schemas/report-1.2.json"
     )
 
 
@@ -68,3 +68,28 @@ def test_schema_export_cli(tmp_path: pathlib.Path) -> None:
     res = CliRunner().invoke(app, ["schema", "export", "--output", str(out)])
     assert res.exit_code == 0, res.output
     assert json.loads(out.read_text())["$id"] == REPORT_SCHEMA_ID
+
+
+def test_provenance_hash_binds_versions_but_not_timestamps() -> None:
+    """DQ-018: body hash unchanged; provenance hash covers the version stamps."""
+    from rsashift.engine import ScanConfig, scan
+    from rsashift.serialize import finalize, provenance_hash
+
+    fixture = ROOT / "tests" / "fixtures" / "misuse"
+    a = scan(str(fixture), ScanConfig(jobs=1, now="2026-01-01T00:00:00Z"))
+    b = finalize(
+        a.model_copy(
+            update={
+                "metadata": a.metadata.model_copy(update={"generated_at": "2027-06-01T00:00:00Z"})
+            }
+        )
+    )
+    assert (
+        a.metadata.provenance_hash == provenance_hash(a) and len(a.metadata.provenance_hash) == 64
+    )
+    assert a.metadata.provenance_hash == b.metadata.provenance_hash  # generated_at excluded
+    other = finalize(
+        a.model_copy(update={"metadata": a.metadata.model_copy(update={"ruleset_version": "0"})})
+    )
+    assert other.metadata.report_hash == a.metadata.report_hash
+    assert other.metadata.provenance_hash != a.metadata.provenance_hash

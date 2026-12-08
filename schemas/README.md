@@ -3,7 +3,8 @@
 | File | Describes |
 |---|---|
 | `report-1.0.json` | The canonical scan report, schema 1.0 |
-| `report-1.1.json` | The canonical scan report, schema 1.1 (current) |
+| `report-1.1.json` | The canonical scan report, schema 1.1 |
+| `report-1.2.json` | The canonical scan report, schema 1.2 (current): adds `metadata.provenance_hash` |
 | `batch-job-1.json` | One line of the `rsashift batch` NDJSON summary |
 | `rule-1.json` | Detection rule files (`ruleset/rules/**/*.yml`) |
 | `policy-1.json` | Policy profiles (`policies/<profile>.yml`) |
@@ -23,7 +24,7 @@
 
 From engine 1.0.0 the report schema major version 1 is **frozen**:
 
-- No field present in `report-1.1.json` will be removed, renamed or change
+- No field present in `report-1.2.json` will be removed, renamed or change
   type or meaning within major version 1. Required fields stay required.
 - Later 1.x versions are **additive** only (new optional fields and enum
   values). Each one is published as a new `report-1.<minor>.json`; earlier
@@ -32,7 +33,7 @@ From engine 1.0.0 the report schema major version 1 is **frozen**:
   with its unknown fields dropped and a note. A report from major 0 is
   migrated. A report from a newer major is rejected.
 - Fingerprint algorithm `rsashift/v1` and the canonical serialisation used for
-  `report_hash` are part of the freeze.
+  `report_hash` and `provenance_hash` are part of the freeze.
 - `batch-job-1.json`, `rule-1.json` and `policy-1.json` follow the same rules
   within their major version.
 

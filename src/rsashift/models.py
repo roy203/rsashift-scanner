@@ -412,6 +412,10 @@ class Metadata(_Model):
     notes: tuple[str, ...] = ()
     #: Set by `rsashift rescore`: the policy the stored findings were made with (schema 1.1).
     rescored_from: PolicyRef | None = None
+    #: SHA-256 binding `report_hash` to the scanned revision, engine, ruleset,
+    #: policy, analyzers, input hash and limits (schema 1.2). Integrity of the
+    #: report's provenance claims, not authenticity: anyone can recompute it.
+    provenance_hash: str = ""
 
 
 class ReportBody(_Model):

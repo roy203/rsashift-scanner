@@ -13,7 +13,7 @@ unless noted).
 | T4 parser DoS | Worker processes with per-file timeouts; iterative traversal; regex lint | `test_T4_*`, `tests/test_lints.py`, `fuzz/` |
 | T5 XXE and deserialisation | `yaml.safe_load`, `tomllib`, no XML parser; lint forbids unsafe loaders | `test_T5_*`, `tests/test_lints.py` |
 | T6 secret leakage | Key bodies never read, snippets off by default, logs never include content | `test_T6_*`, `tests/test_x509.py` |
-| T7 report tampering | `report_hash` is a SHA-256 over the canonical report body. Metadata (versions, target, timestamps) is not covered; it detects accidental or naive edits to findings, not a forger who recomputes the hash | `test_T7_*` |
+| T7 report tampering | `report_hash` is a SHA-256 over the canonical report body; `provenance_hash` (schema 1.2) also binds it to the versions, target revision, input hash and limits. Timestamps and notes are not covered. Both detect accidental or naive edits, not a forger who recomputes them; neither is an authenticity guarantee | `test_T7_*` |
 | T8 malicious plug-ins | Only built-in analyzers load unless one is named explicitly | `test_T8_*` |
 | T9 scanner supply chain | SHA-pinned actions, read-only default permissions, no `pull_request_target` | `test_T9_*`, `tests/test_workflow_policy.py` |
 | T10 remote provider | See "Network behaviour" below | `test_T10_*`, `tests/test_github_provider.py` (loopback mock server, no live network) |

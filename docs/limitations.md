@@ -11,8 +11,11 @@
   without `KexAlgorithms`, or a `java.security` without
   `jdk.tls.disabledAlgorithms`, produces no finding. A `-algo` entry in an
   OpenSSH list only removes algorithms and is not reported. Apache's `all`
-  is read as TLS 1.0–1.3; Terraform `ssl_policy` is only assessed for AWS
-  `ELBSecurityPolicy-*` names. Terraform and Kubernetes files are read line by
+  is read as TLS 1.0–1.3. Terraform `ssl_policy` is assessed for AWS
+  `ELBSecurityPolicy-*` names using a table of the predefined policies taken
+  from the AWS ELB documentation (`ruleset/aws-elb-policies.yml`, with its
+  retrieval date). A name missing from that table is recorded as unresolved
+  and produces no TLS finding. Terraform and Kubernetes files are read line by
   line; values built from variables or templates are not resolved.
 - **Python, Java, JavaScript and TypeScript for source analysis.** Other languages are listed as
   unsupported in the coverage section. A repository with little supported

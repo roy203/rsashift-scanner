@@ -4,12 +4,12 @@
 # validated on the benchmark corpus before any public badge (see
 # CHANGELOG-METHODOLOGY.md).
 profile: nist-2026
-version: 0.1.0
+version: 0.2.0
 based_on:
   - {name: NIST SP 800-131A, revision: Rev. 2, date: "2019-03"}
   - {name: NIST SP 800-131A, revision: Rev. 3 (initial public draft), date: "2024-10", status: draft}
   - {name: NIST SP 800-57 Part 1, revision: Rev. 5, date: "2020-05"}
-  - {name: NIST IR 8547, revision: initial public draft, date: "2024-11", status: draft}
+  - {name: NIST IR 8547, revision: final, date: "2026-10"}
   - {name: FIPS 186-5, date: "2023-02"}
   - {name: NIST SP 800-38A, date: "2001-12"}
   - {name: NIST SP 800-132, date: "2010-12"}
@@ -312,12 +312,12 @@ entries:
       quantum computer; data recorded today could be decrypted then (harvest now, decrypt
       later). Its classical strength is assessed separately.
     rationale: >-
-      NIST IR 8547 (initial public draft) proposes deprecating quantum-vulnerable public-key
-      algorithms after 2030 and disallowing them after 2035, at any key size. Key
+      NIST IR 8547 (final, October 2026) deprecates quantum-vulnerable key-establishment
+      schemes after 2030 and disallows them after 2035, at any key size (Table 4). Key
       establishment is the highest migration priority because recorded traffic can be
       decrypted later.
     remediation: Adopt ML-KEM (FIPS 203), preferably as a hybrid such as X25519MLKEM768 during the transition.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4", "FIPS 203 (2024)"]
+    standards: ["NIST IR 8547 (2026), Section 4.1.2, Table 4", "FIPS 203 (2024)"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
     caps: B
     cap_effective: "2027-01-01"
@@ -338,12 +338,12 @@ entries:
       These signatures could be forged by a future cryptographically relevant quantum
       computer. Its classical strength is assessed separately.
     rationale: >-
-      NIST IR 8547 (initial public draft) applies the same 2030/2035 transition dates to
-      quantum-vulnerable signatures. Forgery requires a quantum computer at signing or
+      NIST IR 8547 (final, October 2026) applies the same 2030/2035 transition dates to
+      quantum-vulnerable signatures (Table 2). Forgery requires a quantum computer at signing or
       verification time, so the priority is lower than for key establishment, except for
       long-lived signatures.
     remediation: Plan migration to ML-DSA (FIPS 204) or SLH-DSA (FIPS 205); prioritise long-lived signatures such as firmware and code signing.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4", "FIPS 204 (2024)", "FIPS 205 (2024)"]
+    standards: ["NIST IR 8547 (2026), Section 4.1.1, Table 2", "FIPS 204 (2024)", "FIPS 205 (2024)"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
     when:
       all:
@@ -361,7 +361,7 @@ entries:
       quantum computer. Its classical strength is assessed separately.
     rationale: Certificates often outlive the code that uses them; IR 8547 dates apply to the certified key algorithm.
     remediation: Plan re-issuance with ML-DSA or composite certificates once your PKI supports them.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    standards: ["NIST IR 8547 (2026), Section 4.1"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
     limitations: ["Certificate metadata only; deployment and chain validation are not assessed."]
     when:
@@ -379,7 +379,7 @@ entries:
       determined. Its classical strength is assessed separately.
     rationale: Key generation or an unresolved call shows the algorithm is present without revealing how the key is used.
     remediation: Identify how the key is used, then follow PQ-001 (key establishment) or PQ-002 (signatures).
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    standards: ["NIST IR 8547 (2026), Section 4.1"]
     dates: {deprecated_after: "2030-12-31", disallowed_after: "2035-12-31"}
     when:
       all:
@@ -399,7 +399,7 @@ entries:
     message: A hybrid classical and post-quantum key establishment is in use; this is the recommended transition posture.
     rationale: Hybrids such as X25519MLKEM768 stay secure if either component holds.
     remediation: No action needed. Track standardisation of the hybrid you use.
-    standards: ["NIST SP 800-227 (2025), Section 3", "FIPS 203 (2024)"]
+    standards: ["NIST IR 8547 (2026), Section 3.2.1", "NIST SP 800-227 (2025)", "FIPS 203 (2024)"]
     when: {field: quantum_exposure, op: "==", value: hybrid}
   - id: PQ-011
     class: informational
@@ -419,7 +419,7 @@ entries:
     message: A library with post-quantum support is declared as a dependency, but no use of it was found in the code.
     rationale: A declared dependency earns dependency-readiness credit only; it does not count as migration (design 6.7).
     remediation: Adopt the library's post-quantum APIs where key establishment or signatures are performed.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    standards: ["NIST IR 8547 (2026), Section 4.1"]
     limitations: ["Declared dependencies only; transitive dependencies are not resolved."]
     when:
       all:
@@ -449,7 +449,7 @@ entries:
     message: A newer version of this library provides post-quantum algorithms.
     rationale: Upgrading the declared version is a prerequisite for migrating call sites.
     remediation: Upgrade to a version that provides ML-KEM / ML-DSA, then migrate usage.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    standards: ["NIST IR 8547 (2026), Section 4.1"]
     when:
       all:
         - {field: asset_type, op: "==", value: library}
@@ -496,7 +496,7 @@ entries:
     message: The configured TLS groups offer only classical key exchange, leaving traffic exposed to a future quantum adversary.
     rationale: Recorded traffic can be decrypted later by a quantum adversary (harvest now, decrypt later).
     remediation: Add X25519MLKEM768 ahead of classical groups once the TLS library supports it.
-    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    standards: ["NIST IR 8547 (2026), Section 4.1"]
     limitations: ["configuration intent; runtime behaviour not assessed"]
     when:
       all:

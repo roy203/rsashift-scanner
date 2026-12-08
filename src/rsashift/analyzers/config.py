@@ -12,6 +12,10 @@ from __future__ import annotations
 import re
 import shlex
 from collections.abc import Iterator
+from dataclasses import dataclass
+from functools import cache
+
+import yaml
 
 from rsashift.algorithms import Canonical, canonicalise
 from rsashift.analyzers.tls import _ciphers, _det, _groups, _protocols, _TlsAnalyzer
@@ -248,8 +252,40 @@ _TF_MIN_VERSION = frozenset(
         "ssl_minimum_protocol_version",
     }
 )
-# AWS ELB predefined policies that allow TLS 1.0 or 1.1 (AWS ELB documentation).
-_ELB_LEGACY = re.compile(r"^ELBSecurityPolicy-(?:TLS13-|TLS-)?1-[01]-|^ELBSecurityPolicy-201[56]-")
+
+
+@dataclass(frozen=True)
+class ElbPolicy:
+    protocols: tuple[str, ...]
+    groups: tuple[str, ...]
+
+
+@cache
+def load_elb_policies() -> dict[str, ElbPolicy]:
+    """AWS ELB predefined policies, from ruleset/aws-elb-policies.yml (DQ-020)."""
+    from rsashift.rules import default_ruleset_dir
+
+    path = default_ruleset_dir() / "aws-elb-policies.yml"
+    data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    return {
+        name: ElbPolicy(tuple(e["protocols"]), tuple(e.get("groups") or ()))
+        for name, e in data["policies"].items()
+    }
+
+
+def _elb_policy(path: str, line: int, api: str, name: str) -> list[RawDetection]:
+    known = load_elb_policies().get(name)
+    if known is None:
+        # Unknown name: record the setting, but claim nothing about its protocols.
+        return [
+            _det(
+                path, line, api, {"setting": "protocols", "policy": name, "policy_resolved": False}
+            )
+        ]
+    out = [_protocols(path, line, api, list(known.protocols))]
+    if known.groups:
+        out.extend(_groups(path, line, api, ":".join(known.groups)))
+    return out
 
 
 def parse_terraform(text: str, path: str) -> Parsed:
@@ -267,8 +303,7 @@ def parse_terraform(text: str, path: str) -> Parsed:
             if version is not None:
                 dets.append(_protocols(path, line, api, [version]))
         elif key == "ssl_policy" and value.startswith("ELBSecurityPolicy-"):
-            legacy = ["TLSv1"] if _ELB_LEGACY.search(value) else []
-            dets.append(_protocols(path, line, api, [*legacy, "TLSv1.2"]))
+            dets.extend(_elb_policy(path, line, api, value))
     return dets, []
 
 

@@ -155,6 +155,10 @@ entries:
     primitive: Hybrid-KEM
     functions: [key-establishment]
     params: {parameter_set: SecP256r1MLKEM768}
+  - names: [SecP384r1MLKEM1024]
+    primitive: Hybrid-KEM
+    functions: [key-establishment]
+    params: {parameter_set: SecP384r1MLKEM1024}
   - names: [mlkem768x25519-sha256]
     primitive: Hybrid-KEM
     functions: [key-establishment]
