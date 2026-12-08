@@ -366,6 +366,24 @@ def test_T9_workflows_pinned_and_least_privilege() -> None:
 
 
 # --------------------------------------------------------------------------- T10
-@pytest.mark.skip(reason="P1: remote GitHub provider (T10 SSRF/token handling) not yet implemented")
-def test_T10_remote_provider_allow_list() -> None:  # pragma: no cover
-    raise AssertionError("implement with the remote provider")
+def test_T10_remote_provider_allow_list(monkeypatch: pytest.MonkeyPatch) -> None:
+    """Only api.github.com/codeload.github.com over https; no connection is attempted otherwise.
+
+    Full mocked-server coverage (redirects, token hygiene, backoff) lives in
+    tests/test_github_provider.py.
+    """
+    from rsashift.errors import TargetError
+    from rsashift.models import Limits
+    from rsashift.providers.github import GitHubTarballProvider
+
+    def no_network(*a: object, **k: object) -> None:
+        raise AssertionError("network must not be touched")
+
+    monkeypatch.setattr("socket.create_connection", no_network)
+    p = GitHubTarballProvider()
+    for url in ("http://api.github.com/x", "https://evil.example/x", "https://u:p@api.github.com/x",
+                "https://api.github.com.evil.example/x", "file:///etc/passwd"):  # fmt: skip
+        with pytest.raises(TargetError):
+            p._check_url(url)
+    with pytest.raises(TargetError):
+        GitHubTarballProvider(api_base="https://169.254.169.254").open("gh:o/r", Limits())

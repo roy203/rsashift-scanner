@@ -24,5 +24,5 @@ __version__: str
 def diff(old: 'Report', new: 'Report', policy: 'str | None' = None) -> 'DiffResult'
 def load_policy(path: 'Path | str') -> 'LoadedPolicy'
 def render(report: 'Report', format: 'Format' = 'text', *, color: 'bool' = False, quiet: 'bool' = False) -> 'str'
-def scan(target: 'str', *, policy: 'str | None' = 'nist-2026', ruleset: 'str | None' = None, limits: 'Limits | None' = None, analyzers: 'Sequence[str] | None' = None, jobs: 'int | None' = None, snippets: 'bool' = False, no_ignore_defaults: 'bool' = False, cancel: 'CancellationToken | None' = None, now: 'str | None' = None, cache: 'Cache | None' = None) -> 'Report'
+def scan(target: 'str', *, policy: 'str | None' = 'nist-2026', ruleset: 'str | None' = None, limits: 'Limits | None' = None, analyzers: 'Sequence[str] | None' = None, jobs: 'int | None' = None, snippets: 'bool' = False, no_ignore_defaults: 'bool' = False, cancel: 'CancellationToken | None' = None, now: 'str | None' = None, cache: 'Cache | None' = None, respect_opt_out: 'bool' = False) -> 'Report'
 def score(assets: 'Sequence[CryptoAsset]', findings: 'Sequence[Finding]', coverage: 'Coverage', policy: 'LoadedPolicy', today: 'str') -> 'ScoreResult'

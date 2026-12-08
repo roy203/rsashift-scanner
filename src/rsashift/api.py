@@ -38,8 +38,15 @@ def scan(
     cancel: CancellationToken | None = None,
     now: str | None = None,
     cache: Cache | None = None,
+    respect_opt_out: bool = False,
 ) -> Report:
-    """Scan a local repository and return a frozen, finalised report.
+    """Scan a repository and return a frozen, finalised report.
+
+    ``target`` is a local directory, or a public GitHub repository as
+    ``gh:owner/repo[@ref]`` or ``https://github.com/owner/repo[@ref]`` (downloaded
+    as a tarball at the resolved commit; see docs/security-model.md).
+    ``respect_opt_out`` stops before analysis if the target's ``.rsashift.yml``
+    sets ``opt_out: true``.
 
     ``policy`` is a profile name or a path to a policy YAML file; ``None``
     produces an inventory without findings or score. ``now`` (ISO 8601) fixes
@@ -57,6 +64,7 @@ def scan(
         no_ignore_defaults=no_ignore_defaults,
         now=now,
         cache=cache,
+        respect_opt_out=respect_opt_out,
     )
     return _engine_scan(target, config, cancel)
 

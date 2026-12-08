@@ -104,6 +104,8 @@ class FileException(_M):
 
 class ExceptionsFile(_M):
     exceptions: tuple[FileException, ...] = ()
+    #: Repository owner's request not to be scanned; honoured with --respect-opt-out.
+    opt_out: bool = False
 
 
 def load_exceptions(content: bytes) -> tuple[FileException, ...]:
@@ -114,6 +116,15 @@ def load_exceptions(content: bytes) -> tuple[FileException, ...]:
         raise PolicyError(f"{CONFIG_FILE}: {exc}") from exc
     except RecursionError:
         raise PolicyError(f"{CONFIG_FILE}: nesting too deep") from None
+
+
+def opted_out(content: bytes) -> bool:
+    """True when the repository configuration sets ``opt_out: true``."""
+    try:
+        data = yaml.safe_load(content.decode("utf-8")) or {}
+    except (yaml.YAMLError, UnicodeDecodeError, RecursionError):
+        return False
+    return isinstance(data, dict) and data.get("opt_out") is True
 
 
 # --------------------------------------------------------------------------- apply

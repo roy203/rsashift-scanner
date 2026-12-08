@@ -10,8 +10,10 @@ rsashift rules list | show RULE_ID | validate
 rsashift schema export [--kind report|rule|policy] [-o FILE]
 ```
 
-`TARGET` is a local directory. Remote GitHub URLs are planned (P1) and are not
-accepted yet.
+`TARGET` can be a local directory or a public GitHub repository, written as
+`gh:owner/repo[@ref]` or `https://github.com/owner/repo[@ref]`. A GitHub
+repository is downloaded as a tarball of the resolved commit. See [Network
+behaviour](security-model.md#network-behaviour) for the exact requests.
 
 ## `scan` options
 
@@ -30,6 +32,7 @@ accepted yet.
 | `--log-level`, `--log-format` | `warning`, `console` | Structured logs on stderr. File contents are never logged |
 | `--fail-on` | none | Repeatable gates: `severity=high`, `grade=C`, `score=70` |
 | `--baseline REPORT.json` | none | Mark each finding `new`, `unchanged` or `updated` relative to an earlier report (JSON `baseline_state`, SARIF `baselineState`) |
+| `--respect-opt-out` | off | Stop before analysis if the target's `.rsashift.yml` sets `opt_out: true` (exit 2) |
 | `--cache/--no-cache` | `--no-cache` | Reuse results for unchanged files. The cache lives in the user cache directory, is private to the user (0700) and holds source lines of scanned files |
 
 ## `rescore`

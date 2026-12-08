@@ -103,7 +103,12 @@ LOG_FORMATS = ("json", "console")
 
 @app.command("scan")
 def scan_cmd(
-    target: Annotated[str, typer.Argument(help="Path of the repository to scan.")],
+    target: Annotated[
+        str,
+        typer.Argument(
+            help="Local path, or gh:owner/repo[@ref] / https://github.com/owner/repo[@ref]."
+        ),
+    ],
     output_format: Annotated[
         str, typer.Option("--format", "-f", help="Output format: text, json or sarif.")
     ] = "text",
@@ -162,6 +167,13 @@ def scan_cmd(
             help="Reuse analysis results for unchanged files from the user cache directory.",
         ),
     ] = False,
+    respect_opt_out: Annotated[
+        bool,
+        typer.Option(
+            "--respect-opt-out",
+            help="Stop before analysis if the target's .rsashift.yml sets opt_out: true.",
+        ),
+    ] = False,
 ) -> None:
     """Scan a repository and report its cryptographic inventory and resilience."""
     if output_format not in FORMATS:
@@ -193,6 +205,7 @@ def scan_cmd(
             snippets=snippets,
             no_ignore_defaults=no_ignore_defaults,
             cache=FsCache() if use_cache else None,
+            respect_opt_out=respect_opt_out,
         )
         if baseline is not None:
             report = with_baseline(report, Report.load(baseline))

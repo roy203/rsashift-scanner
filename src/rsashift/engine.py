@@ -19,6 +19,7 @@ from rsashift.cache import Cache, CachedResult, CacheKey
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.dependencies import tag_dependency_only
 from rsashift.discovery import DiscoveryOptions, discover
+from rsashift.errors import TargetError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.inventory import normalize
 from rsashift.log import get_logger
@@ -39,6 +40,7 @@ from rsashift.models import (
 )
 from rsashift.policy import evaluate, load_policy
 from rsashift.providers.base import Snapshot
+from rsashift.providers.github import GitHubTarballProvider, canonical_url, parse_github_target
 from rsashift.providers.local import LocalDirProvider
 from rsashift.rules import Ruleset, load_ruleset
 from rsashift.scoring import score
@@ -48,6 +50,7 @@ from rsashift.suppressions import (
     FileException,
     Suppressions,
     load_exceptions,
+    opted_out,
     unapplied_notes,
 )
 
@@ -76,6 +79,8 @@ class ScanConfig(BaseModel):
     now: str | None = None
     #: Optional analysis cache (MemoryCache, FsCache or any Cache); never changes results.
     cache: Cache | None = None
+    #: Stop before analysis when the target's .rsashift.yml sets ``opt_out: true``.
+    respect_opt_out: bool = False
 
 
 def _now(config: ScanConfig) -> str:
@@ -158,6 +163,11 @@ def _analyze(
     return detections
 
 
+def default_github_provider() -> GitHubTarballProvider:
+    """The production GitHub provider (api.github.com and codeload.github.com only)."""
+    return GitHubTarballProvider()
+
+
 def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = None) -> Report:
     started = time.monotonic()
     log = get_logger(scan_id=uuid.uuid4().hex[:16])
@@ -172,14 +182,22 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
     )
     ledger = CoverageLedger()
     guard = LimitGuard(config.limits, ledger)
-    snapshot = LocalDirProvider().open(target, config.limits)
+    remote = parse_github_target(target) is not None
+    snapshot: Snapshot = (
+        default_github_provider().open(target, config.limits)
+        if remote
+        else LocalDirProvider().open(target, config.limits)
+    )
     try:
         h = hashlib.sha256()
         exceptions: tuple[FileException, ...] = ()
         for entry in snapshot.iter_files():
             h.update(f"{entry.path}\0{entry.blob_sha or entry.size}\n".encode())
             if entry.path == CONFIG_FILE:
-                exceptions = load_exceptions(snapshot.read(entry, config.limits.max_file_bytes))
+                content = snapshot.read(entry, config.limits.max_file_bytes)
+                if config.respect_opt_out and opted_out(content):
+                    raise TargetError(f"{target}: repository opted out of scanning ({CONFIG_FILE})")
+                exceptions = load_exceptions(content)
         input_hash = h.hexdigest()
         units = discover(
             snapshot,
@@ -214,7 +232,11 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
         analyzers=tuple(
             AnalyzerInfo(id=i, version=load_analyzer(s).version) for i, s in sorted(specs.items())
         ),
-        target=Target(kind="local", path_or_url=target, revision=revision),
+        target=(
+            Target(kind="github", path_or_url=canonical_url(target), revision=revision)
+            if remote
+            else Target(kind="local", path_or_url=target, revision=revision)
+        ),
         input_hash=input_hash,
         limits=config.limits,
     )
