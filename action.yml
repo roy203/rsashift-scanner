@@ -78,7 +78,9 @@ runs:
         INPUT_FORMAT: ${{ inputs.format }}
         INPUT_OUTPUT: ${{ inputs.output }}
       run: |
-        set -uo pipefail
+        # The runner invokes bash with -e; turn it off so a non-zero exit is
+        # recorded as an output instead of aborting this step.
+        set +e -uo pipefail
         # --cache lets the summary scan below reuse the analysis.
         args=(scan "$INPUT_PATH" --cache --policy "$INPUT_POLICY" --format "$INPUT_FORMAT" --output "$INPUT_OUTPUT")
         for gate in ${INPUT_FAIL_ON//,/ }; do

@@ -107,13 +107,22 @@ def test_no_expression_interpolation_in_run(path: pathlib.Path) -> None:
 def test_action_is_composite_with_expected_inputs() -> None:
     doc = yaml.safe_load((ROOT / "action.yml").read_text())
     assert doc["runs"]["using"] == "composite"
-    assert {"path", "policy", "fail-on", "format", "version", "upload-sarif", "fail"} <= set(doc["inputs"])
+    assert {"path", "policy", "fail-on", "format", "version", "upload-sarif", "fail"} <= set(
+        doc["inputs"]
+    )
     uses = _uses(doc)
     assert any(u.startswith("github/codeql-action/upload-sarif@") for u in uses)
     assert any(u.startswith("astral-sh/setup-uv@") for u in uses)
     for step in doc["runs"]["steps"]:
         if "run" in step:
             assert step.get("shell") == "bash"
+
+
+def test_action_scan_step_disables_errexit() -> None:
+    """GitHub runs composite bash steps with -e; the scan step must record its exit code."""
+    doc = yaml.safe_load((ROOT / "action.yml").read_text())
+    scan = next(s for s in doc["runs"]["steps"] if s.get("id") == "scan")
+    assert scan["run"].lstrip().splitlines()[2].startswith("set +e")
 
 
 def test_action_selftest_workflow_runs_local_action() -> None:
