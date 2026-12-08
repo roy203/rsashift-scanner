@@ -33,6 +33,7 @@ dependencies = [
   "pyyaml>=6",
   "cryptography>=43",
   "defusedxml>=0.7",
+  "tree-sitter-java>=0.23",
 ]
 
 [project.urls]
@@ -79,7 +80,7 @@ exclude = ["^bench/corpus/"]
 plugins = ["pydantic.mypy"]
 
 [[tool.mypy.overrides]]
-module = ["tree_sitter_python.*", "pathspec.*", "defusedxml.*"]
+module = ["tree_sitter_python.*", "tree_sitter_java.*", "pathspec.*", "defusedxml.*"]
 ignore_missing_imports = true
 
 [tool.pytest.ini_options]

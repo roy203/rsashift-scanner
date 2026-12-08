@@ -36,6 +36,28 @@ and are validated by `rsashift rules validate`. The schema is exported with
 - Regular expressions anywhere in the codebase must not contain nested
   unbounded quantifiers. `tests/test_lints.py` enforces this.
 
+## Java rules
+
+Java rules (`analyzers: [java]`) name an API by fully qualified class plus
+member: `javax.crypto.Cipher.getInstance` for a static factory, and
+`java.security.SecureRandom.<init>` for a constructor. The algorithm string
+selects the asset through `match.arg_values`. A three-part transformation
+such as `AES/ECB/PKCS5Padding` is split. The algorithm selects the asset, the
+mode is recorded only for block ciphers, and the padding is normalised. A
+parameter with `keyword` names a method on the object the factory returned:
+
+```yaml
+params:
+  - {name: key_size, position: 0, keyword: initialize}   # kpg.initialize(2048)
+  - {name: static_iv, position: 2, keyword: init, presence: static}
+```
+
+Numeric parameters (`key_size`, `iterations`) accept only integers, and
+other parameters accept only strings. So `initialize(new
+ECGenParameterSpec("secp256r1"))` fills `curve`, not `key_size`. Java fixtures
+mark expectations with `// rsashift-expect: RULE-ID`, and inline ignores use
+`// rsashift: ignore ID reason="..."`.
+
 After changing rules, regenerate the benchmark (`uv run python -m bench run`)
 and, if report hashes change, the determinism golden file (see
 [bench/README.md](../bench/README.md)).

@@ -7,9 +7,16 @@
   confidence, or `insufficient-evidence`).
 - **Configuration is intent.** TLS findings describe what a configuration file
   asks for, not what a server negotiates.
-- **Python only for source analysis.** Other languages are listed as
+- **Python and Java for source analysis.** Other languages are listed as
   unsupported in the coverage section. A repository with little supported
   code receives `insufficient-coverage` instead of a grade.
+- **Java resolution is local to one file.** RSAShift resolves imports,
+  `final` fields, locals assigned once, string concatenation of constants, and
+  `initialize`/`init` calls on a variable that holds the factory result.
+  Values passed between methods or classes, set via reflection, or read from
+  configuration are reported as unresolved. Algorithm names chosen by a
+  provider at runtime (for example a bare `"AES"`, which SunJCE treats as ECB)
+  are recorded as the provider default.
 - **Resolution depth.** Constants, aliases, f-strings with constant parts,
   `**kwargs` dictionaries and one-hop wrappers are resolved. Deeper data flow
   across functions and modules is not.

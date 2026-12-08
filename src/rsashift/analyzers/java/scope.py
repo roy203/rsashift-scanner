@@ -1,0 +1,273 @@
+"""Java name and constant resolution over one compilation unit.
+
+Imports: single-type (``import javax.crypto.Cipher;``), on-demand
+(``import javax.crypto.*;``, resolved only against classes some rule names,
+so unrelated classes are never guessed), fully qualified references, and the
+implicit ``java.lang`` package.
+
+Values: literals (``LITERAL``); ``final`` fields and locals assigned exactly
+once in their method, ``+`` concatenations of those, ``Outer.FIELD`` and
+``this.FIELD`` references (``CONSTANT``). ``new XParameterSpec(a, ...)``
+evaluates to its first argument, so key sizes and curve names pass through
+standard parameter-spec objects. Byte arrays built from literals evaluate to
+an opaque marker that only ever feeds ``presence`` parameters.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Iterator
+from dataclasses import dataclass, field
+
+import tree_sitter as ts
+
+from rsashift.analyzers.python.parse import iter_nodes, text
+from rsashift.models import ParamResolution
+
+Value = str | int | None
+Result = tuple[Value, ParamResolution]
+
+_L, _C, _U = ParamResolution.LITERAL, ParamResolution.CONSTANT, ParamResolution.UNRESOLVED
+UNRESOLVED: Result = (None, _U)
+_RANK = {_U: 0, _C: 1, _L: 2}
+_MAX_DEPTH = 32
+_METHOD_TYPES = {"method_declaration", "constructor_declaration", "lambda_expression"}
+LITERAL_BYTES = "<literal-bytes>"
+
+
+def worst(*statuses: ParamResolution) -> ParamResolution:
+    return min(statuses, key=_RANK.__getitem__) if statuses else _U
+
+
+def enclosing_method(node: ts.Node) -> ts.Node | None:
+    cur = node.parent
+    while cur is not None:
+        if cur.type in _METHOD_TYPES:
+            return cur
+        cur = cur.parent
+    return None
+
+
+def dotted(node: ts.Node | None) -> str | None:
+    """``a.b.C`` for identifier / scoped_identifier / field_access chains."""
+    if node is None:
+        return None
+    if node.type in {"identifier", "type_identifier"}:
+        return text(node)
+    if node.type in {"scoped_identifier", "scoped_type_identifier"}:
+        return "".join(text(node).split())
+    if node.type == "field_access":
+        obj = dotted(node.child_by_field_name("object"))
+        fld = node.child_by_field_name("field")
+        return f"{obj}.{text(fld)}" if obj and fld is not None else None
+    if node.type == "generic_type":
+        return dotted(node.named_children[0]) if node.named_children else None
+    return None
+
+
+@dataclass
+class _Locals:
+    values: dict[str, list[ts.Node | None]] = field(default_factory=dict)
+
+
+class JavaScope:
+    def __init__(self, root: ts.Node, known_classes: frozenset[str]) -> None:
+        self.root = root
+        self.known = known_classes
+        self.single: dict[str, str] = {}
+        self.on_demand: list[str] = ["java.lang"]
+        self.fields: dict[str, list[ts.Node | None]] = {}
+        self.final_fields: set[str] = set()
+        self._locals: dict[int, _Locals] = {}
+        self._build()
+
+    # ------------------------------------------------------------------ build
+    def _build(self) -> None:
+        for node in iter_nodes(self.root):
+            t = node.type
+            if t == "import_declaration":
+                self._import(node)
+            elif t == "field_declaration":
+                final = any(
+                    c.type == "modifiers" and "final" in text(c).split() for c in node.children
+                )
+                for name, value in _declarators(node):
+                    self.fields.setdefault(name, []).append(value)
+                    if final:
+                        self.final_fields.add(name)
+            elif t == "local_variable_declaration":
+                loc = self._method_locals(node)
+                for name, value in _declarators(node):
+                    loc.values.setdefault(name, []).append(value)
+            elif t in {"assignment_expression", "update_expression"}:
+                target = node.child_by_field_name("left") or (
+                    node.named_children[0] if node.named_children else None
+                )
+                assigned = _assigned_name(target)
+                if assigned is None:
+                    continue
+                value = node.child_by_field_name("right") if t == "assignment_expression" else None
+                op = node.child_by_field_name("operator")
+                if op is not None and text(op) != "=":
+                    value = None  # compound assignment: not a single literal value
+                loc = self._method_locals(node)
+                if assigned in loc.values:
+                    loc.values[assigned].append(value)
+                else:
+                    self.fields.setdefault(assigned, []).append(value)
+
+    def _method_locals(self, node: ts.Node) -> _Locals:
+        m = enclosing_method(node)
+        key = m.id if m is not None else -1
+        return self._locals.setdefault(key, _Locals())
+
+    def _import(self, node: ts.Node) -> None:
+        if any(c.type == "static" for c in node.children):
+            return
+        name_node = next(
+            (c for c in node.children if c.type in {"scoped_identifier", "identifier"}), None
+        )
+        name = dotted(name_node)
+        if not name:
+            return
+        if any(c.type == "asterisk" for c in node.children):
+            self.on_demand.append(name)
+        else:
+            self.single[name.rsplit(".", 1)[-1]] = name
+
+    # ------------------------------------------------------------------ types
+    def resolve_type(self, name: str | None, at: ts.Node | None = None) -> str | None:
+        """Fully qualified class name for a type or class reference, if known."""
+        if not name:
+            return None
+        if "." in name:
+            first, rest = name.split(".", 1)
+            if first in self.single:  # Outer.Inner via an imported outer class
+                return f"{self.single[first]}.{rest}"
+            return name if first[:1].islower() else None
+        if at is not None and self.is_variable(name, at):
+            return None
+        if name in self.single:
+            return self.single[name]
+        for pkg in self.on_demand:
+            cand = f"{pkg}.{name}"
+            if cand in self.known:
+                return cand
+        return None
+
+    def is_variable(self, name: str, at: ts.Node) -> bool:
+        m = enclosing_method(at)
+        loc = self._locals.get(m.id if m is not None else -1)
+        if loc is not None and name in loc.values:
+            return True
+        if m is not None:
+            params = m.child_by_field_name("parameters")
+            if params is not None and any(
+                text(p.child_by_field_name("name")) == name for p in params.named_children
+            ):
+                return True
+        return name in self.fields
+
+    # ------------------------------------------------------------------ values
+    def value(
+        self, node: ts.Node | None, depth: int = 0, seen: frozenset[str] = frozenset()
+    ) -> Result:
+        if node is None or depth > _MAX_DEPTH:
+            return UNRESOLVED
+        t = node.type
+        if t == "string_literal":
+            if any(
+                c.type not in {'"', "string_fragment", "escape_sequence"} for c in node.children
+            ):
+                return UNRESOLVED  # text block or template
+            return "".join(
+                text(c) for c in node.children if c.type in {"string_fragment", "escape_sequence"}
+            ), _L
+        if t in {"decimal_integer_literal", "hex_integer_literal", "octal_integer_literal"}:
+            raw = text(node).replace("_", "").rstrip("lL")
+            try:
+                return int(raw, 8) if t == "octal_integer_literal" else int(raw, 0), _L
+            except ValueError:
+                return UNRESOLVED
+        if t == "parenthesized_expression":
+            return self.value(
+                node.named_children[0] if node.named_children else None, depth + 1, seen
+            )
+        if t == "binary_expression":
+            op = node.child_by_field_name("operator")
+            if op is None or text(op) != "+":
+                return UNRESOLVED
+            (lv, ls), (rv, rs) = (
+                self.value(node.child_by_field_name("left"), depth + 1, seen),
+                self.value(node.child_by_field_name("right"), depth + 1, seen),
+            )
+            if ls is _U or rs is _U or not isinstance(lv, str) or not isinstance(rv, str):
+                return UNRESOLVED
+            return lv + rv, worst(ls, rs)
+        if t == "identifier":
+            return self._name(text(node), node, depth, seen)
+        if t == "field_access":
+            obj = node.child_by_field_name("object")
+            fld = text(node.child_by_field_name("field"))
+            if obj is not None and (
+                obj.type == "this" or (obj.type == "identifier" and text(obj)[:1].isupper())
+            ):
+                return self._field(fld, depth, seen)
+            return UNRESOLVED
+        if t == "object_creation_expression":
+            typ = dotted(node.child_by_field_name("type")) or ""
+            args = node.child_by_field_name("arguments")
+            if typ.endswith("ParameterSpec") and args is not None and args.named_children:
+                return self.value(args.named_children[0], depth + 1, seen)
+            return UNRESOLVED
+        if t in {"array_creation_expression", "array_initializer"}:
+            init = node if t == "array_initializer" else node.child_by_field_name("value")
+            if init is None:  # new byte[16]: all zeros, still a fixed value
+                return LITERAL_BYTES, _L
+            vals = [self.value(c, depth + 1, seen) for c in init.named_children]
+            return (LITERAL_BYTES, _L) if all(s is not _U for _, s in vals) else UNRESOLVED
+        if t == "method_invocation":
+            name = text(node.child_by_field_name("name"))
+            obj = node.child_by_field_name("object")
+            if name == "getBytes" and obj is not None:
+                _, s = self.value(obj, depth + 1, seen)
+                return (LITERAL_BYTES, s) if s is not _U else UNRESOLVED
+        return UNRESOLVED
+
+    def _name(self, name: str, at: ts.Node, depth: int, seen: frozenset[str]) -> Result:
+        if name in seen:
+            return UNRESOLVED
+        m = enclosing_method(at)
+        loc = self._locals.get(m.id if m is not None else -1)
+        if loc is not None and name in loc.values:
+            vals = loc.values[name]
+            if len(vals) != 1 or vals[0] is None:
+                return UNRESOLVED
+            v, s = self.value(vals[0], depth + 1, seen | {name})
+            return (v, _C) if s is not _U else UNRESOLVED
+        return self._field(name, depth, seen)
+
+    def _field(self, name: str, depth: int, seen: frozenset[str]) -> Result:
+        vals = self.fields.get(name)
+        if name in seen or not vals or len(vals) != 1 or vals[0] is None:
+            return UNRESOLVED
+        if name not in self.final_fields:
+            return UNRESOLVED
+        v, s = self.value(vals[0], depth + 1, seen | {name})
+        return (v, _C) if s is not _U else UNRESOLVED
+
+
+def _declarators(node: ts.Node) -> Iterator[tuple[str, ts.Node | None]]:
+    for d in node.children_by_field_name("declarator"):
+        yield text(d.child_by_field_name("name")), d.child_by_field_name("value")
+
+
+def _assigned_name(target: ts.Node | None) -> str | None:
+    if target is None:
+        return None
+    if target.type == "identifier":
+        return text(target)
+    if target.type == "field_access":
+        obj = target.child_by_field_name("object")
+        if obj is not None and obj.type == "this":
+            return text(target.child_by_field_name("field"))
+    return None

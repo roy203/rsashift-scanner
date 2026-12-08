@@ -32,7 +32,7 @@ def test_sections_present(name: str) -> None:
     for heading in ("RSAShift", "Categories", "Findings", "Coverage", "Limitations"):
         assert heading in out, heading
     assert "nist-2026 0.1.0" in out
-    assert "ruleset 2026.12.0" in out
+    assert f"ruleset {(_report(name)).metadata.ruleset_version}" in out
 
 
 def test_banner_states() -> None:

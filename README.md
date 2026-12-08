@@ -45,6 +45,11 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   `ssl`, `cryptography`, PyCryptodome, pyOpenSSL, paramiko, PyJWT, PyNaCl and
   liboqs-python. It resolves import aliases, constants, one-hop wrappers and
   keyword dictionaries.
+- **Java source**: detects JCA (`Cipher`, `KeyPairGenerator`, `KeyGenerator`,
+  `MessageDigest`, `Signature`, `KeyAgreement`, `Mac`, `SecretKeyFactory`,
+  `SecureRandom`), JSSE `SSLContext` and BouncyCastle providers. It parses
+  transformation strings such as `AES/ECB/PKCS5Padding` and resolves imports,
+  `final` constants and key sizes set via `initialize`.
 - **Dependency manifests**: reads `requirements*.txt`, `pyproject.toml`,
   Pipfile, lock files and `setup.cfg` as data, and parses `setup.py` without
   running it.
@@ -53,7 +58,8 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   Key bodies are never read.
 - **TLS configuration**: reads `openssl.cnf` and nginx protocol, cipher and
   group directives.
-- **Outputs**: text, canonical JSON with a `report_hash`, and SARIF 2.1.0.
+- **Outputs**: text, canonical JSON with a `report_hash`, SARIF 2.1.0, a
+  bounded Markdown summary, CycloneDX 1.6 CBOM and OpenVEX.
 
 ## What it does not do
 
@@ -61,8 +67,8 @@ error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
   fetches anything during a local scan.
 - It does not observe runtime behaviour or deployed configuration. Findings
   describe what the repository contains.
-- It does not cover languages other than Python yet. Other files are counted
-  as unsupported in the coverage section.
+- It covers Python and Java source only. Other languages are counted as
+  unsupported in the coverage section.
 - It does not certify compliance or "quantum safety".
 
 See [docs/limitations.md](docs/limitations.md) and

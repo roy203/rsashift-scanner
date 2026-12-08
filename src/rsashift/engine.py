@@ -18,7 +18,7 @@ from rsashift.analyzers.x509 import mark_expired
 from rsashift.cache import Cache, CachedResult, CacheKey
 from rsashift.coverage import CoverageLedger, LimitGuard
 from rsashift.dependencies import tag_dependency_only
-from rsashift.discovery import DiscoveryOptions, discover
+from rsashift.discovery import P0_SUPPORTED_KINDS, DiscoveryOptions, discover
 from rsashift.errors import TargetError
 from rsashift.fingerprint import FINGERPRINT_ALGO_VERSION
 from rsashift.inventory import normalize
@@ -203,7 +203,10 @@ def scan(target: str, config: ScanConfig, cancel: CancellationToken | None = Non
             snapshot,
             guard,
             ledger,
-            DiscoveryOptions(no_ignore_defaults=config.no_ignore_defaults),
+            DiscoveryOptions(
+                no_ignore_defaults=config.no_ignore_defaults,
+                supported_kinds=P0_SUPPORTED_KINDS | supported_kinds(specs),
+            ),
         )
         log.debug(
             "discovery.done",

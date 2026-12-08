@@ -1,0 +1,719 @@
+# Java JCA / JSSE / BouncyCastle rules (step 28). Algorithm names follow the
+# Java Security Standard Algorithm Names specification.
+rules:
+- id: RS-JAVA-JCA-CIPHER
+  title: Cipher via JCA Cipher.getInstance
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.crypto.Cipher.getInstance
+    arg_values:
+      position: 0
+      values:
+        AES:
+          primitive: AES
+          params:
+            mode: ECB
+        AES_128:
+          primitive: AES
+          params:
+            mode: ECB
+        AES_256:
+          primitive: AES
+          params:
+            mode: ECB
+        DES:
+          primitive: DES
+          params:
+            mode: ECB
+        DESede:
+          primitive: 3DES
+          params:
+            mode: ECB
+        TripleDES:
+          primitive: 3DES
+          params:
+            mode: ECB
+        Blowfish:
+          primitive: Blowfish
+          params:
+            mode: ECB
+        RC4:
+          primitive: RC4
+        ARCFOUR:
+          primitive: RC4
+        ChaCha20:
+          primitive: ChaCha20
+        ChaCha20-Poly1305:
+          primitive: ChaCha20
+        RSA:
+          primitive: RSA
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions: &id003
+    - encrypt
+    - decrypt
+    library: jca
+  params:
+  - name: static_iv
+    position: 2
+    keyword: init
+    presence: static
+  cwe:
+  - CWE-327
+  references:
+  - Java Security Standard Algorithm Names
+  tests: &id001
+    positive:
+    - tests/fixtures/rules/java/JcaPositive.java
+    negative:
+    - tests/fixtures/rules/java/JcaNegative.java
+- id: RS-JAVA-JCA-KEYPAIRGENERATOR
+  title: Key pair generation via JCA KeyPairGenerator
+  analyzers:
+  - java
+  match:
+    calls:
+    - java.security.KeyPairGenerator.getInstance
+    arg_values:
+      position: 0
+      values:
+        RSA:
+          primitive: RSA
+        RSASSA-PSS:
+          primitive: RSA
+          functions:
+          - keygen
+          - sign
+        EC:
+          primitive: EC
+        DSA:
+          primitive: DSA
+        DH:
+          primitive: DH
+          functions:
+          - keygen
+          - key-establishment
+        DiffieHellman:
+          primitive: DH
+          functions:
+          - keygen
+          - key-establishment
+        Ed25519:
+          primitive: EdDSA
+        Ed448:
+          primitive: EdDSA
+        EdDSA:
+          primitive: EdDSA
+        X25519:
+          primitive: EC
+          functions:
+          - keygen
+          - key-establishment
+        X448:
+          primitive: EC
+          functions:
+          - keygen
+          - key-establishment
+        XDH:
+          primitive: EC
+          functions:
+          - keygen
+          - key-establishment
+        ML-KEM:
+          primitive: ML-KEM
+          functions:
+          - keygen
+          - key-establishment
+        ML-DSA:
+          primitive: ML-DSA
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - keygen
+    library: jca
+  params:
+  - name: key_size
+    position: 0
+    keyword: initialize
+  - name: curve
+    position: 0
+    keyword: initialize
+  cwe:
+  - CWE-326
+  references:
+  - NIST SP 800-131A Rev. 2
+  tests: *id001
+- id: RS-JAVA-JCA-KEYGENERATOR
+  title: Secret key generation via JCA KeyGenerator
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.crypto.KeyGenerator.getInstance
+    arg_values:
+      position: 0
+      values:
+        AES:
+          primitive: AES
+        DES:
+          primitive: DES
+        DESede:
+          primitive: 3DES
+        TripleDES:
+          primitive: 3DES
+        Blowfish:
+          primitive: Blowfish
+        RC4:
+          primitive: RC4
+        ARCFOUR:
+          primitive: RC4
+        ChaCha20:
+          primitive: ChaCha20
+        HmacMD5:
+          primitive: HMAC
+          params:
+            hash: MD5
+        HmacSHA1:
+          primitive: HMAC
+          params:
+            hash: SHA-1
+        HmacSHA256:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA384:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA512:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - keygen
+    library: jca
+  params:
+  - name: key_size
+    position: 0
+    keyword: init
+  cwe:
+  - CWE-326
+  tests: *id001
+- id: RS-JAVA-JCA-MESSAGEDIGEST
+  title: Hash via JCA MessageDigest
+  analyzers:
+  - java
+  match:
+    calls:
+    - java.security.MessageDigest.getInstance
+    arg_values:
+      position: 0
+      values:
+        MD5:
+          primitive: MD5
+        SHA:
+          primitive: SHA-1
+        SHA1:
+          primitive: SHA-1
+        SHA-1:
+          primitive: SHA-1
+        SHA-224:
+          primitive: SHA-2
+        SHA-256:
+          primitive: SHA-2
+        SHA-384:
+          primitive: SHA-2
+        SHA-512:
+          primitive: SHA-2
+        SHA-512/224:
+          primitive: SHA-2
+        SHA-512/256:
+          primitive: SHA-2
+        SHA256:
+          primitive: SHA-2
+        SHA512:
+          primitive: SHA-2
+        SHA3-224:
+          primitive: SHA-3
+        SHA3-256:
+          primitive: SHA-3
+        SHA3-384:
+          primitive: SHA-3
+        SHA3-512:
+          primitive: SHA-3
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - hash
+    library: jca
+  cwe:
+  - CWE-328
+  tests: *id001
+- id: RS-JAVA-JCA-SIGNATURE
+  title: Signature via JCA Signature
+  analyzers:
+  - java
+  match:
+    calls:
+    - java.security.Signature.getInstance
+    arg_values:
+      position: 0
+      values:
+        MD5withRSA:
+          primitive: RSA
+          functions: &id002
+          - sign
+          - verify
+          params:
+            hash: MD5
+        MD5withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: MD5
+        MD5withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: MD5
+        SHA1withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-1
+        SHA1withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-1
+        SHA1withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-1
+        SHA1withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-1
+        SHA224withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA224withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA224withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA224withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA256withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA256withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA256withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA256withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA384withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA384withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA384withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA384withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA512withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA512withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA512withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA512withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-2
+        SHA3-256withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-256withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-256withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-256withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-384withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-384withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-384withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-384withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-512withRSA:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-512withDSA:
+          primitive: DSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-512withECDSA:
+          primitive: EC
+          functions: *id002
+          params:
+            hash: SHA-3
+        SHA3-512withRSA/PSS:
+          primitive: RSA
+          functions: *id002
+          params:
+            hash: SHA-3
+        RSASSA-PSS:
+          primitive: RSA
+          functions: *id002
+        Ed25519:
+          primitive: EdDSA
+          functions: *id002
+        Ed448:
+          primitive: EdDSA
+          functions: *id002
+        EdDSA:
+          primitive: EdDSA
+          functions: *id002
+        ML-DSA:
+          primitive: ML-DSA
+          functions: *id002
+        ML-DSA-44:
+          primitive: ML-DSA
+          functions: *id002
+        ML-DSA-65:
+          primitive: ML-DSA
+          functions: *id002
+        ML-DSA-87:
+          primitive: ML-DSA
+          functions: *id002
+        SLH-DSA:
+          primitive: SLH-DSA
+          functions: *id002
+        NONEwithRSA:
+          primitive: RSA
+          functions: *id002
+        NONEwithECDSA:
+          primitive: EC
+          functions: *id002
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions: *id002
+    library: jca
+  cwe:
+  - CWE-327
+  tests: *id001
+- id: RS-JAVA-JCA-KEYAGREEMENT
+  title: Key agreement via JCA KeyAgreement
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.crypto.KeyAgreement.getInstance
+    arg_values:
+      position: 0
+      values:
+        DH:
+          primitive: DH
+        DiffieHellman:
+          primitive: DH
+        ECDH:
+          primitive: EC
+        ECMQV:
+          primitive: EC
+        X25519:
+          primitive: EC
+        X448:
+          primitive: EC
+        XDH:
+          primitive: EC
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - key-establishment
+    library: jca
+  cwe:
+  - CWE-327
+  tests: *id001
+- id: RS-JAVA-JCA-MAC
+  title: MAC via JCA Mac
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.crypto.Mac.getInstance
+    arg_values:
+      position: 0
+      values:
+        HmacMD5:
+          primitive: HMAC
+          params:
+            hash: MD5
+        HmacSHA1:
+          primitive: HMAC
+          params:
+            hash: SHA-1
+        HmacSHA224:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA256:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA384:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA512:
+          primitive: HMAC
+          params:
+            hash: SHA-2
+        HmacSHA3-256:
+          primitive: HMAC
+          params:
+            hash: SHA-3
+        HmacSHA3-512:
+          primitive: HMAC
+          params:
+            hash: SHA-3
+  asset:
+    asset_type: algorithm
+    primitive: HMAC
+    functions:
+    - mac
+    library: jca
+  cwe:
+  - CWE-328
+  tests: *id001
+- id: RS-JAVA-JCA-SECRETKEYFACTORY
+  title: Password-based key derivation via JCA SecretKeyFactory
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.crypto.SecretKeyFactory.getInstance
+    arg_values:
+      position: 0
+      values:
+        PBKDF2WithHmacSHA1:
+          primitive: PBKDF2
+          params:
+            hash: SHA-1
+        PBKDF2WithHmacSHA224:
+          primitive: PBKDF2
+          params:
+            hash: SHA-2
+        PBKDF2WithHmacSHA256:
+          primitive: PBKDF2
+          params:
+            hash: SHA-2
+        PBKDF2WithHmacSHA384:
+          primitive: PBKDF2
+          params:
+            hash: SHA-2
+        PBKDF2WithHmacSHA512:
+          primitive: PBKDF2
+          params:
+            hash: SHA-2
+        PBEWithMD5AndDES:
+          primitive: DES
+          functions: *id003
+          params:
+            hash: MD5
+        PBEWithSHA1AndDESede:
+          primitive: 3DES
+          functions: *id003
+          params:
+            hash: SHA-1
+        DES:
+          primitive: DES
+          functions: *id003
+        DESede:
+          primitive: 3DES
+          functions: *id003
+  asset:
+    asset_type: algorithm
+    primitive: unknown
+    functions:
+    - kdf
+    library: jca
+  cwe:
+  - CWE-916
+  tests: *id001
+- id: RS-JAVA-JSSE-SSLCONTEXT
+  title: TLS context via JSSE SSLContext
+  analyzers:
+  - java
+  match:
+    calls:
+    - javax.net.ssl.SSLContext.getInstance
+    arg_values:
+      position: 0
+      values:
+        SSL:
+          params:
+            protocol_version: legacy
+        SSLv2:
+          params:
+            protocol_version: legacy
+        SSLv3:
+          params:
+            protocol_version: legacy
+        TLSv1:
+          params:
+            protocol_version: legacy
+        TLSv1.1:
+          params:
+            protocol_version: legacy
+        TLS: {}
+        TLSv1.2: {}
+        TLSv1.3: {}
+        Default: {}
+        DTLS: {}
+        DTLSv1.2: {}
+        DTLSv1.0:
+          params:
+            protocol_version: legacy
+  asset:
+    asset_type: protocol
+    primitive: TLS
+    functions:
+    - key-establishment
+    library: jsse
+  cwe:
+  - CWE-327
+  references:
+  - RFC 8996
+  tests: *id001
+- id: RS-JAVA-SECURERANDOM
+  title: Cryptographic random generator (SecureRandom)
+  analyzers:
+  - java
+  match:
+    calls:
+    - java.security.SecureRandom.<init>
+    - java.security.SecureRandom.getInstance
+    - java.security.SecureRandom.getInstanceStrong
+  asset:
+    asset_type: algorithm
+    primitive: CSPRNG
+    functions:
+    - random
+    library: jca
+  tests: *id001
+- id: RS-JAVA-UTIL-RANDOM
+  title: Non-cryptographic random generator (java.util.Random)
+  analyzers:
+  - java
+  match:
+    calls:
+    - java.util.Random.<init>
+    - java.lang.Math.random
+    - java.util.concurrent.ThreadLocalRandom.current
+  asset:
+    asset_type: algorithm
+    primitive: PRNG
+    functions:
+    - random
+    library: java-stdlib
+  cwe:
+  - CWE-338
+  tests: *id001
+- id: RS-JAVA-BOUNCYCASTLE-PROVIDER
+  title: BouncyCastle JCA provider registration
+  analyzers:
+  - java
+  match:
+    calls:
+    - org.bouncycastle.jce.provider.BouncyCastleProvider.<init>
+    - org.bouncycastle.pqc.jcajce.provider.BouncyCastlePQCProvider.<init>
+    - org.bouncycastle.jsse.provider.BouncyCastleJsseProvider.<init>
+  asset:
+    asset_type: library
+    primitive: unknown
+    library: bouncycastle
+  tests: *id001

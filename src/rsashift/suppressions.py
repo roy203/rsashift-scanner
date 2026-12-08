@@ -53,8 +53,13 @@ def _from_comment(comment: str, line: int, path: str) -> list[InlineSuppression]
     ]
 
 
-def inline_from_tree(root: ts.Node, lines: Sequence[bytes], path: str) -> list[InlineSuppression]:
-    """Collect ignores from Python comment nodes.
+def inline_from_tree(
+    root: ts.Node,
+    lines: Sequence[bytes],
+    path: str,
+    comment_types: frozenset[str] = frozenset({"comment"}),
+) -> list[InlineSuppression]:
+    """Collect ignores from comment nodes (Python ``comment`` by default).
 
     A trailing comment applies to its own line; a comment alone on its line
     applies to the following line.
@@ -63,7 +68,7 @@ def inline_from_tree(root: ts.Node, lines: Sequence[bytes], path: str) -> list[I
 
     out: list[InlineSuppression] = []
     for node in iter_nodes(root):
-        if node.type != "comment":
+        if node.type not in comment_types:
             continue
         row, col = node.start_point
         before = lines[row][:col] if row < len(lines) else b""
