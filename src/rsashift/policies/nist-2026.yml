@@ -448,3 +448,52 @@ entries:
       all:
         - {field: asset_type, op: "==", value: library}
         - {field: params.pq_upgrade_available, op: "==", value: true}
+
+  # ------------------------------------------------------------------ TLS configuration
+  - id: TLS-001
+    class: weakness
+    severity: high
+    category: classical-security
+    title: Legacy TLS or SSL protocol version enabled
+    message: The configuration enables a protocol version older than TLS 1.2.
+    rationale: TLS 1.0 and 1.1 are deprecated and SSL 3.0 is prohibited; they lack modern cipher suites.
+    remediation: Allow only TLS 1.2 and TLS 1.3.
+    standards: ["RFC 8996, Section 1", "NIST SP 800-52 Rev. 2, Section 3.1"]
+    cwe: [CWE-327]
+    limitations: ["configuration intent; runtime behaviour not assessed"]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: protocol}
+        - {field: params.setting, op: "==", value: protocols}
+        - {field: params.legacy_protocol, op: "==", value: true}
+  - id: TLS-002
+    class: weakness
+    severity: high
+    category: classical-security
+    title: Weak TLS cipher suites enabled
+    message: The cipher configuration enables RC4, DES/3DES, NULL, EXPORT or LOW cipher suites.
+    rationale: These suites provide inadequate confidentiality or none at all.
+    remediation: Restrict to AEAD suites (AES-GCM, ChaCha20-Poly1305) with forward secrecy.
+    standards: ["RFC 7465, Section 2", "NIST SP 800-52 Rev. 2, Section 3.3.1"]
+    cwe: [CWE-327]
+    limitations: ["configuration intent; runtime behaviour not assessed"]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: protocol}
+        - {field: params.setting, op: "==", value: ciphers}
+        - {field: params.weak_ciphers, op: "==", value: true}
+  - id: TLS-003
+    class: pq-migration
+    severity: low
+    category: pq-readiness
+    title: No hybrid post-quantum key-exchange group configured
+    message: The configured TLS groups offer only classical key exchange, leaving traffic exposed to a future quantum adversary.
+    rationale: Recorded traffic can be decrypted later by a quantum adversary (harvest now, decrypt later).
+    remediation: Add X25519MLKEM768 ahead of classical groups once the TLS library supports it.
+    standards: ["NIST IR 8547 (initial public draft, Nov. 2024), Section 4"]
+    limitations: ["configuration intent; runtime behaviour not assessed"]
+    when:
+      all:
+        - {field: asset_type, op: "==", value: protocol}
+        - {field: params.setting, op: "==", value: groups}
+        - {field: params.pq_group, op: "==", value: false}

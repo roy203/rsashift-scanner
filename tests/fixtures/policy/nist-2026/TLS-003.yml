@@ -1,0 +1,12 @@
+positive:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: groups
+    pq_group: false
+negative:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: groups
+    pq_group: true

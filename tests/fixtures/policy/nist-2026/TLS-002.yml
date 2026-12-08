@@ -1,0 +1,12 @@
+positive:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: ciphers
+    weak_ciphers: true
+negative:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: ciphers
+    weak_ciphers: false

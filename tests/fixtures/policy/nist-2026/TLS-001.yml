@@ -1,0 +1,12 @@
+positive:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: protocols
+    legacy_protocol: true
+negative:
+- primitive: TLS
+  asset_type: protocol
+  params:
+    setting: protocols
+    legacy_protocol: false
