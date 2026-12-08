@@ -49,3 +49,18 @@ def test_mixed_fixture_coverage_by_class() -> None:
     assert cov.by_class["unsupported"].files == 1
     assert cov.by_class["manifest:python"].files == 1
     assert cov.by_class["binary"].files == 1
+
+
+def test_poisoned_file_degrades_coverage_not_scan() -> None:
+    cfg = ScanConfig(
+        analyzer_specs={
+            "crash": "tests.fault_analyzers:CrashAnalyzer",
+            "echo": "tests.fault_analyzers:EchoAnalyzer",
+        },
+        jobs=1,
+    )
+    rep = scan(str(FIXTURES / "poisoned"), cfg)
+    cov = rep.body.coverage
+    assert cov.analysis_failures == 1
+    assert cov.files_analyzed == 1
+    assert {a.id for a in rep.metadata.analyzers} == {"crash", "echo"}
