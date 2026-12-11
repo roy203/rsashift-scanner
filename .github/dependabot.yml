@@ -21,6 +21,14 @@ updates:
     open-pull-requests-limit: 2
     commit-message:
       prefix: build
+    # The image stays on a Python minor that the CI matrix tests. Digest
+    # refreshes of the pinned tag still arrive; moving to a new minor is a
+    # deliberate change made together with the test matrix.
+    ignore:
+      - dependency-name: python
+        update-types:
+          - version-update:semver-major
+          - version-update:semver-minor
 
   - package-ecosystem: uv
     directory: /

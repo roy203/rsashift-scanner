@@ -31,7 +31,8 @@ def test_every_base_image_is_digest_pinned() -> None:
     assert len(images) >= 2  # multi-stage
     for ref in images + [c for c in copies if c not in stages]:
         assert re.search(r"@sha256:[0-9a-f]{64}$", ref), ref
-    assert any(i.startswith("python:3.12-slim@") for i in images)
+    # The image runs a Python minor that the CI test matrix covers (3.11 and 3.13).
+    assert any(i.startswith("python:3.13-slim@") for i in images)
 
 
 def test_final_user_is_non_root() -> None:
