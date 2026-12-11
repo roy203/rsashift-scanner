@@ -134,4 +134,4 @@ def classify(path: str, head: bytes) -> Classification:
     lang = SOURCE_LANGUAGES.get(suffix)
     if lang:
         return Classification(f"source:{lang}", lang, tags)
-    return Classification("other", None, ())
+    return Classification("other", None, tags)

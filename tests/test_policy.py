@@ -251,3 +251,23 @@ def test_invalid_weights_rejected(tmp_path: Path, override: dict[str, object]) -
 
 def test_bundled_policy_still_valid() -> None:
     assert load_policy("nist-2026").policy.categories
+
+
+# ------------------------------------------------- mixed non-production contexts
+def test_common_tags_mixed_nonproduction_contexts_stay_nonproduction() -> None:
+    # A key found in docs/ and in tests/ (one asset, two occurrences) is not a production finding.
+    from types import SimpleNamespace as NS
+
+    from rsashift.policy import _common_tags
+
+    def asset(*tag_sets):  # type: ignore[no-untyped-def]
+        return NS(occurrences=[NS(context_tags=tuple(t)) for t in tag_sets])
+
+    assert _common_tags(asset({ContextTag.DOCS}, {ContextTag.TEST})) == (
+        ContextTag.TEST,
+        ContextTag.DOCS,
+    )
+    assert _common_tags(asset({ContextTag.TEST}, {ContextTag.TEST})) == (ContextTag.TEST,)
+    assert (
+        _common_tags(asset({ContextTag.DOCS}, set())) == ()
+    )  # any production occurrence keeps it production
