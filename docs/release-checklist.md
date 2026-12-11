@@ -5,8 +5,8 @@ no tag, package, image or GitHub release exists.
 
 Each gate is **PASSED** (verified in this repository), **DONE** (an external
 setting the founder has confirmed), **PREPARED** (in place but not yet
-exercised by a real release), or **BLOCKED** (needs an action outside this
-repository). No release tag may be pushed while any gate is
+exercised by a real release), **BLOCKED** (needs an action outside this
+repository), or **POST-RELEASE** (a non-blocking improvement after release). No release tag may be pushed while any gate is
 BLOCKED.
 
 | # | Gate | Status | Evidence / action needed |
@@ -17,7 +17,7 @@ BLOCKED.
 | 4 | Clean wheel install without compilers on three OSes | PASSED locally, CI job prepared | `ci.yml` wheel job |
 | 5 | Security suite T1–T9, lints, fuzz smoke | PASSED | `tests/test_security_threats.py`, `tests/test_lints.py`, `fuzz/` |
 | 6 | Benchmark report with limitations published | PASSED (synthetic tiers only) | `bench/REPORT.md` |
-| 7 | Benchmark Tier 3 on real repositories, dual-labelled | BLOCKED | Commits pinned and procedure ready (`bench/TIER3.md`); needs founder approval of the repositories and two independent human labellers (DQ-002, DQ-012) |
+| 7 | Benchmark Tier 3 on real repositories, dual-labelled | POST-RELEASE | Non-blocking improvement (founder decision 2026-12-10). Procedure ready (`bench/TIER3.md`); not yet run, so no independent validation is claimed. The README shows an unlabelled spot check on four real repositories |
 | 8 | Documentation describes only implemented behaviour | PASSED | `docs/`, `tests/test_docs.py` |
 | 9 | Release workflow: tag-only, protected environment, OIDC only in publish job | PREPARED | `.github/workflows/release.yml`, `tests/test_release.py` |
 | 10 | Reproducible distributions (publish job re-verifies hashes) | PASSED locally | `SOURCE_DATE_EPOCH` build gives identical wheel hashes |
@@ -34,7 +34,7 @@ BLOCKED.
 | 21 | GitHub Action listed on the Marketplace | BLOCKED | Founder action; needs a published release |
 | 22 | Create the v1.0.0 release on GitHub (tag and notes) | BLOCKED | Founder authorisation (gate 16) |
 | 23 | Library catalogue facts checked upstream | PASSED | Checked 2026-12-08 against upstream changelogs, READMEs and PyPI/npm metadata; dates in `libraries.yml`; re-check before each ruleset release |
-| 24 | Policy citations re-read by a human standards reviewer | BLOCKED | NIST IR 8547 final checked against the October 2026 PDF; the remaining NIST/RFC sections need a human reviewer (DQ-006) |
+| 24 | Policy citations re-read by a human standards reviewer | POST-RELEASE | Non-blocking improvement (founder decision 2026-12-10). NIST IR 8547 final checked against the October 2026 PDF; the other NIST/RFC citations have not had a human standards review (limitation disclosed here) |
 
 ## Dry run (no publishing)
 
