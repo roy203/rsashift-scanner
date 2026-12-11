@@ -6,8 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-10
+
+First public release: PyPI package and GitHub release. No container image is
+published yet. Benchmark results are from synthetic tiers plus an unlabelled
+spot check on public repositories; see `bench/REPORT.md` for the limitations.
+
 ### Fixed
 
+- Context tags: JS/TS `*.test.*` and `*.spec.*`, Go `*_test.go`, and `e2e`, `testdata`,
+  `fixtures` and `__mocks__` directories are tagged `test`; Markdown, MDX, reStructuredText and
+  AsciiDoc files are tagged `docs` wherever they are, so their keys are not production findings.
+- No `CryptographyDeprecationWarning` on the terminal when a DSA certificate is read.
 - Keys and certificates in docs, examples or tests no longer count as production findings when the
   PEM block sits past the file head, or when one asset spans several non-production contexts
   (found on real repositories: example keys in docs capped a score to F).
@@ -17,12 +27,6 @@ All notable changes to this project are documented here. The format follows
 
 - The Markdown summary lists production findings first and labels test, docs and example findings.
 - Container image runs Python 3.13.
-
-## [1.0.0] - 2026-12-10
-
-Release candidate. Not published: no PyPI package, container image or GitHub
-release exists until the BLOCKED gates in `docs/release-checklist.md` are
-cleared.
 
 ### Added
 - Explicit TLS client policy for GitHub targets: TLS 1.2 or later, OpenSSL

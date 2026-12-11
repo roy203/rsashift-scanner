@@ -42,7 +42,12 @@ CERT_EXTS = {".pem", ".crt", ".cer", ".der", ".key", ".p12", ".pfx", ".jks", ".c
 _K8S_RE = re.compile(rb"(?m)^apiVersion:\s*\S")
 _PEM_RE = re.compile(rb"-----BEGIN [A-Z0-9 ]{1,40}-----")
 
-_TEST_DIRS = {"test", "tests", "testing", "__tests__", "spec", "specs"}
+_TEST_DIRS = {"test", "tests", "testing", "__tests__", "spec", "specs", "e2e", "e2e-test",
+              "e2e-tests", "testdata", "test-data", "fixtures", "__fixtures__",
+              "__mocks__"}  # fmt: skip
+# JS/TS (foo.test.ts, foo.spec.js) and Go (foo_test.go) test files. Java tests live under src/test/.
+_TEST_NAME_RE = re.compile(r"\.(test|spec)\.(c|m)?[jt]sx?$|_test\.go$")
+_DOC_EXTS = (".md", ".mdx", ".rst", ".adoc")
 _VENDOR_DIRS = {"vendor", "vendored", "third_party", "third-party", "thirdparty",
                 "site-packages", "external", "extern"}  # fmt: skip
 _DOC_DIRS = {"doc", "docs", "documentation"}
@@ -98,6 +103,7 @@ def _tags(parts: tuple[str, ...], name: str, head: bytes) -> tuple[ContextTag, .
         or name.startswith("test_")
         or name.endswith(("_test.py", "_tests.py"))
         or name == "conftest.py"
+        or _TEST_NAME_RE.search(name)
     ):
         tags.append(ContextTag.TEST)
     if dirs & _VENDOR_DIRS:
@@ -105,7 +111,7 @@ def _tags(parts: tuple[str, ...], name: str, head: bytes) -> tuple[ContextTag, .
     first = head[:1024]
     if any(m.encode() in first for m in _ignores_config()["generated_markers"]):
         tags.append(ContextTag.GENERATED)
-    if dirs & _DOC_DIRS:
+    if dirs & _DOC_DIRS or name.endswith(_DOC_EXTS):
         tags.append(ContextTag.DOCS)
     if dirs & _EXAMPLE_DIRS:
         tags.append(ContextTag.EXAMPLE)
