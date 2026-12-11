@@ -2,11 +2,10 @@
 
 Open-source cryptographic resilience and post-quantum readiness scanner.
 
-> **Status: 1.0.0 release candidate, not yet published.** No package, image
-> or GitHub release exists yet; build from source. Scores are not yet
-> validated on real repositories. The benchmark so
-> far covers synthetic cases only (see [bench/REPORT.md](bench/REPORT.md)).
-> Do not use scores as a compliance or certification statement.
+> **Status: 1.0.0, open source; package and release not yet published.**
+> Install from GitHub (below). Tried on four real open-source repositories (below); the
+> scoring benchmark is otherwise synthetic ([bench/REPORT.md](bench/REPORT.md)).
+> Scores are a readiness signal, not a compliance or certification statement.
 
 RSAShift statically analyses a repository **without executing any of its
 code**. It inventories cryptographic usage, reports findings with evidence and
@@ -15,16 +14,15 @@ score separates present-day weaknesses from post-quantum migration needs.
 
 ## Install
 
-RSAShift needs Python 3.11 or later. It is not yet on PyPI, so install it
-from a clone:
+RSAShift needs Python 3.11 or later.
 
 ```console
-git clone https://github.com/roy203/rsashift-scanner.git
-uv tool install ./rsashift-scanner     # or: pipx install ./rsashift-scanner
+pipx install git+https://github.com/roy203/rsashift-scanner.git
+# or: uv tool install git+https://github.com/roy203/rsashift-scanner.git
+rsashift version
 ```
 
-After the first release, `uv tool install rsashift` and `pipx install rsashift`
-will work.
+Or run the container: `docker build -t rsashift . && docker run --rm -v "$PWD:/src:ro" rsashift scan /src`.
 
 ## Quick start
 
@@ -39,6 +37,30 @@ rsashift version --json
 
 Exit codes: `0` ok, `1` a `--fail-on` gate failed, `2` error, `3` usage
 error, `4` partial scan (a limit was hit). See [docs/cli.md](docs/cli.md).
+
+## Example: four real repositories
+
+Scanned with 1.0.0 (policy `nist-2026` 0.2.0), about 2 seconds each, no code executed.
+**Production** findings are in shipped code; the rest are in tests, docs or examples
+(test keys, sample certificates) and are labelled as such and weighted down.
+
+| Repository (commit) | Grade | All findings | Production findings |
+|---|---|---|---|
+| pyjwt (`0d231bfe088f`) | B (81) | 6 | 0 (all are example keys in docs and test keys) |
+| paramiko (`e93073265bd7`) | C (72) | 16 | 7: MD5 and SHA-1 use, quantum-vulnerable RSA/ECDSA/Ed25519 keys, RSA key-size defaults |
+| node-jsonwebtoken (`b924272f2919`) | C (67) | 19 | 0 (test keys and certificates) |
+| requests (`76dfda3dbbe3`) | C (78) | 12 | 0 (test certificates and keys) |
+
+Grades top out around B without post-quantum adoption: half of the post-quantum
+readiness score rewards using post-quantum or hybrid algorithms, which none of these
+projects do yet. Known gap: calls made through some `cryptography` wrapper patterns
+(as in pyjwt) are not yet inventoried. Reproduce any row:
+
+```console
+git clone https://github.com/paramiko/paramiko && git -C paramiko checkout e93073265bd7
+rsashift scan paramiko                         # summary; production findings first
+rsashift scan paramiko -f markdown-summary     # the PR-comment view
+```
 
 ## What it does
 

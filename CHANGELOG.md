@@ -6,6 +6,18 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Fixed
+
+- Keys and certificates in docs, examples or tests no longer count as production findings when the
+  PEM block sits past the file head, or when one asset spans several non-production contexts
+  (found on real repositories: example keys in docs capped a score to F).
+- SARIF `tool.driver.informationUri` now links the project repository.
+
+### Changed
+
+- The Markdown summary lists production findings first and labels test, docs and example findings.
+- Container image runs Python 3.13.
+
 ## [1.0.0] - Unreleased
 
 Release candidate. Not published: no PyPI package, container image or GitHub

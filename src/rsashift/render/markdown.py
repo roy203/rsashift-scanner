@@ -50,8 +50,10 @@ def _row(f: Finding) -> str:
         more = len(f.locations) - 1
         loc = f"{_cell(first.path)}:{first.line}" + (f" (+{more})" if more else "")
     state = f" ({f.baseline_state.value})" if f.baseline_state is not None else ""
+    tags = ", ".join(t.value for t in f.context_tags)
+    ctx = f" ({_cell(tags)})" if tags else ""
     return (
-        f"| {_cell(str(f.severity))} | {_cell(f.policy_id)}{_cell(state)} "
+        f"| {_cell(str(f.severity))}{ctx} | {_cell(f.policy_id)}{_cell(state)} "
         f"| {loc} | {_cell(f.title)} |"
     )
 
@@ -88,7 +90,7 @@ def render_markdown_summary(report: Report) -> str:
         lines += ["| Severity | Policy | Location | Title |", "|---|---|---|---|"]
         used = len("\n".join(lines + footer).encode()) + 200
         shown = 0
-        for f in sorted(active, key=_sort_key)[:MAX_ROWS]:
+        for f in sorted(active, key=lambda f: (bool(f.context_tags), *_sort_key(f)))[:MAX_ROWS]:
             row = _row(f)
             size = len(row.encode()) + 1
             if used + size > MAX_BYTES - 200:

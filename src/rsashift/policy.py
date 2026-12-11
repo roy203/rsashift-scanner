@@ -430,11 +430,15 @@ def policy_json_schema() -> dict[str, Any]:
 
 # --------------------------------------------------------------------------- evaluate
 def _common_tags(a: CryptoAsset) -> tuple[ContextTag, ...]:
-    """Context tags shared by every occurrence (empty if any is production)."""
+    """Non-production context tags of the asset (empty if any occurrence is production).
+
+    Occurrences in different non-production contexts (e.g. docs and tests) keep the union, so the
+    finding is still non-production rather than falling back to production on an empty intersection.
+    """
     sets = [set(o.context_tags) for o in a.occurrences]
     if not sets or any(not s for s in sets):
         return ()
-    common = set.intersection(*sets)
+    common = set.union(*sets)
     return tuple(t for t in ContextTag if t in common)
 
 

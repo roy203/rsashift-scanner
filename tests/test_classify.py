@@ -45,6 +45,9 @@ from rsashift.models import ContextTag as T
         ("etc/ssh/sshd_config", b"", "config:ssh", set()),
         ("img/logo.png", b"\x89PNG\r\n\x1a\n\x00\x00", "binary", set()),
         ("README.md", b"# hi\n", "other", set()),
+        # A doc whose PEM block is past the head keeps its path tags (not a production finding).
+        ("docs/usage.rst", b"Usage\n=====\n", "other", {T.DOCS}),
+        ("examples/notes.txt", b"hi\n", "other", {T.EXAMPLE}),
     ],
 )
 def test_classification(path: str, head: bytes, kind: str, tags: set[T]) -> None:
