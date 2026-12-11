@@ -2,8 +2,8 @@
 
 Open-source cryptographic resilience and post-quantum readiness scanner.
 
-> **Status: 1.0.0, initial open-source release.** Install from GitHub (PyPI
-> package coming). Tried on four real open-source repositories (below); the
+> **Status: 1.0.0, open source; package and release not yet published.**
+> Install from GitHub (below). Tried on four real open-source repositories (below); the
 > scoring benchmark is otherwise synthetic ([bench/REPORT.md](bench/REPORT.md)).
 > Scores are a readiness signal, not a compliance or certification statement.
 
