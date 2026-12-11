@@ -22,8 +22,8 @@ BLOCKED.
 | 9 | Release workflow: tag-only, protected environment, OIDC only in publish job | PREPARED | `.github/workflows/release.yml`, `tests/test_release.py` |
 | 10 | Reproducible distributions (publish job re-verifies hashes) | PASSED locally | `SOURCE_DATE_EPOCH` build gives identical wheel hashes |
 | 11 | Release tools pinned exactly | PASSED | `pypa/gh-action-pypi-publish` v1.14.3 pinned to commit `7245906fb61fa33a13554f9d5fb856fe61758086` (verified with the GitHub API) with PEP 740 attestations; `cyclonedx-bom==7.6.0` run locally; `tests/test_release.py` |
-| 12 | PyPI project and trusted publisher configured | DONE | Pending trusted publisher configured by the founder (confirmed 2026-12-11) |
-| 13 | GitHub `pypi` environment with required reviewers | DONE | Configured by the founder (confirmed 2026-12-11) |
+| 12 | PyPI project and trusted publisher configured | DONE | PyPI *pending* trusted publisher registered by the founder (2026-12-08). The `rsashift` project is created on first publish; no package has been published |
+| 13 | GitHub `pypi` environment with required reviewers | DONE | Configured by the founder; environment `pypi` with required reviewers and a custom branch policy (GitHub API, 2026-12-11) |
 | 14 | Trademark clearance and formal TRADEMARK.md | BLOCKED | Founder action (DQ-001) |
 | 15 | OpenSSF Best Practices | PASSED | Project 17812, Passing badge at 100% (`docs/best-practices.md`) |
 | 16 | Founder authorisation to publish | BLOCKED | Explicit approval required before pushing any `v*` tag |
