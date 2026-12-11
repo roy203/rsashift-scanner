@@ -9,3 +9,5 @@
   the OASIS IPR Policy "RF on RAND Terms" mode. This file records the notice;
   it is not a legal opinion on redistribution. The schema and notice are
   excluded from the source distribution, so no package redistributes them.
+  The schema and notice are OASIS material under the OASIS terms in
+  `OASIS-SARIF-NOTICE.txt`; they are not covered by this project's Apache-2.0 license.
