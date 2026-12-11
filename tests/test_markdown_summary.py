@@ -74,3 +74,15 @@ def test_cli_format(report: Report, tmp_path: Path) -> None:
     )
     assert res.exit_code in (0, 1), res.output
     assert out.read_text().startswith("## RSAShift")
+
+
+def test_production_findings_first_and_context_labelled(report: Report) -> None:
+    from rsashift.models import ContextTag
+
+    f0 = report.body.findings[0]
+    test_f = f0.model_copy(update={"context_tags": (ContextTag.TEST,), "title": "TEST-ONLY"})
+    prod_f = f0.model_copy(update={"context_tags": (), "title": "PROD-ONLY"})
+    body = report.body.model_copy(update={"findings": (test_f, prod_f)})
+    md = render_markdown_summary(report.model_copy(update={"body": body}))
+    assert md.index("PROD-ONLY") < md.index("TEST-ONLY")
+    assert f"| {f0.severity} (test) |" in md
