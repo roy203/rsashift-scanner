@@ -65,6 +65,17 @@ def test_run_structure_and_levels() -> None:
     assert "NIST" in rule["help"]["text"]
 
 
+def test_information_uri_is_the_project_repository() -> None:
+    """The tool link in every SARIF upload must be the real repository, not a guess."""
+    import tomllib
+
+    pyproject = tomllib.loads(
+        (Path(__file__).parent.parent / "pyproject.toml").read_text(encoding="utf-8")
+    )
+    driver = json.loads(render(_report()))["runs"][0]["tool"]["driver"]
+    assert driver["informationUri"] == pyproject["project"]["urls"]["Repository"]
+
+
 def test_informational_and_insufficient_are_notes() -> None:
     doc = json.loads(render(_report("inventory")))
     levels = {r["ruleId"]: r["level"] for r in doc["runs"][0]["results"]}

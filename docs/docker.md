@@ -11,7 +11,7 @@ docker run --rm --network none --read-only \
   -v "$PWD:/src:ro" rsashift:local scan /src --format sarif > rsashift.sarif
 ```
 
-- Both base images (`python:3.12-slim` and the `uv` build tool) are pinned by
+- Both base images (`python:3.13-slim` and the `uv` build tool) are pinned by
   digest. Runtime dependencies are installed from `uv.lock` with hash checking.
 - The scanner runs as user `10001`, not root.
 - The scan needs no network (`--network none`) and no writable filesystem

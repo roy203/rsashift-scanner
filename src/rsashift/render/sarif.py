@@ -17,7 +17,7 @@ from rsashift.models import Finding, FindingClass, Report, Severity, severity_ra
 SARIF_SCHEMA = (
     "https://docs.oasis-open.org/sarif/sarif/v2.1.0/errata01/os/schemas/sarif-schema-2.1.0.json"
 )
-INFORMATION_URI = "https://github.com/rsashift/rsashift-scanner"
+INFORMATION_URI = "https://github.com/roy203/rsashift-scanner"
 MAX_RESULTS = 5000
 MAX_RELATED = 10
 LEVEL = {
