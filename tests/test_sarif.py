@@ -24,7 +24,10 @@ from rsashift.models import (
 from rsashift.render.sarif import MAX_RESULTS, SECURITY_SEVERITY, render
 
 FIX = Path(__file__).parent / "fixtures"
-SCHEMA = json.loads((Path(__file__).parent / "data" / "sarif-schema-2.1.0.json").read_text())
+_SCHEMA_FILE = Path(__file__).parent / "data" / "sarif-schema-2.1.0.json"
+if not _SCHEMA_FILE.exists():  # source distributions omit the OASIS schema (not redistributed)
+    pytest.skip("OASIS SARIF schema is only in the Git repository", allow_module_level=True)
+SCHEMA = json.loads(_SCHEMA_FILE.read_text())
 NOW = "2026-12-08T00:00:00Z"
 
 
