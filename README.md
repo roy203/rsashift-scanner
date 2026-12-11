@@ -2,8 +2,8 @@
 
 Open-source cryptographic resilience and post-quantum readiness scanner.
 
-> **Status: 1.0.0, open source; package and release not yet published.**
-> Install from GitHub (below). Tried on four real open-source repositories (below); the
+> **Status: 1.0.0, open source (Apache-2.0).**
+> Install from PyPI (below). Tried on four real open-source repositories (below); the
 > scoring benchmark is otherwise synthetic ([bench/REPORT.md](bench/REPORT.md)).
 > Scores are a readiness signal, not a compliance or certification statement.
 
@@ -17,8 +17,9 @@ score separates present-day weaknesses from post-quantum migration needs.
 RSAShift needs Python 3.11 or later.
 
 ```console
-pipx install git+https://github.com/roy203/rsashift-scanner.git
-# or: uv tool install git+https://github.com/roy203/rsashift-scanner.git
+uvx rsashift scan path/to/repo        # run once, nothing to install but uv
+pipx install rsashift                 # or: uv tool install rsashift
+uvx --from git+https://github.com/roy203/rsashift-scanner rsashift scan path/to/repo   # from GitHub
 rsashift version
 ```
 

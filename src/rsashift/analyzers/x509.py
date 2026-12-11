@@ -9,10 +9,12 @@ from __future__ import annotations
 
 import datetime as dt
 import re
+import warnings
 from collections.abc import Sequence
 
 from cryptography import x509
 from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed448, ed25519, rsa
+from cryptography.utils import CryptographyDeprecationWarning
 
 from rsashift.analyzers.base import AnalysisContext, AnalysisResult
 from rsashift.models import (
@@ -47,6 +49,14 @@ def _line(content: bytes, offset: int) -> int:
 
 
 def _key_params(cert: x509.Certificate) -> tuple[Primitive, dict[str, ParamValue]]:
+    # Reading a DSA certificate is the point (it is reported), so the library's DSA
+    # deprecation warning would only add noise to the user's terminal.
+    with warnings.catch_warnings():
+        warnings.simplefilter("ignore", CryptographyDeprecationWarning)
+        return _key_params_unwarned(cert)
+
+
+def _key_params_unwarned(cert: x509.Certificate) -> tuple[Primitive, dict[str, ParamValue]]:
     pub = cert.public_key()
     if isinstance(pub, rsa.RSAPublicKey):
         return Primitive.RSA, {"key_algorithm": "RSA", "key_size": pub.key_size}

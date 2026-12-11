@@ -41,7 +41,7 @@ def test_n_minus_1_reader() -> None:
     assert load_report(reports / "v0.9.json").schema_version == SCHEMA_VERSION  # migrated
 
 
-def test_release_checklist_blocks_every_publishing_action() -> None:
+def test_release_checklist_publishing_gates_are_explicit() -> None:
     text = (ROOT / "docs" / "release-checklist.md").read_text()
     rows = [r for r in text.splitlines() if re.match(r"^\| \d+ \|", r)]
     status = {r.split("|")[2].strip(): r.split("|")[3].strip() for r in rows}
@@ -49,13 +49,14 @@ def test_release_checklist_blocks_every_publishing_action() -> None:
     publish = [g for g in status if publishing.search(g)]
     assert len(publish) >= 4, publish
     for gate in publish:
-        assert status[gate].startswith("BLOCKED"), gate
-    assert "v1.0.0" in text and "not been released" in text
+        assert status[gate].startswith(("BLOCKED", "DONE", "AUTHORISED", "POST-RELEASE")), gate
+        if "GHCR" in gate or "Marketplace" in gate:  # not part of the initial release
+            assert not status[gate].startswith("DONE"), gate
 
 
 def test_changelogs_describe_1_0_0_without_claiming_release() -> None:
     log = (ROOT / "CHANGELOG.md").read_text()
-    assert "## [1.0.0] - Unreleased" in log
+    assert re.search(r"## \[1\.0\.0\] - (Unreleased|\d{4}-\d{2}-\d{2})", log)
     for lang in ("Python", "Java", "JavaScript"):
         assert lang in log
     meth = (ROOT / "CHANGELOG-METHODOLOGY.md").read_text()
@@ -65,4 +66,4 @@ def test_changelogs_describe_1_0_0_without_claiming_release() -> None:
 def test_readme_status_matches_version() -> None:
     readme = (ROOT / "README.md").read_text()
     assert "1.0.0" in readme.split("\n\n", 3)[1] or "1.0.0" in readme[:600]
-    assert "not yet published" in readme[:600]
+    assert "not a compliance or certification" in readme[:800]
