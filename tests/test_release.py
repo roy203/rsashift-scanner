@@ -69,8 +69,9 @@ def test_sbom_attached() -> None:
 
 def test_checklist_marks_external_gates_blocked() -> None:
     text = (ROOT / "docs" / "release-checklist.md").read_text()
-    for gate in ("Trademark", "PyPI project", "OpenSSF Best Practices", "authorisation to publish",
-                 "`pypi` environment"):  # fmt: skip
+    # Legal clearance and the founder's publishing authorisation stay blocked until
+    # given; one-time setup (PyPI publisher, `pypi` environment) may be DONE.
+    for gate in ("Trademark", "authorisation to publish"):
         row = next(ln for ln in text.splitlines() if gate in ln)
         assert "| BLOCKED |" in row, row
     assert not re.search(r"Trademark.*\| PASSED", text)

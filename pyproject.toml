@@ -62,6 +62,11 @@ dev = [
 [tool.hatch.build.targets.wheel]
 packages = ["src/rsashift"]
 
+# The OASIS SARIF schema is test data from the Git repository only; it is not
+# redistributed in any package. Tests that need it skip when it is absent.
+[tool.hatch.build.targets.sdist]
+exclude = ["tests/data/sarif-schema-2.1.0.json", "tests/data/OASIS-SARIF-NOTICE.txt"]
+
 [tool.ruff]
 line-length = 100
 target-version = "py311"

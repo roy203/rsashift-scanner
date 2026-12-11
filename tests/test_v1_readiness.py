@@ -45,12 +45,9 @@ def test_release_checklist_blocks_every_publishing_action() -> None:
     text = (ROOT / "docs" / "release-checklist.md").read_text()
     rows = [r for r in text.splitlines() if re.match(r"^\| \d+ \|", r)]
     status = {r.split("|")[2].strip(): r.split("|")[3].strip() for r in rows}
-    publishing = re.compile(
-        r"(?i)^publish|PyPI project|environment with required|Marketplace|release on GitHub"
-        r"|authorisation to publish"
-    )
+    publishing = re.compile(r"(?i)^publish|Marketplace|release on GitHub|authorisation to publish")
     publish = [g for g in status if publishing.search(g)]
-    assert len(publish) >= 5, publish
+    assert len(publish) >= 4, publish
     for gate in publish:
         assert status[gate].startswith("BLOCKED"), gate
     assert "v1.0.0" in text and "not been released" in text
