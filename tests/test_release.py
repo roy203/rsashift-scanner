@@ -67,14 +67,15 @@ def test_sbom_attached() -> None:
     assert "cyclonedx" in text and "rsashift.cdx.json" in text
 
 
-def test_checklist_marks_external_gates_blocked() -> None:
+def test_checklist_never_claims_unperformed_clearance() -> None:
     text = (ROOT / "docs" / "release-checklist.md").read_text()
-    # Legal clearance and the founder's publishing authorisation stay blocked until
-    # given; one-time setup (PyPI publisher, `pypi` environment) may be DONE.
-    for gate in ("Trademark", "authorisation to publish"):
-        row = next(ln for ln in text.splitlines() if gate in ln)
-        assert "| BLOCKED |" in row, row
-    assert not re.search(r"Trademark.*\| PASSED", text)
+    # Trademark clearance was not obtained: it may be BLOCKED or WAIVED by founder
+    # risk acceptance, never PASSED or DONE.
+    row = next(ln for ln in text.splitlines() if "Trademark" in ln)
+    assert "| BLOCKED |" in row or ("| WAIVED |" in row and "No attorney clearance" in row), row
+    assert not re.search(r"Trademark.*\| (PASSED|DONE) ", text)
+    auth = next(ln for ln in text.splitlines() if "authorisation to publish" in ln)
+    assert "| BLOCKED |" in auth or ("| DONE |" in auth and "Founder authorised" in auth), auth
 
 
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv not available")

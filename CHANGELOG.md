@@ -18,7 +18,7 @@ All notable changes to this project are documented here. The format follows
 - The Markdown summary lists production findings first and labels test, docs and example findings.
 - Container image runs Python 3.13.
 
-## [1.0.0] - Unreleased
+## [1.0.0] - 2026-12-10
 
 Release candidate. Not published: no PyPI package, container image or GitHub
 release exists until the BLOCKED gates in `docs/release-checklist.md` are
